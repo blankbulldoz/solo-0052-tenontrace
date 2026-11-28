@@ -1,0 +1,63 @@
+{
+  "language": "Python 3.11+ / HTML / CSS / 原生 JavaScript",
+  "project_shape": "fullstack",
+  "source_extensions": [
+    ".py",
+    ".js",
+    ".html",
+    ".css",
+    ".sql"
+  ],
+  "build_command": "python3 -m compileall -q tenontrace examples",
+  "testing": "deferred",
+  "workflow_checks": [
+    {
+      "workflow_id": "register",
+      "command": "python3 -m examples.walkthrough register"
+    },
+    {
+      "workflow_id": "catalog",
+      "command": "python3 -m examples.walkthrough catalog"
+    },
+    {
+      "workflow_id": "freeze",
+      "command": "python3 -m examples.walkthrough freeze"
+    },
+    {
+      "workflow_id": "impact",
+      "command": "python3 -m examples.walkthrough impact"
+    },
+    {
+      "workflow_id": "rehearse",
+      "command": "python3 -m examples.walkthrough rehearse"
+    },
+    {
+      "workflow_id": "compare",
+      "command": "python3 -m examples.walkthrough compare"
+    },
+    {
+      "workflow_id": "seal",
+      "command": "python3 -m examples.walkthrough seal"
+    },
+    {
+      "workflow_id": "download",
+      "command": "python3 -m examples.walkthrough download"
+    },
+    {
+      "workflow_id": "activate",
+      "command": "python3 -m examples.walkthrough activate"
+    },
+    {
+      "workflow_id": "rollback",
+      "command": "python3 -m examples.walkthrough rollback"
+    },
+    {
+      "workflow_id": "history",
+      "command": "python3 -m examples.walkthrough history"
+    },
+    {
+      "workflow_id": "workspace",
+      "command": "python3 -m examples.walkthrough workspace"
+    }
+  ]
+}

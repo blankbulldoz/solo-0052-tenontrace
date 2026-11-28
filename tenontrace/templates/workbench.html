@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>榫谱 · SQLite 模式迁移</title>
+  <link rel="stylesheet" href="/static/workspace.css">
+  <script type="module" src="/static/workspace.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="榫谱首页"><span class="mark" aria-hidden="true">榫</span> 榫谱</a>
+    <span class="top-label">SQLite 模式迁移</span>
+    <button id="example" class="quiet" type="button">载入锭样示例</button>
+  </header>
+  <main>
+    <div class="workspace-title">
+      <div><p>数据库工程</p><h1>迁移工作台</h1></div>
+      <nav aria-label="工作流程">
+        <a href="#cartridges">源库</a><a href="#blueprints">计划</a><a href="#rehearsals">演练</a><a href="#lanes">切换</a>
+      </nav>
+    </div>
+    <p id="feedback" aria-live="polite" hidden></p>
+    <div class="workbench">
+      <section id="cartridges" class="panel rail" aria-labelledby="cartridge-title">
+        <header><h2 id="cartridge-title">来源数据库</h2><span id="source-count" class="count">0</span></header>
+        <form id="upload" class="stack">
+          <label for="snapshot">导入 SQLite 快照</label>
+          <input id="snapshot" type="file" required accept=".sqlite,.sqlite3,.db,application/vnd.sqlite3">
+          <button>登记快照</button>
+        </form>
+        <label for="source">当前来源</label><select id="source"></select>
+        <div id="catalog" class="list"></div>
+        <div id="cartridge-links" class="links"></div>
+      </section>
+      <section id="blueprints" class="panel editor" aria-labelledby="blueprint-title">
+        <header><h2 id="blueprint-title">迁移计划</h2><span id="plan-state" class="count">待登记</span></header>
+        <label for="plan">目标表、键与列投影（JSON）</label>
+        <textarea id="plan" spellcheck="false" autocomplete="off" placeholder="载入锭样示例，或按项目说明填写目标结构。"></textarea>
+        <div class="actions"><button id="register-plan">冻结计划</button><button id="run" class="secondary">运行演练</button></div>
+        <label for="plans">已冻结计划</label><select id="plans"></select>
+        <div id="impact"></div>
+      </section>
+      <section id="rehearsals" class="panel" aria-labelledby="rehearsal-title">
+        <header><h2 id="rehearsal-title">演练与封存</h2></header>
+        <div class="stack">
+          <label for="runs">演练凭证</label><select id="runs"></select>
+          <div id="receipt"></div>
+          <div class="actions"><button id="seal">封存此候选</button><a id="sealed-download" hidden>下载封存库</a></div>
+          <label for="compare-to">比较另一份通过凭证</label><select id="compare-to"></select>
+          <button id="compare" class="secondary">比较候选</button><div id="comparison"></div>
+        </div>
+      </section>
+      <section id="lanes" class="panel" aria-labelledby="lanes-title">
+        <header><h2 id="lanes-title">通道切换</h2></header>
+        <form id="add-lane" class="actions align-end">
+          <div><label for="lane-name">从当前来源开通通道</label><input id="lane-name" required pattern="[a-z][a-z0-9_]{0,39}" placeholder="例如：acceptance"></div>
+          <button>开通</button>
+        </form>
+        <label for="lane-select">通道</label><select id="lane-select"></select>
+        <div id="lane-current"></div>
+        <label for="imprint-select">切换到已封存候选</label><select id="imprint-select"></select>
+        <div class="actions"><button id="activate">切换</button><button id="rollback" class="secondary">回退前驱</button></div>
+        <div id="lane-events"></div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,5480 @@
+{
+  "task_source_schema_version": 1,
+  "cc_feedback_profile": "cc-feedback-2611",
+  "project_domain": "基础设施",
+  "project_subdirection": "数据库",
+  "supported_task_types": [
+    "功能开发",
+    "功能优化",
+    "代码重构",
+    "依赖升级与迁移",
+    "质量保障",
+    "项目维护",
+    "技术讨论",
+    "问题排查与诊断",
+    "部署运维",
+    "泛Agent需求"
+  ],
+  "type_coverage": {
+    "功能开发": {
+      "status": "supported",
+      "reason": "可以将已有目录、投影、候选凭证及通道入口用于新的数据库能力。",
+      "source_anchors": [
+        "tenontrace/lanes.py",
+        "tenontrace/imprints.py",
+        "tenontrace/control.py"
+      ]
+    },
+    "功能优化": {
+      "status": "supported",
+      "reason": "已有迁移和交接操作可沿同一入口验证行为改变。",
+      "source_anchors": [
+        "tenontrace/rehearsal.py",
+        "tenontrace/copy_rows.py",
+        "tenontrace/fingerprints.py",
+        "tenontrace/integrity.py"
+      ]
+    },
+    "代码重构": {
+      "status": "supported",
+      "reason": "结构目录与目标约束描述、制品与通道事务是已存在且可区分的职责。",
+      "source_anchors": [
+        "tenontrace/catalog_columns.py",
+        "tenontrace/catalog_constraints.py",
+        "tenontrace/rows.py",
+        "tenontrace/cartridges.py"
+      ]
+    },
+    "依赖升级与迁移": {
+      "status": "supported",
+      "reason": "控制库关系和凭证文档已存在，可用冻结数据检验版本迁移。",
+      "source_anchors": [
+        "tenontrace/lanes.py",
+        "tenontrace/store.py",
+        "tenontrace/control.py"
+      ]
+    },
+    "质量保障": {
+      "status": "supported",
+      "reason": "投影重读与并发切换都可以通过候选库、凭证和持久状态交叉验证。",
+      "source_anchors": [
+        "tenontrace/rehearsal.py",
+        "tenontrace/copy_rows.py",
+        "tenontrace/fingerprints.py",
+        "tenontrace/integrity.py"
+      ]
+    },
+    "项目维护": {
+      "status": "supported",
+      "reason": "当前接入语义、失败信息和通道前驱需要面向接手者的可复现交接证据。",
+      "source_anchors": [
+        "tenontrace/cartridges.py",
+        "tenontrace/catalog.py",
+        "tenontrace/engine.py",
+        "tenontrace/store.py"
+      ]
+    },
+    "技术讨论": {
+      "status": "supported",
+      "reason": "重建操作、冻结策略和控制库归属具备能够用项目数据比较的边界。",
+      "source_anchors": [
+        "tenontrace/impact.py",
+        "tenontrace/blueprints.py",
+        "tenontrace/catalog.py"
+      ]
+    },
+    "问题排查与诊断": {
+      "status": "supported",
+      "reason": "源目录、行投影、凭证和通道状态提供可定位的差异链。",
+      "source_anchors": [
+        "tenontrace/catalog_columns.py",
+        "tenontrace/catalog_constraints.py",
+        "tenontrace/rows.py",
+        "tenontrace/cartridges.py"
+      ]
+    },
+    "部署运维": {
+      "status": "supported",
+      "reason": "持久控制库、工作空间上限、候选制品和运行入口可供备份、恢复和多实例运维验证。",
+      "source_anchors": [
+        "tenontrace/lanes.py",
+        "tenontrace/store.py",
+        "tenontrace/control.py"
+      ]
+    },
+    "泛Agent需求": {
+      "status": "supported",
+      "reason": "可以围绕复合键、列投影与实际候选组织独立交接制品。",
+      "source_anchors": [
+        "tenontrace/rehearsal.py",
+        "tenontrace/copy_rows.py",
+        "tenontrace/fingerprints.py",
+        "tenontrace/integrity.py"
+      ]
+    },
+    "Bugfix": {
+      "status": "no_verified_defect",
+      "reason": "基线验证未确认存在可复现的真实缺陷，未预埋缺陷。"
+    }
+  },
+  "prompt_contract": {
+    "schema_version": 1,
+    "mode": "integrated",
+    "baseline_tier": "deep-task-ready",
+    "generation_scope": {
+      "mode": "all_supported",
+      "basis": "采用集成模式默认范围，检查平台 11 种类型。"
+    },
+    "minimum_active_prompts": {
+      "功能开发": 20,
+      "功能优化": 20,
+      "代码重构": 2,
+      "依赖升级与迁移": 2,
+      "质量保障": 2,
+      "项目维护": 2,
+      "技术讨论": 2,
+      "问题排查与诊断": 2,
+      "部署运维": 2,
+      "泛Agent需求": 2
+    },
+    "minimum_anchors": {
+      "功能开发": 25,
+      "功能优化": 25,
+      "代码重构": 15,
+      "依赖升级与迁移": 15,
+      "质量保障": 15,
+      "项目维护": 15,
+      "技术讨论": 15,
+      "问题排查与诊断": 15,
+      "部署运维": 15,
+      "泛Agent需求": 15
+    },
+    "capacity_floor": {
+      "modules": 8,
+      "workflows": 10,
+      "mechanisms": 8,
+      "entities": 8,
+      "state_machines": 5,
+      "extension_seams": 12,
+      "tension_points": 10
+    }
+  },
+  "entities": [
+    {
+      "id": "image",
+      "label": "SQLite 镜像",
+      "relations": [
+        "cartridge.image",
+        "rehearsal.candidate",
+        "imprint.checksum",
+        "lane.active"
+      ],
+      "invariants": [
+        "相同 SHA-256 标识同一份镜像",
+        "制品读取时重新核对字节摘要"
+      ]
+    },
+    {
+      "id": "cartridge",
+      "label": "源库登记",
+      "relations": [
+        "image.digest",
+        "blueprint.source",
+        "lane.origin"
+      ],
+      "invariants": [
+        "目录和原始快照一起登记",
+        "重复上传幂等"
+      ]
+    },
+    {
+      "id": "relation_catalog",
+      "label": "源关系目录",
+      "relations": [
+        "cartridge.catalog",
+        "blueprint.targets"
+      ],
+      "invariants": [
+        "目录记录真实 SQLite 主键顺序、行数和引用约束"
+      ]
+    },
+    {
+      "id": "blueprint",
+      "label": "迁移计划",
+      "relations": [
+        "cartridge.digest",
+        "rehearsal.blueprint"
+      ],
+      "invariants": [
+        "冻结计划固定来源摘要",
+        "源表完整覆盖"
+      ]
+    },
+    {
+      "id": "column_map",
+      "label": "列投影",
+      "relations": [
+        "blueprint.targets",
+        "rehearsal.receipt"
+      ],
+      "invariants": [
+        "每个目标列具备唯一来源规则",
+        "空值和存储类型显式判断"
+      ]
+    },
+    {
+      "id": "rehearsal",
+      "label": "演练凭证",
+      "relations": [
+        "blueprint.id",
+        "image.digest",
+        "imprint.rehearsal"
+      ],
+      "invariants": [
+        "阻塞时不得绑定候选",
+        "通过时重读对照实际内容"
+      ]
+    },
+    {
+      "id": "imprint",
+      "label": "封存制品",
+      "relations": [
+        "rehearsal.id",
+        "image.digest",
+        "lane_event.imprint"
+      ],
+      "invariants": [
+        "一份通过凭证最多一条封存登记"
+      ]
+    },
+    {
+      "id": "lane",
+      "label": "通道",
+      "relations": [
+        "cartridge.digest",
+        "image.digest",
+        "lane_event.id"
+      ],
+      "invariants": [
+        "代数单调",
+        "当前指针和事件一起提交"
+      ]
+    },
+    {
+      "id": "lane_event",
+      "label": "通道事件",
+      "relations": [
+        "lane.name",
+        "imprint.id",
+        "lane_event.previous_head"
+      ],
+      "invariants": [
+        "同代数最多一次成功改变",
+        "回退保留原事件及前驱"
+      ]
+    }
+  ],
+  "state_machines": [
+    {
+      "subject": "cartridge",
+      "states": [
+        "received",
+        "verified",
+        "registered",
+        "rejected"
+      ],
+      "transitions": [
+        "received->verified",
+        "received->rejected",
+        "verified->registered"
+      ],
+      "invariants": [
+        "无效镜像不可作为来源"
+      ]
+    },
+    {
+      "subject": "blueprint",
+      "states": [
+        "draft",
+        "frozen",
+        "rejected"
+      ],
+      "transitions": [
+        "draft->frozen",
+        "draft->rejected"
+      ],
+      "invariants": [
+        "仅完整覆盖且引用图合法的计划可冻结"
+      ]
+    },
+    {
+      "subject": "rehearsal",
+      "states": [
+        "running",
+        "passed",
+        "blocked"
+      ],
+      "transitions": [
+        "running->passed",
+        "running->blocked"
+      ],
+      "invariants": [
+        "阻塞凭证无候选"
+      ]
+    },
+    {
+      "subject": "imprint",
+      "states": [
+        "eligible",
+        "sealed",
+        "ineligible"
+      ],
+      "transitions": [
+        "eligible->sealed"
+      ],
+      "invariants": [
+        "重复封存保持编号，阻塞演练不可封存"
+      ]
+    },
+    {
+      "subject": "lane",
+      "states": [
+        "at_origin",
+        "at_candidate"
+      ],
+      "transitions": [
+        "at_origin->at_candidate",
+        "at_candidate->at_origin",
+        "at_candidate->at_candidate"
+      ],
+      "invariants": [
+        "代数单调，原状态从保存的前驱恢复"
+      ]
+    }
+  ],
+  "capability_families": [
+    {
+      "family": "登记源库",
+      "occupied_by": [
+        "register"
+      ],
+      "available": false
+    },
+    {
+      "family": "目录与样本",
+      "occupied_by": [
+        "catalog"
+      ],
+      "available": false
+    },
+    {
+      "family": "冻结计划",
+      "occupied_by": [
+        "freeze"
+      ],
+      "available": false
+    },
+    {
+      "family": "核对影响",
+      "occupied_by": [
+        "impact"
+      ],
+      "available": false
+    },
+    {
+      "family": "执行与核验演练",
+      "occupied_by": [
+        "rehearse"
+      ],
+      "available": false
+    },
+    {
+      "family": "对照两份凭证",
+      "occupied_by": [
+        "compare"
+      ],
+      "available": false
+    },
+    {
+      "family": "封存候选",
+      "occupied_by": [
+        "seal"
+      ],
+      "available": false
+    },
+    {
+      "family": "下载制品",
+      "occupied_by": [
+        "download"
+      ],
+      "available": false
+    },
+    {
+      "family": "切换候选",
+      "occupied_by": [
+        "activate"
+      ],
+      "available": false
+    },
+    {
+      "family": "回退前驱",
+      "occupied_by": [
+        "rollback"
+      ],
+      "available": false
+    },
+    {
+      "family": "重新打开通道履历",
+      "occupied_by": [
+        "history"
+      ],
+      "available": false
+    },
+    {
+      "family": "工作区浏览",
+      "occupied_by": [
+        "workspace"
+      ],
+      "available": false
+    },
+    {
+      "family": "持续源变更追平",
+      "occupied_by": [],
+      "available": true
+    },
+    {
+      "family": "跨代可逆投影",
+      "occupied_by": [],
+      "available": true
+    },
+    {
+      "family": "应用事务契约",
+      "occupied_by": [],
+      "available": true
+    },
+    {
+      "family": "关系拆分与跨库引用",
+      "occupied_by": [],
+      "available": true
+    },
+    {
+      "family": "演练证据抽取",
+      "occupied_by": [],
+      "available": true
+    },
+    {
+      "family": "迁移跨运行时矩阵",
+      "occupied_by": [],
+      "available": true
+    },
+    {
+      "family": "源结构归一化",
+      "occupied_by": [],
+      "available": true
+    }
+  ],
+  "extension_seams": [
+    {
+      "id": "register-seam",
+      "anchor": "tenontrace/cartridges.py",
+      "entry": "POST /api/cartridges",
+      "distinct_outcome": "重复上传只返回同一登记与十行目录",
+      "mechanism": "resource_lifecycle"
+    },
+    {
+      "id": "catalog-seam",
+      "anchor": "tenontrace/catalog_columns.py",
+      "entry": "GET /api/cartridges/{digest}/rows/{table}",
+      "distinct_outcome": "看到复合外键、部分空值和二进制值",
+      "mechanism": "lineage"
+    },
+    {
+      "id": "freeze-seam",
+      "anchor": "tenontrace/blueprints.py",
+      "entry": "POST /api/blueprints",
+      "distinct_outcome": "冻结计划可按编号复读",
+      "mechanism": "versioning_audit"
+    },
+    {
+      "id": "impact-seam",
+      "anchor": "tenontrace/impact.py",
+      "entry": "POST /api/blueprints 的 impact",
+      "distinct_outcome": "能区分 7 个投影行、3 个舍弃行和旧列丢弃",
+      "mechanism": "policy_rules"
+    },
+    {
+      "id": "rehearse-seam",
+      "anchor": "tenontrace/rehearsal.py",
+      "entry": "POST /api/blueprints/{id}/rehearse",
+      "distinct_outcome": "生成通过凭证和三张表的内容指纹",
+      "mechanism": "batch_transaction"
+    },
+    {
+      "id": "compare-seam",
+      "anchor": "tenontrace/receipts.py",
+      "entry": "GET /api/rehearsals/compare",
+      "distinct_outcome": "识别移除、相同和变更表",
+      "mechanism": "snapshot_consistency"
+    },
+    {
+      "id": "seal-seam",
+      "anchor": "tenontrace/imprints.py",
+      "entry": "POST /api/rehearsals/{id}/seal",
+      "distinct_outcome": "重复封存保持同一个编号",
+      "mechanism": "idempotency"
+    },
+    {
+      "id": "download-seam",
+      "anchor": "tenontrace/api.py",
+      "entry": "GET /api/imprints/{id}/image",
+      "distinct_outcome": "合计 3840，文件与凭证摘要一致",
+      "mechanism": "export_freeze"
+    },
+    {
+      "id": "activate-seam",
+      "anchor": "tenontrace/lanes.py",
+      "entry": "POST /api/lanes/{lane}/activate",
+      "distinct_outcome": "两次并发预期同代时仅一方成功",
+      "mechanism": "concurrency"
+    },
+    {
+      "id": "rollback-seam",
+      "anchor": "tenontrace/lanes.py",
+      "entry": "POST /api/lanes/{lane}/rollback",
+      "distinct_outcome": "原镜像恢复而两代过程都在履历",
+      "mechanism": "recovery_rollback"
+    },
+    {
+      "id": "history-seam",
+      "anchor": "tenontrace/lanes.py",
+      "entry": "GET /api/lanes/{lane}",
+      "distinct_outcome": "重启后仍得到第 2 代和先切换再回退的字节证据",
+      "mechanism": "state_machine"
+    },
+    {
+      "id": "workspace-seam",
+      "anchor": "tenontrace/static/workspace.js",
+      "entry": "GET / 与 GET /api/workspace",
+      "distinct_outcome": "能看到来源、计划、两份演练、封存和通道",
+      "mechanism": "capacity"
+    }
+  ],
+  "tension_points": [
+    {
+      "workflow_id": "register",
+      "description": "字节去重和源目录绑定同一个镜像",
+      "observable_failure": "同字节出现不同目录，或无效镜像可被引用"
+    },
+    {
+      "workflow_id": "catalog",
+      "description": "有序样本须保留 SQLite 存储类型与复合引用",
+      "observable_failure": "二进制与文本混淆或关联列顺序颠倒"
+    },
+    {
+      "workflow_id": "freeze",
+      "description": "整个源目录都需要有投影或明确舍弃",
+      "observable_failure": "新候选悄然缺表"
+    },
+    {
+      "workflow_id": "impact",
+      "description": "丢表、丢列和类型投影造成不同的迁移风险",
+      "observable_failure": "表行仍存在但旧列信息丢失未显示"
+    },
+    {
+      "workflow_id": "rehearse",
+      "description": "待构造的结构约束和实际投影行共同决定候选资格",
+      "observable_failure": "主库被写入或失败制品可封存"
+    },
+    {
+      "workflow_id": "compare",
+      "description": "文件字节变化和关系内容变化不是同一事实",
+      "observable_failure": "把物理字节差异当作数据差异"
+    },
+    {
+      "workflow_id": "seal",
+      "description": "演练身份与候选字节都参与交付绑定",
+      "observable_failure": "同一凭证封存了另一份候选"
+    },
+    {
+      "workflow_id": "download",
+      "description": "所下载的文件不能受活动通道变化影响",
+      "observable_failure": "离线拿到的文件不能证明属于选定凭证"
+    },
+    {
+      "workflow_id": "activate",
+      "description": "并发改变与迁移来源约束必须原子决定目标",
+      "observable_failure": "成功后历史缺事件或从错误前驱切换"
+    },
+    {
+      "workflow_id": "rollback",
+      "description": "恢复内容不能把可见代数回拨",
+      "observable_failure": "旧浏览器误把回退后的原镜像视为初始状态"
+    },
+    {
+      "workflow_id": "history",
+      "description": "当前快照和最近事件是同一个控制库读视图",
+      "observable_failure": "显示的最新事件与活动指针来自不同代"
+    },
+    {
+      "workflow_id": "workspace",
+      "description": "活动页面选择可指向多种有独立身份的记录",
+      "observable_failure": "选中一个计划而操作了另一个制品"
+    }
+  ],
+  "prompt_anchors": [
+    {
+      "id": "live-window",
+      "task_type": "功能开发",
+      "capability_family": "切换候选",
+      "subject": "live-window",
+      "state": "切换候选",
+      "invariant": "并发改变与迁移来源约束必须原子决定目标",
+      "observable": "依据现有并发改变与迁移来源约束必须原子决定目标；两次并发预期同代时仅一方成功",
+      "primary_mechanism": "concurrency",
+      "source_anchors": [
+        "tenontrace/lanes.py",
+        "tenontrace/imprints.py",
+        "tenontrace/control.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/lanes.py",
+          "tenontrace/imprints.py",
+          "tenontrace/control.py"
+        ],
+        "functions": [
+          "activate"
+        ]
+      },
+      "extension_seam_id": "activate-seam"
+    },
+    {
+      "id": "reverse-projection",
+      "task_type": "功能开发",
+      "capability_family": "回退前驱",
+      "subject": "reverse-projection",
+      "state": "回退前驱",
+      "invariant": "恢复内容不能把可见代数回拨",
+      "observable": "依据现有恢复内容不能把可见代数回拨；原镜像恢复而两代过程都在履历",
+      "primary_mechanism": "recovery_rollback",
+      "source_anchors": [
+        "tenontrace/lanes.py",
+        "tenontrace/control.sql",
+        "tenontrace/records.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/lanes.py",
+          "tenontrace/control.sql",
+          "tenontrace/records.py"
+        ],
+        "functions": [
+          "rollback"
+        ]
+      },
+      "extension_seam_id": "rollback-seam"
+    },
+    {
+      "id": "sql-contract",
+      "task_type": "功能开发",
+      "capability_family": "执行与核验演练",
+      "subject": "sql-contract",
+      "state": "执行与核验演练",
+      "invariant": "待构造的结构约束和实际投影行共同决定候选资格",
+      "observable": "依据现有待构造的结构约束和实际投影行共同决定候选资格；生成通过凭证和三张表的内容指纹",
+      "primary_mechanism": "batch_transaction",
+      "source_anchors": [
+        "tenontrace/rehearsal.py",
+        "tenontrace/copy_rows.py",
+        "tenontrace/fingerprints.py",
+        "tenontrace/integrity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/rehearsal.py",
+          "tenontrace/copy_rows.py",
+          "tenontrace/fingerprints.py",
+          "tenontrace/integrity.py"
+        ],
+        "functions": [
+          "execute"
+        ]
+      },
+      "extension_seam_id": "rehearse-seam"
+    },
+    {
+      "id": "key-crosswalk",
+      "task_type": "功能开发",
+      "capability_family": "执行与核验演练",
+      "subject": "key-crosswalk",
+      "state": "执行与核验演练",
+      "invariant": "待构造的结构约束和实际投影行共同决定候选资格",
+      "observable": "依据现有待构造的结构约束和实际投影行共同决定候选资格；生成通过凭证和三张表的内容指纹",
+      "primary_mechanism": "batch_transaction",
+      "source_anchors": [
+        "tenontrace/rehearsal.py",
+        "tenontrace/copy_rows.py",
+        "tenontrace/fingerprints.py",
+        "tenontrace/integrity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/rehearsal.py",
+          "tenontrace/copy_rows.py",
+          "tenontrace/fingerprints.py",
+          "tenontrace/integrity.py"
+        ],
+        "functions": [
+          "execute"
+        ]
+      },
+      "extension_seam_id": "rehearse-seam"
+    },
+    {
+      "id": "semantic-decomposition",
+      "task_type": "功能开发",
+      "capability_family": "执行与核验演练",
+      "subject": "semantic-decomposition",
+      "state": "执行与核验演练",
+      "invariant": "待构造的结构约束和实际投影行共同决定候选资格",
+      "observable": "依据现有待构造的结构约束和实际投影行共同决定候选资格；生成通过凭证和三张表的内容指纹",
+      "primary_mechanism": "batch_transaction",
+      "source_anchors": [
+        "tenontrace/rehearsal.py",
+        "tenontrace/copy_rows.py",
+        "tenontrace/fingerprints.py",
+        "tenontrace/integrity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/rehearsal.py",
+          "tenontrace/copy_rows.py",
+          "tenontrace/fingerprints.py",
+          "tenontrace/integrity.py"
+        ],
+        "functions": [
+          "execute"
+        ]
+      },
+      "extension_seam_id": "rehearse-seam"
+    },
+    {
+      "id": "multi-cartridge",
+      "task_type": "功能开发",
+      "capability_family": "冻结计划",
+      "subject": "multi-cartridge",
+      "state": "冻结计划",
+      "invariant": "整个源目录都需要有投影或明确舍弃",
+      "observable": "依据现有整个源目录都需要有投影或明确舍弃；冻结计划可按编号复读",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "tenontrace/blueprints.py",
+        "tenontrace/target_keys.py",
+        "tenontrace/store.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/blueprints.py",
+          "tenontrace/target_keys.py",
+          "tenontrace/store.py"
+        ],
+        "functions": [
+          "prepare"
+        ]
+      },
+      "extension_seam_id": "freeze-seam"
+    },
+    {
+      "id": "shape-inference",
+      "task_type": "功能开发",
+      "capability_family": "目录与样本",
+      "subject": "shape-inference",
+      "state": "目录与样本",
+      "invariant": "有序样本须保留 SQLite 存储类型与复合引用",
+      "observable": "依据现有有序样本须保留 SQLite 存储类型与复合引用；看到复合外键、部分空值和二进制值",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "tenontrace/catalog_columns.py",
+        "tenontrace/catalog_constraints.py",
+        "tenontrace/rows.py",
+        "tenontrace/cartridges.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/catalog_columns.py",
+          "tenontrace/catalog_constraints.py",
+          "tenontrace/rows.py",
+          "tenontrace/cartridges.py"
+        ],
+        "functions": [
+          "preview"
+        ]
+      },
+      "extension_seam_id": "catalog-seam"
+    },
+    {
+      "id": "minimal-conflict-core",
+      "task_type": "功能开发",
+      "capability_family": "执行与核验演练",
+      "subject": "minimal-conflict-core",
+      "state": "执行与核验演练",
+      "invariant": "待构造的结构约束和实际投影行共同决定候选资格",
+      "observable": "依据现有待构造的结构约束和实际投影行共同决定候选资格；生成通过凭证和三张表的内容指纹",
+      "primary_mechanism": "batch_transaction",
+      "source_anchors": [
+        "tenontrace/rehearsal.py",
+        "tenontrace/copy_rows.py",
+        "tenontrace/fingerprints.py",
+        "tenontrace/integrity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/rehearsal.py",
+          "tenontrace/copy_rows.py",
+          "tenontrace/fingerprints.py",
+          "tenontrace/integrity.py"
+        ],
+        "functions": [
+          "execute"
+        ]
+      },
+      "extension_seam_id": "rehearse-seam"
+    },
+    {
+      "id": "sqlite-dialect-normalizer",
+      "task_type": "功能开发",
+      "capability_family": "登记源库",
+      "subject": "sqlite-dialect-normalizer",
+      "state": "登记源库",
+      "invariant": "字节去重和源目录绑定同一个镜像",
+      "observable": "依据现有字节去重和源目录绑定同一个镜像；重复上传只返回同一登记与十行目录",
+      "primary_mechanism": "resource_lifecycle",
+      "source_anchors": [
+        "tenontrace/cartridges.py",
+        "tenontrace/catalog.py",
+        "tenontrace/engine.py",
+        "tenontrace/store.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/cartridges.py",
+          "tenontrace/catalog.py",
+          "tenontrace/engine.py",
+          "tenontrace/store.py"
+        ],
+        "functions": [
+          "register"
+        ]
+      },
+      "extension_seam_id": "register-seam"
+    },
+    {
+      "id": "delta-attestation",
+      "task_type": "功能开发",
+      "capability_family": "下载制品",
+      "subject": "delta-attestation",
+      "state": "下载制品",
+      "invariant": "所下载的文件不能受活动通道变化影响",
+      "observable": "依据现有所下载的文件不能受活动通道变化影响；合计 3840，文件与凭证摘要一致",
+      "primary_mechanism": "export_freeze",
+      "source_anchors": [
+        "tenontrace/api.py",
+        "tenontrace/imprints.py",
+        "tenontrace/store.py",
+        "tenontrace/engine.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/api.py",
+          "tenontrace/imprints.py",
+          "tenontrace/store.py",
+          "tenontrace/engine.py"
+        ],
+        "functions": [
+          "download"
+        ]
+      },
+      "extension_seam_id": "download-seam"
+    },
+    {
+      "id": "contract-window",
+      "task_type": "功能开发",
+      "capability_family": "切换候选",
+      "subject": "contract-window",
+      "state": "切换候选",
+      "invariant": "并发改变与迁移来源约束必须原子决定目标",
+      "observable": "依据现有并发改变与迁移来源约束必须原子决定目标；两次并发预期同代时仅一方成功",
+      "primary_mechanism": "concurrency",
+      "source_anchors": [
+        "tenontrace/lanes.py",
+        "tenontrace/imprints.py",
+        "tenontrace/control.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/lanes.py",
+          "tenontrace/imprints.py",
+          "tenontrace/control.py"
+        ],
+        "functions": [
+          "activate"
+        ]
+      },
+      "extension_seam_id": "activate-seam"
+    },
+    {
+      "id": "partition-rebuild",
+      "task_type": "功能开发",
+      "capability_family": "下载制品",
+      "subject": "partition-rebuild",
+      "state": "下载制品",
+      "invariant": "所下载的文件不能受活动通道变化影响",
+      "observable": "依据现有所下载的文件不能受活动通道变化影响；合计 3840，文件与凭证摘要一致",
+      "primary_mechanism": "export_freeze",
+      "source_anchors": [
+        "tenontrace/api.py",
+        "tenontrace/imprints.py",
+        "tenontrace/store.py",
+        "tenontrace/engine.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/api.py",
+          "tenontrace/imprints.py",
+          "tenontrace/store.py",
+          "tenontrace/engine.py"
+        ],
+        "functions": [
+          "download"
+        ]
+      },
+      "extension_seam_id": "download-seam"
+    },
+    {
+      "id": "key-integrity-map",
+      "task_type": "功能开发",
+      "capability_family": "执行与核验演练",
+      "subject": "key-integrity-map",
+      "state": "执行与核验演练",
+      "invariant": "待构造的结构约束和实际投影行共同决定候选资格",
+      "observable": "依据现有待构造的结构约束和实际投影行共同决定候选资格；生成通过凭证和三张表的内容指纹",
+      "primary_mechanism": "batch_transaction",
+      "source_anchors": [
+        "tenontrace/rehearsal.py",
+        "tenontrace/copy_rows.py",
+        "tenontrace/fingerprints.py",
+        "tenontrace/integrity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/rehearsal.py",
+          "tenontrace/copy_rows.py",
+          "tenontrace/fingerprints.py",
+          "tenontrace/integrity.py"
+        ],
+        "functions": [
+          "execute"
+        ]
+      },
+      "extension_seam_id": "rehearse-seam"
+    },
+    {
+      "id": "foreign-closure-cutover",
+      "task_type": "功能开发",
+      "capability_family": "切换候选",
+      "subject": "foreign-closure-cutover",
+      "state": "切换候选",
+      "invariant": "并发改变与迁移来源约束必须原子决定目标",
+      "observable": "依据现有并发改变与迁移来源约束必须原子决定目标；两次并发预期同代时仅一方成功",
+      "primary_mechanism": "concurrency",
+      "source_anchors": [
+        "tenontrace/lanes.py",
+        "tenontrace/imprints.py",
+        "tenontrace/control.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/lanes.py",
+          "tenontrace/imprints.py",
+          "tenontrace/control.py"
+        ],
+        "functions": [
+          "activate"
+        ]
+      },
+      "extension_seam_id": "activate-seam"
+    },
+    {
+      "id": "rehearsal-matrix",
+      "task_type": "功能开发",
+      "capability_family": "对照两份凭证",
+      "subject": "rehearsal-matrix",
+      "state": "对照两份凭证",
+      "invariant": "文件字节变化和关系内容变化不是同一事实",
+      "observable": "依据现有文件字节变化和关系内容变化不是同一事实；识别移除、相同和变更表",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "tenontrace/receipts.py",
+        "tenontrace/fingerprints.py",
+        "tenontrace/api.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/receipts.py",
+          "tenontrace/fingerprints.py",
+          "tenontrace/api.py"
+        ],
+        "functions": [
+          "compare"
+        ]
+      },
+      "extension_seam_id": "compare-seam"
+    },
+    {
+      "id": "drift-rebase",
+      "task_type": "功能开发",
+      "capability_family": "冻结计划",
+      "subject": "drift-rebase",
+      "state": "冻结计划",
+      "invariant": "整个源目录都需要有投影或明确舍弃",
+      "observable": "依据现有整个源目录都需要有投影或明确舍弃；冻结计划可按编号复读",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "tenontrace/blueprints.py",
+        "tenontrace/target_keys.py",
+        "tenontrace/store.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/blueprints.py",
+          "tenontrace/target_keys.py",
+          "tenontrace/store.py"
+        ],
+        "functions": [
+          "prepare"
+        ]
+      },
+      "extension_seam_id": "freeze-seam"
+    },
+    {
+      "id": "repair-sandbox",
+      "task_type": "功能开发",
+      "capability_family": "执行与核验演练",
+      "subject": "repair-sandbox",
+      "state": "执行与核验演练",
+      "invariant": "待构造的结构约束和实际投影行共同决定候选资格",
+      "observable": "依据现有待构造的结构约束和实际投影行共同决定候选资格；生成通过凭证和三张表的内容指纹",
+      "primary_mechanism": "batch_transaction",
+      "source_anchors": [
+        "tenontrace/rehearsal.py",
+        "tenontrace/copy_rows.py",
+        "tenontrace/fingerprints.py",
+        "tenontrace/integrity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/rehearsal.py",
+          "tenontrace/copy_rows.py",
+          "tenontrace/fingerprints.py",
+          "tenontrace/integrity.py"
+        ],
+        "functions": [
+          "execute"
+        ]
+      },
+      "extension_seam_id": "rehearse-seam"
+    },
+    {
+      "id": "type-profile",
+      "task_type": "功能开发",
+      "capability_family": "执行与核验演练",
+      "subject": "type-profile",
+      "state": "执行与核验演练",
+      "invariant": "待构造的结构约束和实际投影行共同决定候选资格",
+      "observable": "依据现有待构造的结构约束和实际投影行共同决定候选资格；生成通过凭证和三张表的内容指纹",
+      "primary_mechanism": "batch_transaction",
+      "source_anchors": [
+        "tenontrace/rehearsal.py",
+        "tenontrace/copy_rows.py",
+        "tenontrace/fingerprints.py",
+        "tenontrace/integrity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/rehearsal.py",
+          "tenontrace/copy_rows.py",
+          "tenontrace/fingerprints.py",
+          "tenontrace/integrity.py"
+        ],
+        "functions": [
+          "execute"
+        ]
+      },
+      "extension_seam_id": "rehearse-seam"
+    },
+    {
+      "id": "preview-compat-views",
+      "task_type": "功能开发",
+      "capability_family": "执行与核验演练",
+      "subject": "preview-compat-views",
+      "state": "执行与核验演练",
+      "invariant": "待构造的结构约束和实际投影行共同决定候选资格",
+      "observable": "依据现有待构造的结构约束和实际投影行共同决定候选资格；生成通过凭证和三张表的内容指纹",
+      "primary_mechanism": "batch_transaction",
+      "source_anchors": [
+        "tenontrace/rehearsal.py",
+        "tenontrace/copy_rows.py",
+        "tenontrace/fingerprints.py",
+        "tenontrace/integrity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/rehearsal.py",
+          "tenontrace/copy_rows.py",
+          "tenontrace/fingerprints.py",
+          "tenontrace/integrity.py"
+        ],
+        "functions": [
+          "execute"
+        ]
+      },
+      "extension_seam_id": "rehearse-seam"
+    },
+    {
+      "id": "online-resource-forecast",
+      "task_type": "功能开发",
+      "capability_family": "核对影响",
+      "subject": "online-resource-forecast",
+      "state": "核对影响",
+      "invariant": "丢表、丢列和类型投影造成不同的迁移风险",
+      "observable": "依据现有丢表、丢列和类型投影造成不同的迁移风险；能区分 7 个投影行、3 个舍弃行和旧列丢弃",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "tenontrace/impact.py",
+        "tenontrace/blueprints.py",
+        "tenontrace/catalog.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/impact.py",
+          "tenontrace/blueprints.py",
+          "tenontrace/catalog.py"
+        ],
+        "functions": [
+          "changes"
+        ]
+      },
+      "extension_seam_id": "impact-seam"
+    },
+    {
+      "id": "replace-shortcut",
+      "task_type": "功能优化",
+      "capability_family": "执行与核验演练",
+      "subject": "replace-shortcut",
+      "state": "执行与核验演练",
+      "invariant": "待构造的结构约束和实际投影行共同决定候选资格",
+      "observable": "依据现有待构造的结构约束和实际投影行共同决定候选资格；生成通过凭证和三张表的内容指纹",
+      "primary_mechanism": "batch_transaction",
+      "source_anchors": [
+        "tenontrace/rehearsal.py",
+        "tenontrace/copy_rows.py",
+        "tenontrace/fingerprints.py",
+        "tenontrace/integrity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/rehearsal.py",
+          "tenontrace/copy_rows.py",
+          "tenontrace/fingerprints.py",
+          "tenontrace/integrity.py"
+        ],
+        "functions": [
+          "execute"
+        ]
+      },
+      "workflow_ids": [
+        "rehearse"
+      ]
+    },
+    {
+      "id": "blocked-collection",
+      "task_type": "功能优化",
+      "capability_family": "执行与核验演练",
+      "subject": "blocked-collection",
+      "state": "执行与核验演练",
+      "invariant": "待构造的结构约束和实际投影行共同决定候选资格",
+      "observable": "依据现有待构造的结构约束和实际投影行共同决定候选资格；生成通过凭证和三张表的内容指纹",
+      "primary_mechanism": "batch_transaction",
+      "source_anchors": [
+        "tenontrace/rehearsal.py",
+        "tenontrace/copy_rows.py",
+        "tenontrace/fingerprints.py",
+        "tenontrace/integrity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/rehearsal.py",
+          "tenontrace/copy_rows.py",
+          "tenontrace/fingerprints.py",
+          "tenontrace/integrity.py"
+        ],
+        "functions": [
+          "execute"
+        ]
+      },
+      "workflow_ids": [
+        "rehearse"
+      ]
+    },
+    {
+      "id": "stable-conflict-ties",
+      "task_type": "功能优化",
+      "capability_family": "执行与核验演练",
+      "subject": "stable-conflict-ties",
+      "state": "执行与核验演练",
+      "invariant": "待构造的结构约束和实际投影行共同决定候选资格",
+      "observable": "依据现有待构造的结构约束和实际投影行共同决定候选资格；生成通过凭证和三张表的内容指纹",
+      "primary_mechanism": "batch_transaction",
+      "source_anchors": [
+        "tenontrace/rehearsal.py",
+        "tenontrace/copy_rows.py",
+        "tenontrace/fingerprints.py",
+        "tenontrace/integrity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/rehearsal.py",
+          "tenontrace/copy_rows.py",
+          "tenontrace/fingerprints.py",
+          "tenontrace/integrity.py"
+        ],
+        "functions": [
+          "execute"
+        ]
+      },
+      "workflow_ids": [
+        "rehearse"
+      ]
+    },
+    {
+      "id": "limited-cut",
+      "task_type": "功能优化",
+      "capability_family": "切换候选",
+      "subject": "limited-cut",
+      "state": "切换候选",
+      "invariant": "并发改变与迁移来源约束必须原子决定目标",
+      "observable": "依据现有并发改变与迁移来源约束必须原子决定目标；两次并发预期同代时仅一方成功",
+      "primary_mechanism": "concurrency",
+      "source_anchors": [
+        "tenontrace/lanes.py",
+        "tenontrace/imprints.py",
+        "tenontrace/control.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/lanes.py",
+          "tenontrace/imprints.py",
+          "tenontrace/control.py"
+        ],
+        "functions": [
+          "activate"
+        ]
+      },
+      "workflow_ids": [
+        "activate"
+      ]
+    },
+    {
+      "id": "row-granular-impact",
+      "task_type": "功能优化",
+      "capability_family": "核对影响",
+      "subject": "row-granular-impact",
+      "state": "核对影响",
+      "invariant": "丢表、丢列和类型投影造成不同的迁移风险",
+      "observable": "依据现有丢表、丢列和类型投影造成不同的迁移风险；能区分 7 个投影行、3 个舍弃行和旧列丢弃",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "tenontrace/impact.py",
+        "tenontrace/blueprints.py",
+        "tenontrace/catalog.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/impact.py",
+          "tenontrace/blueprints.py",
+          "tenontrace/catalog.py"
+        ],
+        "functions": [
+          "changes"
+        ]
+      },
+      "workflow_ids": [
+        "impact"
+      ]
+    },
+    {
+      "id": "source-revision-link",
+      "task_type": "功能优化",
+      "capability_family": "登记源库",
+      "subject": "source-revision-link",
+      "state": "登记源库",
+      "invariant": "字节去重和源目录绑定同一个镜像",
+      "observable": "依据现有字节去重和源目录绑定同一个镜像；重复上传只返回同一登记与十行目录",
+      "primary_mechanism": "resource_lifecycle",
+      "source_anchors": [
+        "tenontrace/cartridges.py",
+        "tenontrace/catalog.py",
+        "tenontrace/engine.py",
+        "tenontrace/store.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/cartridges.py",
+          "tenontrace/catalog.py",
+          "tenontrace/engine.py",
+          "tenontrace/store.py"
+        ],
+        "functions": [
+          "register"
+        ]
+      },
+      "workflow_ids": [
+        "register"
+      ]
+    },
+    {
+      "id": "receipt-evidence",
+      "task_type": "功能优化",
+      "capability_family": "封存候选",
+      "subject": "receipt-evidence",
+      "state": "封存候选",
+      "invariant": "演练身份与候选字节都参与交付绑定",
+      "observable": "依据现有演练身份与候选字节都参与交付绑定；重复封存保持同一个编号",
+      "primary_mechanism": "idempotency",
+      "source_anchors": [
+        "tenontrace/imprints.py",
+        "tenontrace/receipts.py",
+        "tenontrace/store.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/imprints.py",
+          "tenontrace/receipts.py",
+          "tenontrace/store.py"
+        ],
+        "functions": [
+          "seal"
+        ]
+      },
+      "workflow_ids": [
+        "seal"
+      ]
+    },
+    {
+      "id": "diff-different-key",
+      "task_type": "功能优化",
+      "capability_family": "对照两份凭证",
+      "subject": "diff-different-key",
+      "state": "对照两份凭证",
+      "invariant": "文件字节变化和关系内容变化不是同一事实",
+      "observable": "依据现有文件字节变化和关系内容变化不是同一事实；识别移除、相同和变更表",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "tenontrace/receipts.py",
+        "tenontrace/fingerprints.py",
+        "tenontrace/api.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/receipts.py",
+          "tenontrace/fingerprints.py",
+          "tenontrace/api.py"
+        ],
+        "functions": [
+          "compare"
+        ]
+      },
+      "workflow_ids": [
+        "compare"
+      ]
+    },
+    {
+      "id": "activation-retry",
+      "task_type": "功能优化",
+      "capability_family": "切换候选",
+      "subject": "activation-retry",
+      "state": "切换候选",
+      "invariant": "并发改变与迁移来源约束必须原子决定目标",
+      "observable": "依据现有并发改变与迁移来源约束必须原子决定目标；两次并发预期同代时仅一方成功",
+      "primary_mechanism": "concurrency",
+      "source_anchors": [
+        "tenontrace/lanes.py",
+        "tenontrace/imprints.py",
+        "tenontrace/control.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/lanes.py",
+          "tenontrace/imprints.py",
+          "tenontrace/control.py"
+        ],
+        "functions": [
+          "activate"
+        ]
+      },
+      "workflow_ids": [
+        "activate"
+      ]
+    },
+    {
+      "id": "rollback-policy",
+      "task_type": "功能优化",
+      "capability_family": "回退前驱",
+      "subject": "rollback-policy",
+      "state": "回退前驱",
+      "invariant": "恢复内容不能把可见代数回拨",
+      "observable": "依据现有恢复内容不能把可见代数回拨；原镜像恢复而两代过程都在履历",
+      "primary_mechanism": "recovery_rollback",
+      "source_anchors": [
+        "tenontrace/lanes.py",
+        "tenontrace/control.sql",
+        "tenontrace/records.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/lanes.py",
+          "tenontrace/control.sql",
+          "tenontrace/records.py"
+        ],
+        "functions": [
+          "rollback"
+        ]
+      },
+      "workflow_ids": [
+        "rollback"
+      ]
+    },
+    {
+      "id": "catalog-stream",
+      "task_type": "功能优化",
+      "capability_family": "目录与样本",
+      "subject": "catalog-stream",
+      "state": "目录与样本",
+      "invariant": "有序样本须保留 SQLite 存储类型与复合引用",
+      "observable": "依据现有有序样本须保留 SQLite 存储类型与复合引用；看到复合外键、部分空值和二进制值",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "tenontrace/catalog_columns.py",
+        "tenontrace/catalog_constraints.py",
+        "tenontrace/rows.py",
+        "tenontrace/cartridges.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/catalog_columns.py",
+          "tenontrace/catalog_constraints.py",
+          "tenontrace/rows.py",
+          "tenontrace/cartridges.py"
+        ],
+        "functions": [
+          "preview"
+        ]
+      },
+      "workflow_ids": [
+        "catalog"
+      ]
+    },
+    {
+      "id": "plan-carry",
+      "task_type": "功能优化",
+      "capability_family": "冻结计划",
+      "subject": "plan-carry",
+      "state": "冻结计划",
+      "invariant": "整个源目录都需要有投影或明确舍弃",
+      "observable": "依据现有整个源目录都需要有投影或明确舍弃；冻结计划可按编号复读",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "tenontrace/blueprints.py",
+        "tenontrace/target_keys.py",
+        "tenontrace/store.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/blueprints.py",
+          "tenontrace/target_keys.py",
+          "tenontrace/store.py"
+        ],
+        "functions": [
+          "prepare"
+        ]
+      },
+      "workflow_ids": [
+        "freeze"
+      ]
+    },
+    {
+      "id": "lineage-diff",
+      "task_type": "功能优化",
+      "capability_family": "重新打开通道履历",
+      "subject": "lineage-diff",
+      "state": "重新打开通道履历",
+      "invariant": "当前快照和最近事件是同一个控制库读视图",
+      "observable": "依据现有当前快照和最近事件是同一个控制库读视图；重启后仍得到第 2 代和先切换再回退的字节证据",
+      "primary_mechanism": "state_machine",
+      "source_anchors": [
+        "tenontrace/lanes.py",
+        "tenontrace/store.py",
+        "tenontrace/control.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/lanes.py",
+          "tenontrace/store.py",
+          "tenontrace/control.py"
+        ],
+        "functions": [
+          "history"
+        ]
+      },
+      "workflow_ids": [
+        "history"
+      ]
+    },
+    {
+      "id": "permit-loss-budget",
+      "task_type": "功能优化",
+      "capability_family": "核对影响",
+      "subject": "permit-loss-budget",
+      "state": "核对影响",
+      "invariant": "丢表、丢列和类型投影造成不同的迁移风险",
+      "observable": "依据现有丢表、丢列和类型投影造成不同的迁移风险；能区分 7 个投影行、3 个舍弃行和旧列丢弃",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "tenontrace/impact.py",
+        "tenontrace/blueprints.py",
+        "tenontrace/catalog.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/impact.py",
+          "tenontrace/blueprints.py",
+          "tenontrace/catalog.py"
+        ],
+        "functions": [
+          "changes"
+        ]
+      },
+      "workflow_ids": [
+        "impact"
+      ]
+    },
+    {
+      "id": "platform-export",
+      "task_type": "功能优化",
+      "capability_family": "下载制品",
+      "subject": "platform-export",
+      "state": "下载制品",
+      "invariant": "所下载的文件不能受活动通道变化影响",
+      "observable": "依据现有所下载的文件不能受活动通道变化影响；合计 3840，文件与凭证摘要一致",
+      "primary_mechanism": "export_freeze",
+      "source_anchors": [
+        "tenontrace/api.py",
+        "tenontrace/imprints.py",
+        "tenontrace/store.py",
+        "tenontrace/engine.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/api.py",
+          "tenontrace/imprints.py",
+          "tenontrace/store.py",
+          "tenontrace/engine.py"
+        ],
+        "functions": [
+          "download"
+        ]
+      },
+      "workflow_ids": [
+        "download"
+      ]
+    },
+    {
+      "id": "composite-affinity",
+      "task_type": "功能优化",
+      "capability_family": "执行与核验演练",
+      "subject": "composite-affinity",
+      "state": "执行与核验演练",
+      "invariant": "待构造的结构约束和实际投影行共同决定候选资格",
+      "observable": "依据现有待构造的结构约束和实际投影行共同决定候选资格；生成通过凭证和三张表的内容指纹",
+      "primary_mechanism": "batch_transaction",
+      "source_anchors": [
+        "tenontrace/rehearsal.py",
+        "tenontrace/copy_rows.py",
+        "tenontrace/fingerprints.py",
+        "tenontrace/integrity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/rehearsal.py",
+          "tenontrace/copy_rows.py",
+          "tenontrace/fingerprints.py",
+          "tenontrace/integrity.py"
+        ],
+        "functions": [
+          "execute"
+        ]
+      },
+      "workflow_ids": [
+        "rehearse"
+      ]
+    },
+    {
+      "id": "compare-redacted",
+      "task_type": "功能优化",
+      "capability_family": "对照两份凭证",
+      "subject": "compare-redacted",
+      "state": "对照两份凭证",
+      "invariant": "文件字节变化和关系内容变化不是同一事实",
+      "observable": "依据现有文件字节变化和关系内容变化不是同一事实；识别移除、相同和变更表",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "tenontrace/receipts.py",
+        "tenontrace/fingerprints.py",
+        "tenontrace/api.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/receipts.py",
+          "tenontrace/fingerprints.py",
+          "tenontrace/api.py"
+        ],
+        "functions": [
+          "compare"
+        ]
+      },
+      "workflow_ids": [
+        "compare"
+      ]
+    },
+    {
+      "id": "stale-source-ui",
+      "task_type": "功能优化",
+      "capability_family": "工作区浏览",
+      "subject": "stale-source-ui",
+      "state": "工作区浏览",
+      "invariant": "活动页面选择可指向多种有独立身份的记录",
+      "observable": "依据现有活动页面选择可指向多种有独立身份的记录；能看到来源、计划、两份演练、封存和通道",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "tenontrace/static/workspace.js",
+        "tenontrace/api.py",
+        "tenontrace/store.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/static/workspace.js",
+          "tenontrace/api.py",
+          "tenontrace/store.py"
+        ],
+        "functions": [
+          "overview"
+        ]
+      },
+      "workflow_ids": [
+        "workspace"
+      ]
+    },
+    {
+      "id": "fair-rehearsal",
+      "task_type": "功能优化",
+      "capability_family": "执行与核验演练",
+      "subject": "fair-rehearsal",
+      "state": "执行与核验演练",
+      "invariant": "待构造的结构约束和实际投影行共同决定候选资格",
+      "observable": "依据现有待构造的结构约束和实际投影行共同决定候选资格；生成通过凭证和三张表的内容指纹",
+      "primary_mechanism": "batch_transaction",
+      "source_anchors": [
+        "tenontrace/rehearsal.py",
+        "tenontrace/copy_rows.py",
+        "tenontrace/fingerprints.py",
+        "tenontrace/integrity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/rehearsal.py",
+          "tenontrace/copy_rows.py",
+          "tenontrace/fingerprints.py",
+          "tenontrace/integrity.py"
+        ],
+        "functions": [
+          "execute"
+        ]
+      },
+      "workflow_ids": [
+        "rehearse"
+      ]
+    },
+    {
+      "id": "download-integrity",
+      "task_type": "功能优化",
+      "capability_family": "下载制品",
+      "subject": "download-integrity",
+      "state": "下载制品",
+      "invariant": "所下载的文件不能受活动通道变化影响",
+      "observable": "依据现有所下载的文件不能受活动通道变化影响；合计 3840，文件与凭证摘要一致",
+      "primary_mechanism": "export_freeze",
+      "source_anchors": [
+        "tenontrace/api.py",
+        "tenontrace/imprints.py",
+        "tenontrace/store.py",
+        "tenontrace/engine.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/api.py",
+          "tenontrace/imprints.py",
+          "tenontrace/store.py",
+          "tenontrace/engine.py"
+        ],
+        "functions": [
+          "download"
+        ]
+      },
+      "workflow_ids": [
+        "download"
+      ]
+    },
+    {
+      "id": "semantic-catalog-boundary",
+      "task_type": "代码重构",
+      "capability_family": "目录与样本",
+      "subject": "semantic-catalog-boundary",
+      "state": "目录与样本",
+      "invariant": "有序样本须保留 SQLite 存储类型与复合引用",
+      "observable": "依据现有有序样本须保留 SQLite 存储类型与复合引用；看到复合外键、部分空值和二进制值",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "tenontrace/catalog_columns.py",
+        "tenontrace/catalog_constraints.py",
+        "tenontrace/rows.py",
+        "tenontrace/cartridges.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/catalog_columns.py",
+          "tenontrace/catalog_constraints.py",
+          "tenontrace/rows.py",
+          "tenontrace/cartridges.py"
+        ],
+        "functions": [
+          "preview"
+        ]
+      },
+      "workflow_ids": [
+        "catalog"
+      ]
+    },
+    {
+      "id": "transaction-role",
+      "task_type": "代码重构",
+      "capability_family": "切换候选",
+      "subject": "transaction-role",
+      "state": "切换候选",
+      "invariant": "并发改变与迁移来源约束必须原子决定目标",
+      "observable": "依据现有并发改变与迁移来源约束必须原子决定目标；两次并发预期同代时仅一方成功",
+      "primary_mechanism": "concurrency",
+      "source_anchors": [
+        "tenontrace/lanes.py",
+        "tenontrace/imprints.py",
+        "tenontrace/control.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/lanes.py",
+          "tenontrace/imprints.py",
+          "tenontrace/control.py"
+        ],
+        "functions": [
+          "activate"
+        ]
+      },
+      "workflow_ids": [
+        "activate"
+      ]
+    },
+    {
+      "id": "control-migration",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "重新打开通道履历",
+      "subject": "control-migration",
+      "state": "重新打开通道履历",
+      "invariant": "当前快照和最近事件是同一个控制库读视图",
+      "observable": "依据现有当前快照和最近事件是同一个控制库读视图；重启后仍得到第 2 代和先切换再回退的字节证据",
+      "primary_mechanism": "state_machine",
+      "source_anchors": [
+        "tenontrace/lanes.py",
+        "tenontrace/store.py",
+        "tenontrace/control.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/lanes.py",
+          "tenontrace/store.py",
+          "tenontrace/control.py"
+        ],
+        "functions": [
+          "history"
+        ]
+      },
+      "workflow_ids": [
+        "history"
+      ]
+    },
+    {
+      "id": "manifest-migration",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "冻结计划",
+      "subject": "manifest-migration",
+      "state": "冻结计划",
+      "invariant": "整个源目录都需要有投影或明确舍弃",
+      "observable": "依据现有整个源目录都需要有投影或明确舍弃；冻结计划可按编号复读",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "tenontrace/blueprints.py",
+        "tenontrace/target_keys.py",
+        "tenontrace/store.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/blueprints.py",
+          "tenontrace/target_keys.py",
+          "tenontrace/store.py"
+        ],
+        "functions": [
+          "prepare"
+        ]
+      },
+      "workflow_ids": [
+        "freeze"
+      ]
+    },
+    {
+      "id": "projection-oracle",
+      "task_type": "质量保障",
+      "capability_family": "执行与核验演练",
+      "subject": "projection-oracle",
+      "state": "执行与核验演练",
+      "invariant": "待构造的结构约束和实际投影行共同决定候选资格",
+      "observable": "依据现有待构造的结构约束和实际投影行共同决定候选资格；生成通过凭证和三张表的内容指纹",
+      "primary_mechanism": "batch_transaction",
+      "source_anchors": [
+        "tenontrace/rehearsal.py",
+        "tenontrace/copy_rows.py",
+        "tenontrace/fingerprints.py",
+        "tenontrace/integrity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/rehearsal.py",
+          "tenontrace/copy_rows.py",
+          "tenontrace/fingerprints.py",
+          "tenontrace/integrity.py"
+        ],
+        "functions": [
+          "execute"
+        ]
+      },
+      "workflow_ids": [
+        "rehearse"
+      ]
+    },
+    {
+      "id": "activation-race",
+      "task_type": "质量保障",
+      "capability_family": "切换候选",
+      "subject": "activation-race",
+      "state": "切换候选",
+      "invariant": "并发改变与迁移来源约束必须原子决定目标",
+      "observable": "依据现有并发改变与迁移来源约束必须原子决定目标；两次并发预期同代时仅一方成功",
+      "primary_mechanism": "concurrency",
+      "source_anchors": [
+        "tenontrace/lanes.py",
+        "tenontrace/imprints.py",
+        "tenontrace/control.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/lanes.py",
+          "tenontrace/imprints.py",
+          "tenontrace/control.py"
+        ],
+        "functions": [
+          "activate"
+        ]
+      },
+      "workflow_ids": [
+        "activate"
+      ]
+    },
+    {
+      "id": "import-boundary-guide",
+      "task_type": "项目维护",
+      "capability_family": "登记源库",
+      "subject": "import-boundary-guide",
+      "state": "登记源库",
+      "invariant": "字节去重和源目录绑定同一个镜像",
+      "observable": "依据现有字节去重和源目录绑定同一个镜像；重复上传只返回同一登记与十行目录",
+      "primary_mechanism": "resource_lifecycle",
+      "source_anchors": [
+        "tenontrace/cartridges.py",
+        "tenontrace/catalog.py",
+        "tenontrace/engine.py",
+        "tenontrace/store.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/cartridges.py",
+          "tenontrace/catalog.py",
+          "tenontrace/engine.py",
+          "tenontrace/store.py"
+        ],
+        "functions": [
+          "register"
+        ]
+      },
+      "workflow_ids": [
+        "register"
+      ]
+    },
+    {
+      "id": "rollback-evidence-guide",
+      "task_type": "项目维护",
+      "capability_family": "回退前驱",
+      "subject": "rollback-evidence-guide",
+      "state": "回退前驱",
+      "invariant": "恢复内容不能把可见代数回拨",
+      "observable": "依据现有恢复内容不能把可见代数回拨；原镜像恢复而两代过程都在履历",
+      "primary_mechanism": "recovery_rollback",
+      "source_anchors": [
+        "tenontrace/lanes.py",
+        "tenontrace/control.sql",
+        "tenontrace/records.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/lanes.py",
+          "tenontrace/control.sql",
+          "tenontrace/records.py"
+        ],
+        "functions": [
+          "rollback"
+        ]
+      },
+      "workflow_ids": [
+        "rollback"
+      ]
+    },
+    {
+      "id": "native-alter-v-rebuild",
+      "task_type": "技术讨论",
+      "capability_family": "核对影响",
+      "subject": "native-alter-v-rebuild",
+      "state": "核对影响",
+      "invariant": "丢表、丢列和类型投影造成不同的迁移风险",
+      "observable": "依据现有丢表、丢列和类型投影造成不同的迁移风险；能区分 7 个投影行、3 个舍弃行和旧列丢弃",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "tenontrace/impact.py",
+        "tenontrace/blueprints.py",
+        "tenontrace/catalog.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/impact.py",
+          "tenontrace/blueprints.py",
+          "tenontrace/catalog.py"
+        ],
+        "functions": [
+          "changes"
+        ]
+      },
+      "workflow_ids": [
+        "impact"
+      ]
+    },
+    {
+      "id": "blob-v-sidecar",
+      "task_type": "技术讨论",
+      "capability_family": "封存候选",
+      "subject": "blob-v-sidecar",
+      "state": "封存候选",
+      "invariant": "演练身份与候选字节都参与交付绑定",
+      "observable": "依据现有演练身份与候选字节都参与交付绑定；重复封存保持同一个编号",
+      "primary_mechanism": "idempotency",
+      "source_anchors": [
+        "tenontrace/imprints.py",
+        "tenontrace/receipts.py",
+        "tenontrace/store.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/imprints.py",
+          "tenontrace/receipts.py",
+          "tenontrace/store.py"
+        ],
+        "functions": [
+          "seal"
+        ]
+      },
+      "workflow_ids": [
+        "seal"
+      ]
+    },
+    {
+      "id": "collation-diagnosis",
+      "task_type": "问题排查与诊断",
+      "capability_family": "目录与样本",
+      "subject": "collation-diagnosis",
+      "state": "目录与样本",
+      "invariant": "有序样本须保留 SQLite 存储类型与复合引用",
+      "observable": "依据现有有序样本须保留 SQLite 存储类型与复合引用；看到复合外键、部分空值和二进制值",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "tenontrace/catalog_columns.py",
+        "tenontrace/catalog_constraints.py",
+        "tenontrace/rows.py",
+        "tenontrace/cartridges.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/catalog_columns.py",
+          "tenontrace/catalog_constraints.py",
+          "tenontrace/rows.py",
+          "tenontrace/cartridges.py"
+        ],
+        "functions": [
+          "preview"
+        ]
+      },
+      "workflow_ids": [
+        "catalog"
+      ]
+    },
+    {
+      "id": "projection-mismatch",
+      "task_type": "问题排查与诊断",
+      "capability_family": "对照两份凭证",
+      "subject": "projection-mismatch",
+      "state": "对照两份凭证",
+      "invariant": "文件字节变化和关系内容变化不是同一事实",
+      "observable": "依据现有文件字节变化和关系内容变化不是同一事实；识别移除、相同和变更表",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "tenontrace/receipts.py",
+        "tenontrace/fingerprints.py",
+        "tenontrace/api.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/receipts.py",
+          "tenontrace/fingerprints.py",
+          "tenontrace/api.py"
+        ],
+        "functions": [
+          "compare"
+        ]
+      },
+      "workflow_ids": [
+        "compare"
+      ]
+    },
+    {
+      "id": "bounded-snapshot-operation",
+      "task_type": "部署运维",
+      "capability_family": "重新打开通道履历",
+      "subject": "bounded-snapshot-operation",
+      "state": "重新打开通道履历",
+      "invariant": "当前快照和最近事件是同一个控制库读视图",
+      "observable": "依据现有当前快照和最近事件是同一个控制库读视图；重启后仍得到第 2 代和先切换再回退的字节证据",
+      "primary_mechanism": "state_machine",
+      "source_anchors": [
+        "tenontrace/lanes.py",
+        "tenontrace/store.py",
+        "tenontrace/control.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/lanes.py",
+          "tenontrace/store.py",
+          "tenontrace/control.py"
+        ],
+        "functions": [
+          "history"
+        ]
+      },
+      "workflow_ids": [
+        "history"
+      ]
+    },
+    {
+      "id": "capacity-outage-operation",
+      "task_type": "部署运维",
+      "capability_family": "执行与核验演练",
+      "subject": "capacity-outage-operation",
+      "state": "执行与核验演练",
+      "invariant": "待构造的结构约束和实际投影行共同决定候选资格",
+      "observable": "依据现有待构造的结构约束和实际投影行共同决定候选资格；生成通过凭证和三张表的内容指纹",
+      "primary_mechanism": "batch_transaction",
+      "source_anchors": [
+        "tenontrace/rehearsal.py",
+        "tenontrace/copy_rows.py",
+        "tenontrace/fingerprints.py",
+        "tenontrace/integrity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/rehearsal.py",
+          "tenontrace/copy_rows.py",
+          "tenontrace/fingerprints.py",
+          "tenontrace/integrity.py"
+        ],
+        "functions": [
+          "execute"
+        ]
+      },
+      "workflow_ids": [
+        "rehearse"
+      ]
+    },
+    {
+      "id": "compliance-evidence",
+      "task_type": "泛Agent需求",
+      "capability_family": "执行与核验演练",
+      "subject": "compliance-evidence",
+      "state": "执行与核验演练",
+      "invariant": "待构造的结构约束和实际投影行共同决定候选资格",
+      "observable": "依据现有待构造的结构约束和实际投影行共同决定候选资格；生成通过凭证和三张表的内容指纹",
+      "primary_mechanism": "batch_transaction",
+      "source_anchors": [
+        "tenontrace/rehearsal.py",
+        "tenontrace/copy_rows.py",
+        "tenontrace/fingerprints.py",
+        "tenontrace/integrity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/rehearsal.py",
+          "tenontrace/copy_rows.py",
+          "tenontrace/fingerprints.py",
+          "tenontrace/integrity.py"
+        ],
+        "functions": [
+          "execute"
+        ]
+      },
+      "workflow_ids": [
+        "rehearse"
+      ]
+    },
+    {
+      "id": "migration-dossier",
+      "task_type": "泛Agent需求",
+      "capability_family": "冻结计划",
+      "subject": "migration-dossier",
+      "state": "冻结计划",
+      "invariant": "整个源目录都需要有投影或明确舍弃",
+      "observable": "依据现有整个源目录都需要有投影或明确舍弃；冻结计划可按编号复读",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "tenontrace/blueprints.py",
+        "tenontrace/target_keys.py",
+        "tenontrace/store.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/blueprints.py",
+          "tenontrace/target_keys.py",
+          "tenontrace/store.py"
+        ],
+        "functions": [
+          "prepare"
+        ]
+      },
+      "workflow_ids": [
+        "freeze"
+      ]
+    },
+    {
+      "id": "d-reserve-01",
+      "task_type": "功能开发",
+      "capability_family": "目录与样本",
+      "subject": "源结构能力画像",
+      "state": "目录与样本",
+      "invariant": "有序样本须保留 SQLite 存储类型与复合引用",
+      "observable": "用列、索引和外键判定源表能否移交给目标方言",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "tenontrace/catalog_columns.py",
+        "tenontrace/catalog_constraints.py",
+        "tenontrace/rows.py",
+        "tenontrace/cartridges.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/catalog_columns.py",
+          "tenontrace/catalog_constraints.py",
+          "tenontrace/rows.py",
+          "tenontrace/cartridges.py"
+        ],
+        "functions": [
+          "preview"
+        ]
+      },
+      "extension_seam_id": "catalog-seam"
+    },
+    {
+      "id": "d-reserve-02",
+      "task_type": "功能开发",
+      "capability_family": "下载制品",
+      "subject": "数据保留合同",
+      "state": "下载制品",
+      "invariant": "所下载的文件不能受活动通道变化影响",
+      "observable": "把需要完整留存的旧字段和封存文件绑定到离线归档包",
+      "primary_mechanism": "export_freeze",
+      "source_anchors": [
+        "tenontrace/api.py",
+        "tenontrace/imprints.py",
+        "tenontrace/store.py",
+        "tenontrace/engine.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/api.py",
+          "tenontrace/imprints.py",
+          "tenontrace/store.py",
+          "tenontrace/engine.py"
+        ],
+        "functions": [
+          "download"
+        ]
+      },
+      "extension_seam_id": "download-seam"
+    },
+    {
+      "id": "d-reserve-03",
+      "task_type": "功能开发",
+      "capability_family": "切换候选",
+      "subject": "分支合议",
+      "state": "切换候选",
+      "invariant": "并发改变与迁移来源约束必须原子决定目标",
+      "observable": "对同一前驱的候选生成只读合议结果并约束切换资格",
+      "primary_mechanism": "concurrency",
+      "source_anchors": [
+        "tenontrace/lanes.py",
+        "tenontrace/imprints.py",
+        "tenontrace/control.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/lanes.py",
+          "tenontrace/imprints.py",
+          "tenontrace/control.py"
+        ],
+        "functions": [
+          "activate"
+        ]
+      },
+      "extension_seam_id": "activate-seam"
+    },
+    {
+      "id": "d-reserve-04",
+      "task_type": "功能开发",
+      "capability_family": "执行与核验演练",
+      "subject": "目标索引实验",
+      "state": "执行与核验演练",
+      "invariant": "待构造的结构约束和实际投影行共同决定候选资格",
+      "observable": "生成多个索引候选并检查选择性与重建成本",
+      "primary_mechanism": "batch_transaction",
+      "source_anchors": [
+        "tenontrace/rehearsal.py",
+        "tenontrace/copy_rows.py",
+        "tenontrace/fingerprints.py",
+        "tenontrace/integrity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/rehearsal.py",
+          "tenontrace/copy_rows.py",
+          "tenontrace/fingerprints.py",
+          "tenontrace/integrity.py"
+        ],
+        "functions": [
+          "execute"
+        ]
+      },
+      "extension_seam_id": "rehearse-seam"
+    },
+    {
+      "id": "d-reserve-05",
+      "task_type": "功能开发",
+      "capability_family": "重新打开通道履历",
+      "subject": "通道履历证明",
+      "state": "重新打开通道履历",
+      "invariant": "当前快照和最近事件是同一个控制库读视图",
+      "observable": "生成可验证的连续变化片段与过程签收物",
+      "primary_mechanism": "state_machine",
+      "source_anchors": [
+        "tenontrace/lanes.py",
+        "tenontrace/store.py",
+        "tenontrace/control.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/lanes.py",
+          "tenontrace/store.py",
+          "tenontrace/control.py"
+        ],
+        "functions": [
+          "history"
+        ]
+      },
+      "extension_seam_id": "history-seam"
+    },
+    {
+      "id": "o-reserve-01",
+      "task_type": "功能优化",
+      "capability_family": "目录与样本",
+      "subject": "显示目标对应关系",
+      "state": "目录与样本",
+      "invariant": "有序样本须保留 SQLite 存储类型与复合引用",
+      "observable": "从实际源约束推导计划中外键的去向",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "tenontrace/catalog_columns.py",
+        "tenontrace/catalog_constraints.py",
+        "tenontrace/rows.py",
+        "tenontrace/cartridges.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/catalog_columns.py",
+          "tenontrace/catalog_constraints.py",
+          "tenontrace/rows.py",
+          "tenontrace/cartridges.py"
+        ],
+        "functions": [
+          "preview"
+        ]
+      },
+      "workflow_ids": [
+        "catalog"
+      ]
+    },
+    {
+      "id": "o-reserve-02",
+      "task_type": "功能优化",
+      "capability_family": "冻结计划",
+      "subject": "显式列来源复用",
+      "state": "冻结计划",
+      "invariant": "整个源目录都需要有投影或明确舍弃",
+      "observable": "支持草稿保留重复使用源列的影响和默认规则",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "tenontrace/blueprints.py",
+        "tenontrace/target_keys.py",
+        "tenontrace/store.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/blueprints.py",
+          "tenontrace/target_keys.py",
+          "tenontrace/store.py"
+        ],
+        "functions": [
+          "prepare"
+        ]
+      },
+      "workflow_ids": [
+        "freeze"
+      ]
+    },
+    {
+      "id": "o-reserve-03",
+      "task_type": "功能优化",
+      "capability_family": "执行与核验演练",
+      "subject": "精确候选体积闸门",
+      "state": "执行与核验演练",
+      "invariant": "待构造的结构约束和实际投影行共同决定候选资格",
+      "observable": "按提交后的页数和实际大小归档演练判定",
+      "primary_mechanism": "batch_transaction",
+      "source_anchors": [
+        "tenontrace/rehearsal.py",
+        "tenontrace/copy_rows.py",
+        "tenontrace/fingerprints.py",
+        "tenontrace/integrity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/rehearsal.py",
+          "tenontrace/copy_rows.py",
+          "tenontrace/fingerprints.py",
+          "tenontrace/integrity.py"
+        ],
+        "functions": [
+          "execute"
+        ]
+      },
+      "workflow_ids": [
+        "rehearse"
+      ]
+    },
+    {
+      "id": "o-reserve-04",
+      "task_type": "功能优化",
+      "capability_family": "封存候选",
+      "subject": "可离线机器读取证明",
+      "state": "封存候选",
+      "invariant": "演练身份与候选字节都参与交付绑定",
+      "observable": "从既有封存凭证增加版本兼容的证据下载",
+      "primary_mechanism": "idempotency",
+      "source_anchors": [
+        "tenontrace/imprints.py",
+        "tenontrace/receipts.py",
+        "tenontrace/store.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/imprints.py",
+          "tenontrace/receipts.py",
+          "tenontrace/store.py"
+        ],
+        "functions": [
+          "seal"
+        ]
+      },
+      "workflow_ids": [
+        "seal"
+      ]
+    },
+    {
+      "id": "o-reserve-05",
+      "task_type": "功能优化",
+      "capability_family": "重新打开通道履历",
+      "subject": "可验证的长履历分页",
+      "state": "重新打开通道履历",
+      "invariant": "当前快照和最近事件是同一个控制库读视图",
+      "observable": "依据通道代数和活动游标浏览截断以外的前缀",
+      "primary_mechanism": "state_machine",
+      "source_anchors": [
+        "tenontrace/lanes.py",
+        "tenontrace/store.py",
+        "tenontrace/control.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/lanes.py",
+          "tenontrace/store.py",
+          "tenontrace/control.py"
+        ],
+        "functions": [
+          "history"
+        ]
+      },
+      "workflow_ids": [
+        "history"
+      ]
+    },
+    {
+      "id": "r-reserve-01",
+      "task_type": "代码重构",
+      "capability_family": "登记源库",
+      "subject": "镜像登记与目录资格决策边界",
+      "state": "登记源库",
+      "invariant": "字节去重和源目录绑定同一个镜像",
+      "observable": "重复上传只返回同一登记与十行目录",
+      "primary_mechanism": "resource_lifecycle",
+      "source_anchors": [
+        "tenontrace/cartridges.py",
+        "tenontrace/catalog.py",
+        "tenontrace/engine.py",
+        "tenontrace/store.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/cartridges.py",
+          "tenontrace/catalog.py",
+          "tenontrace/engine.py",
+          "tenontrace/store.py"
+        ],
+        "functions": [
+          "register"
+        ]
+      },
+      "workflow_ids": [
+        "register"
+      ]
+    },
+    {
+      "id": "r-reserve-02",
+      "task_type": "代码重构",
+      "capability_family": "目录与样本",
+      "subject": "目录列、键、索引共享的值语义",
+      "state": "目录与样本",
+      "invariant": "有序样本须保留 SQLite 存储类型与复合引用",
+      "observable": "看到复合外键、部分空值和二进制值",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "tenontrace/catalog_columns.py",
+        "tenontrace/catalog_constraints.py",
+        "tenontrace/rows.py",
+        "tenontrace/cartridges.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/catalog_columns.py",
+          "tenontrace/catalog_constraints.py",
+          "tenontrace/rows.py",
+          "tenontrace/cartridges.py"
+        ],
+        "functions": [
+          "preview"
+        ]
+      },
+      "workflow_ids": [
+        "catalog"
+      ]
+    },
+    {
+      "id": "r-reserve-03",
+      "task_type": "代码重构",
+      "capability_family": "冻结计划",
+      "subject": "字段定义与转换判定分离",
+      "state": "冻结计划",
+      "invariant": "整个源目录都需要有投影或明确舍弃",
+      "observable": "冻结计划可按编号复读",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "tenontrace/blueprints.py",
+        "tenontrace/target_keys.py",
+        "tenontrace/store.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/blueprints.py",
+          "tenontrace/target_keys.py",
+          "tenontrace/store.py"
+        ],
+        "functions": [
+          "prepare"
+        ]
+      },
+      "workflow_ids": [
+        "freeze"
+      ]
+    },
+    {
+      "id": "r-reserve-04",
+      "task_type": "代码重构",
+      "capability_family": "核对影响",
+      "subject": "计划规范化与生效图验证的所有权",
+      "state": "核对影响",
+      "invariant": "丢表、丢列和类型投影造成不同的迁移风险",
+      "observable": "能区分 7 个投影行、3 个舍弃行和旧列丢弃",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "tenontrace/impact.py",
+        "tenontrace/blueprints.py",
+        "tenontrace/catalog.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/impact.py",
+          "tenontrace/blueprints.py",
+          "tenontrace/catalog.py"
+        ],
+        "functions": [
+          "changes"
+        ]
+      },
+      "workflow_ids": [
+        "impact"
+      ]
+    },
+    {
+      "id": "r-reserve-05",
+      "task_type": "代码重构",
+      "capability_family": "执行与核验演练",
+      "subject": "影响声明与 UI 状态聚合职责",
+      "state": "执行与核验演练",
+      "invariant": "待构造的结构约束和实际投影行共同决定候选资格",
+      "observable": "生成通过凭证和三张表的内容指纹",
+      "primary_mechanism": "batch_transaction",
+      "source_anchors": [
+        "tenontrace/rehearsal.py",
+        "tenontrace/copy_rows.py",
+        "tenontrace/fingerprints.py",
+        "tenontrace/integrity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/rehearsal.py",
+          "tenontrace/copy_rows.py",
+          "tenontrace/fingerprints.py",
+          "tenontrace/integrity.py"
+        ],
+        "functions": [
+          "execute"
+        ]
+      },
+      "workflow_ids": [
+        "rehearse"
+      ]
+    },
+    {
+      "id": "r-reserve-06",
+      "task_type": "代码重构",
+      "capability_family": "执行与核验演练",
+      "subject": "候选 DDL 编译与执行隔离",
+      "state": "执行与核验演练",
+      "invariant": "待构造的结构约束和实际投影行共同决定候选资格",
+      "observable": "生成通过凭证和三张表的内容指纹",
+      "primary_mechanism": "batch_transaction",
+      "source_anchors": [
+        "tenontrace/rehearsal.py",
+        "tenontrace/copy_rows.py",
+        "tenontrace/fingerprints.py",
+        "tenontrace/integrity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/rehearsal.py",
+          "tenontrace/copy_rows.py",
+          "tenontrace/fingerprints.py",
+          "tenontrace/integrity.py"
+        ],
+        "functions": [
+          "execute"
+        ]
+      },
+      "workflow_ids": [
+        "rehearse"
+      ]
+    },
+    {
+      "id": "r-reserve-07",
+      "task_type": "代码重构",
+      "capability_family": "对照两份凭证",
+      "subject": "逐行投影与行证据归属",
+      "state": "对照两份凭证",
+      "invariant": "文件字节变化和关系内容变化不是同一事实",
+      "observable": "识别移除、相同和变更表",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "tenontrace/receipts.py",
+        "tenontrace/fingerprints.py",
+        "tenontrace/api.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/receipts.py",
+          "tenontrace/fingerprints.py",
+          "tenontrace/api.py"
+        ],
+        "functions": [
+          "compare"
+        ]
+      },
+      "workflow_ids": [
+        "compare"
+      ]
+    },
+    {
+      "id": "r-reserve-08",
+      "task_type": "代码重构",
+      "capability_family": "封存候选",
+      "subject": "候选读回和兼容检查职责分离",
+      "state": "封存候选",
+      "invariant": "演练身份与候选字节都参与交付绑定",
+      "observable": "重复封存保持同一个编号",
+      "primary_mechanism": "idempotency",
+      "source_anchors": [
+        "tenontrace/imprints.py",
+        "tenontrace/receipts.py",
+        "tenontrace/store.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/imprints.py",
+          "tenontrace/receipts.py",
+          "tenontrace/store.py"
+        ],
+        "functions": [
+          "seal"
+        ]
+      },
+      "workflow_ids": [
+        "seal"
+      ]
+    },
+    {
+      "id": "r-reserve-09",
+      "task_type": "代码重构",
+      "capability_family": "下载制品",
+      "subject": "对照与凭证结构边界",
+      "state": "下载制品",
+      "invariant": "所下载的文件不能受活动通道变化影响",
+      "observable": "合计 3840，文件与凭证摘要一致",
+      "primary_mechanism": "export_freeze",
+      "source_anchors": [
+        "tenontrace/api.py",
+        "tenontrace/imprints.py",
+        "tenontrace/store.py",
+        "tenontrace/engine.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/api.py",
+          "tenontrace/imprints.py",
+          "tenontrace/store.py",
+          "tenontrace/engine.py"
+        ],
+        "functions": [
+          "download"
+        ]
+      },
+      "workflow_ids": [
+        "download"
+      ]
+    },
+    {
+      "id": "r-reserve-10",
+      "task_type": "代码重构",
+      "capability_family": "切换候选",
+      "subject": "封存身份核对与存储事务",
+      "state": "切换候选",
+      "invariant": "并发改变与迁移来源约束必须原子决定目标",
+      "observable": "两次并发预期同代时仅一方成功",
+      "primary_mechanism": "concurrency",
+      "source_anchors": [
+        "tenontrace/lanes.py",
+        "tenontrace/imprints.py",
+        "tenontrace/control.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/lanes.py",
+          "tenontrace/imprints.py",
+          "tenontrace/control.py"
+        ],
+        "functions": [
+          "activate"
+        ]
+      },
+      "workflow_ids": [
+        "activate"
+      ]
+    },
+    {
+      "id": "r-reserve-11",
+      "task_type": "代码重构",
+      "capability_family": "回退前驱",
+      "subject": "二进制下载与镜像身份读取",
+      "state": "回退前驱",
+      "invariant": "恢复内容不能把可见代数回拨",
+      "observable": "原镜像恢复而两代过程都在履历",
+      "primary_mechanism": "recovery_rollback",
+      "source_anchors": [
+        "tenontrace/lanes.py",
+        "tenontrace/control.sql",
+        "tenontrace/records.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/lanes.py",
+          "tenontrace/control.sql",
+          "tenontrace/records.py"
+        ],
+        "functions": [
+          "rollback"
+        ]
+      },
+      "workflow_ids": [
+        "rollback"
+      ]
+    },
+    {
+      "id": "r-reserve-12",
+      "task_type": "代码重构",
+      "capability_family": "重新打开通道履历",
+      "subject": "通道事件持久化与展示模型",
+      "state": "重新打开通道履历",
+      "invariant": "当前快照和最近事件是同一个控制库读视图",
+      "observable": "重启后仍得到第 2 代和先切换再回退的字节证据",
+      "primary_mechanism": "state_machine",
+      "source_anchors": [
+        "tenontrace/lanes.py",
+        "tenontrace/store.py",
+        "tenontrace/control.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/lanes.py",
+          "tenontrace/store.py",
+          "tenontrace/control.py"
+        ],
+        "functions": [
+          "history"
+        ]
+      },
+      "workflow_ids": [
+        "history"
+      ]
+    },
+    {
+      "id": "r-reserve-13",
+      "task_type": "代码重构",
+      "capability_family": "工作区浏览",
+      "subject": "切换冲突与 UI 重载职责边界",
+      "state": "工作区浏览",
+      "invariant": "活动页面选择可指向多种有独立身份的记录",
+      "observable": "能看到来源、计划、两份演练、封存和通道",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "tenontrace/static/workspace.js",
+        "tenontrace/api.py",
+        "tenontrace/store.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/static/workspace.js",
+          "tenontrace/api.py",
+          "tenontrace/store.py"
+        ],
+        "functions": [
+          "overview"
+        ]
+      },
+      "workflow_ids": [
+        "workspace"
+      ]
+    },
+    {
+      "id": "m-reserve-01",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "登记源库",
+      "subject": "源目录 JSON 数据版本",
+      "state": "登记源库",
+      "invariant": "字节去重和源目录绑定同一个镜像",
+      "observable": "重复上传只返回同一登记与十行目录",
+      "primary_mechanism": "resource_lifecycle",
+      "source_anchors": [
+        "tenontrace/cartridges.py",
+        "tenontrace/catalog.py",
+        "tenontrace/engine.py",
+        "tenontrace/store.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/cartridges.py",
+          "tenontrace/catalog.py",
+          "tenontrace/engine.py",
+          "tenontrace/store.py"
+        ],
+        "functions": [
+          "register"
+        ]
+      },
+      "workflow_ids": [
+        "register"
+      ]
+    },
+    {
+      "id": "m-reserve-02",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "目录与样本",
+      "subject": "镜像存储接口转为独立内容寻址后端",
+      "state": "目录与样本",
+      "invariant": "有序样本须保留 SQLite 存储类型与复合引用",
+      "observable": "看到复合外键、部分空值和二进制值",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "tenontrace/catalog_columns.py",
+        "tenontrace/catalog_constraints.py",
+        "tenontrace/rows.py",
+        "tenontrace/cartridges.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/catalog_columns.py",
+          "tenontrace/catalog_constraints.py",
+          "tenontrace/rows.py",
+          "tenontrace/cartridges.py"
+        ],
+        "functions": [
+          "preview"
+        ]
+      },
+      "workflow_ids": [
+        "catalog"
+      ]
+    },
+    {
+      "id": "m-reserve-03",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "冻结计划",
+      "subject": "目标类型枚举存储迁移",
+      "state": "冻结计划",
+      "invariant": "整个源目录都需要有投影或明确舍弃",
+      "observable": "冻结计划可按编号复读",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "tenontrace/blueprints.py",
+        "tenontrace/target_keys.py",
+        "tenontrace/store.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/blueprints.py",
+          "tenontrace/target_keys.py",
+          "tenontrace/store.py"
+        ],
+        "functions": [
+          "prepare"
+        ]
+      },
+      "workflow_ids": [
+        "freeze"
+      ]
+    },
+    {
+      "id": "m-reserve-04",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "核对影响",
+      "subject": "表投影公共请求契约迁移",
+      "state": "核对影响",
+      "invariant": "丢表、丢列和类型投影造成不同的迁移风险",
+      "observable": "能区分 7 个投影行、3 个舍弃行和旧列丢弃",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "tenontrace/impact.py",
+        "tenontrace/blueprints.py",
+        "tenontrace/catalog.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/impact.py",
+          "tenontrace/blueprints.py",
+          "tenontrace/catalog.py"
+        ],
+        "functions": [
+          "changes"
+        ]
+      },
+      "workflow_ids": [
+        "impact"
+      ]
+    },
+    {
+      "id": "m-reserve-05",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "执行与核验演练",
+      "subject": "影响字段版本升级",
+      "state": "执行与核验演练",
+      "invariant": "待构造的结构约束和实际投影行共同决定候选资格",
+      "observable": "生成通过凭证和三张表的内容指纹",
+      "primary_mechanism": "batch_transaction",
+      "source_anchors": [
+        "tenontrace/rehearsal.py",
+        "tenontrace/copy_rows.py",
+        "tenontrace/fingerprints.py",
+        "tenontrace/integrity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/rehearsal.py",
+          "tenontrace/copy_rows.py",
+          "tenontrace/fingerprints.py",
+          "tenontrace/integrity.py"
+        ],
+        "functions": [
+          "execute"
+        ]
+      },
+      "workflow_ids": [
+        "rehearse"
+      ]
+    },
+    {
+      "id": "m-reserve-06",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "执行与核验演练",
+      "subject": "演练阶段及错误码迁移",
+      "state": "执行与核验演练",
+      "invariant": "待构造的结构约束和实际投影行共同决定候选资格",
+      "observable": "生成通过凭证和三张表的内容指纹",
+      "primary_mechanism": "batch_transaction",
+      "source_anchors": [
+        "tenontrace/rehearsal.py",
+        "tenontrace/copy_rows.py",
+        "tenontrace/fingerprints.py",
+        "tenontrace/integrity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/rehearsal.py",
+          "tenontrace/copy_rows.py",
+          "tenontrace/fingerprints.py",
+          "tenontrace/integrity.py"
+        ],
+        "functions": [
+          "execute"
+        ]
+      },
+      "workflow_ids": [
+        "rehearse"
+      ]
+    },
+    {
+      "id": "m-reserve-07",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "对照两份凭证",
+      "subject": "行证据指纹版本迁移",
+      "state": "对照两份凭证",
+      "invariant": "文件字节变化和关系内容变化不是同一事实",
+      "observable": "识别移除、相同和变更表",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "tenontrace/receipts.py",
+        "tenontrace/fingerprints.py",
+        "tenontrace/api.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/receipts.py",
+          "tenontrace/fingerprints.py",
+          "tenontrace/api.py"
+        ],
+        "functions": [
+          "compare"
+        ]
+      },
+      "workflow_ids": [
+        "compare"
+      ]
+    },
+    {
+      "id": "m-reserve-08",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "封存候选",
+      "subject": "凭证比较结构兼容迁移",
+      "state": "封存候选",
+      "invariant": "演练身份与候选字节都参与交付绑定",
+      "observable": "重复封存保持同一个编号",
+      "primary_mechanism": "idempotency",
+      "source_anchors": [
+        "tenontrace/imprints.py",
+        "tenontrace/receipts.py",
+        "tenontrace/store.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/imprints.py",
+          "tenontrace/receipts.py",
+          "tenontrace/store.py"
+        ],
+        "functions": [
+          "seal"
+        ]
+      },
+      "workflow_ids": [
+        "seal"
+      ]
+    },
+    {
+      "id": "m-reserve-09",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "下载制品",
+      "subject": "封存编号语义迁移",
+      "state": "下载制品",
+      "invariant": "所下载的文件不能受活动通道变化影响",
+      "observable": "合计 3840，文件与凭证摘要一致",
+      "primary_mechanism": "export_freeze",
+      "source_anchors": [
+        "tenontrace/api.py",
+        "tenontrace/imprints.py",
+        "tenontrace/store.py",
+        "tenontrace/engine.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/api.py",
+          "tenontrace/imprints.py",
+          "tenontrace/store.py",
+          "tenontrace/engine.py"
+        ],
+        "functions": [
+          "download"
+        ]
+      },
+      "workflow_ids": [
+        "download"
+      ]
+    },
+    {
+      "id": "m-reserve-10",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "切换候选",
+      "subject": "下载媒体类型协商迁移",
+      "state": "切换候选",
+      "invariant": "并发改变与迁移来源约束必须原子决定目标",
+      "observable": "两次并发预期同代时仅一方成功",
+      "primary_mechanism": "concurrency",
+      "source_anchors": [
+        "tenontrace/lanes.py",
+        "tenontrace/imprints.py",
+        "tenontrace/control.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/lanes.py",
+          "tenontrace/imprints.py",
+          "tenontrace/control.py"
+        ],
+        "functions": [
+          "activate"
+        ]
+      },
+      "workflow_ids": [
+        "activate"
+      ]
+    },
+    {
+      "id": "m-reserve-11",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "回退前驱",
+      "subject": "控制库通道前驱外键迁移",
+      "state": "回退前驱",
+      "invariant": "恢复内容不能把可见代数回拨",
+      "observable": "原镜像恢复而两代过程都在履历",
+      "primary_mechanism": "recovery_rollback",
+      "source_anchors": [
+        "tenontrace/lanes.py",
+        "tenontrace/control.sql",
+        "tenontrace/records.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/lanes.py",
+          "tenontrace/control.sql",
+          "tenontrace/records.py"
+        ],
+        "functions": [
+          "rollback"
+        ]
+      },
+      "workflow_ids": [
+        "rollback"
+      ]
+    },
+    {
+      "id": "m-reserve-12",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "重新打开通道履历",
+      "subject": "通道代数字段表示迁移",
+      "state": "重新打开通道履历",
+      "invariant": "当前快照和最近事件是同一个控制库读视图",
+      "observable": "重启后仍得到第 2 代和先切换再回退的字节证据",
+      "primary_mechanism": "state_machine",
+      "source_anchors": [
+        "tenontrace/lanes.py",
+        "tenontrace/store.py",
+        "tenontrace/control.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/lanes.py",
+          "tenontrace/store.py",
+          "tenontrace/control.py"
+        ],
+        "functions": [
+          "history"
+        ]
+      },
+      "workflow_ids": [
+        "history"
+      ]
+    },
+    {
+      "id": "m-reserve-13",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "工作区浏览",
+      "subject": "工作区 JSON 读视图迁移",
+      "state": "工作区浏览",
+      "invariant": "活动页面选择可指向多种有独立身份的记录",
+      "observable": "能看到来源、计划、两份演练、封存和通道",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "tenontrace/static/workspace.js",
+        "tenontrace/api.py",
+        "tenontrace/store.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/static/workspace.js",
+          "tenontrace/api.py",
+          "tenontrace/store.py"
+        ],
+        "functions": [
+          "overview"
+        ]
+      },
+      "workflow_ids": [
+        "workspace"
+      ]
+    },
+    {
+      "id": "q-reserve-01",
+      "task_type": "质量保障",
+      "capability_family": "登记源库",
+      "subject": "来源页预算和验证方法对照",
+      "state": "登记源库",
+      "invariant": "字节去重和源目录绑定同一个镜像",
+      "observable": "重复上传只返回同一登记与十行目录",
+      "primary_mechanism": "resource_lifecycle",
+      "source_anchors": [
+        "tenontrace/cartridges.py",
+        "tenontrace/catalog.py",
+        "tenontrace/engine.py",
+        "tenontrace/store.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/cartridges.py",
+          "tenontrace/catalog.py",
+          "tenontrace/engine.py",
+          "tenontrace/store.py"
+        ],
+        "functions": [
+          "register"
+        ]
+      },
+      "workflow_ids": [
+        "register"
+      ]
+    },
+    {
+      "id": "q-reserve-02",
+      "task_type": "质量保障",
+      "capability_family": "目录与样本",
+      "subject": "复合主键空值与嵌套引用组合",
+      "state": "目录与样本",
+      "invariant": "有序样本须保留 SQLite 存储类型与复合引用",
+      "observable": "看到复合外键、部分空值和二进制值",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "tenontrace/catalog_columns.py",
+        "tenontrace/catalog_constraints.py",
+        "tenontrace/rows.py",
+        "tenontrace/cartridges.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/catalog_columns.py",
+          "tenontrace/catalog_constraints.py",
+          "tenontrace/rows.py",
+          "tenontrace/cartridges.py"
+        ],
+        "functions": [
+          "preview"
+        ]
+      },
+      "workflow_ids": [
+        "catalog"
+      ]
+    },
+    {
+      "id": "q-reserve-03",
+      "task_type": "质量保障",
+      "capability_family": "冻结计划",
+      "subject": "遗漏表的计划验证性质",
+      "state": "冻结计划",
+      "invariant": "整个源目录都需要有投影或明确舍弃",
+      "observable": "冻结计划可按编号复读",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "tenontrace/blueprints.py",
+        "tenontrace/target_keys.py",
+        "tenontrace/store.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/blueprints.py",
+          "tenontrace/target_keys.py",
+          "tenontrace/store.py"
+        ],
+        "functions": [
+          "prepare"
+        ]
+      },
+      "workflow_ids": [
+        "freeze"
+      ]
+    },
+    {
+      "id": "q-reserve-04",
+      "task_type": "质量保障",
+      "capability_family": "核对影响",
+      "subject": "源列重复映射的舍弃计数性质",
+      "state": "核对影响",
+      "invariant": "丢表、丢列和类型投影造成不同的迁移风险",
+      "observable": "能区分 7 个投影行、3 个舍弃行和旧列丢弃",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "tenontrace/impact.py",
+        "tenontrace/blueprints.py",
+        "tenontrace/catalog.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/impact.py",
+          "tenontrace/blueprints.py",
+          "tenontrace/catalog.py"
+        ],
+        "functions": [
+          "changes"
+        ]
+      },
+      "workflow_ids": [
+        "impact"
+      ]
+    },
+    {
+      "id": "q-reserve-05",
+      "task_type": "质量保障",
+      "capability_family": "执行与核验演练",
+      "subject": "规范整数与精度交界测试",
+      "state": "执行与核验演练",
+      "invariant": "待构造的结构约束和实际投影行共同决定候选资格",
+      "observable": "生成通过凭证和三张表的内容指纹",
+      "primary_mechanism": "batch_transaction",
+      "source_anchors": [
+        "tenontrace/rehearsal.py",
+        "tenontrace/copy_rows.py",
+        "tenontrace/fingerprints.py",
+        "tenontrace/integrity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/rehearsal.py",
+          "tenontrace/copy_rows.py",
+          "tenontrace/fingerprints.py",
+          "tenontrace/integrity.py"
+        ],
+        "functions": [
+          "execute"
+        ]
+      },
+      "workflow_ids": [
+        "rehearse"
+      ]
+    },
+    {
+      "id": "q-reserve-06",
+      "task_type": "质量保障",
+      "capability_family": "执行与核验演练",
+      "subject": "唯一键空值与父键不足验证",
+      "state": "执行与核验演练",
+      "invariant": "待构造的结构约束和实际投影行共同决定候选资格",
+      "observable": "生成通过凭证和三张表的内容指纹",
+      "primary_mechanism": "batch_transaction",
+      "source_anchors": [
+        "tenontrace/rehearsal.py",
+        "tenontrace/copy_rows.py",
+        "tenontrace/fingerprints.py",
+        "tenontrace/integrity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/rehearsal.py",
+          "tenontrace/copy_rows.py",
+          "tenontrace/fingerprints.py",
+          "tenontrace/integrity.py"
+        ],
+        "functions": [
+          "execute"
+        ]
+      },
+      "workflow_ids": [
+        "rehearse"
+      ]
+    },
+    {
+      "id": "q-reserve-07",
+      "task_type": "质量保障",
+      "capability_family": "对照两份凭证",
+      "subject": "下载候选和凭证绑定验收",
+      "state": "对照两份凭证",
+      "invariant": "文件字节变化和关系内容变化不是同一事实",
+      "observable": "识别移除、相同和变更表",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "tenontrace/receipts.py",
+        "tenontrace/fingerprints.py",
+        "tenontrace/api.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/receipts.py",
+          "tenontrace/fingerprints.py",
+          "tenontrace/api.py"
+        ],
+        "functions": [
+          "compare"
+        ]
+      },
+      "workflow_ids": [
+        "compare"
+      ]
+    },
+    {
+      "id": "q-reserve-08",
+      "task_type": "质量保障",
+      "capability_family": "封存候选",
+      "subject": "同内容不同 SQLite 页序下的差异性质",
+      "state": "封存候选",
+      "invariant": "演练身份与候选字节都参与交付绑定",
+      "observable": "重复封存保持同一个编号",
+      "primary_mechanism": "idempotency",
+      "source_anchors": [
+        "tenontrace/imprints.py",
+        "tenontrace/receipts.py",
+        "tenontrace/store.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/imprints.py",
+          "tenontrace/receipts.py",
+          "tenontrace/store.py"
+        ],
+        "functions": [
+          "seal"
+        ]
+      },
+      "workflow_ids": [
+        "seal"
+      ]
+    },
+    {
+      "id": "q-reserve-09",
+      "task_type": "质量保障",
+      "capability_family": "下载制品",
+      "subject": "重复封存与失败候选资格验证",
+      "state": "下载制品",
+      "invariant": "所下载的文件不能受活动通道变化影响",
+      "observable": "合计 3840，文件与凭证摘要一致",
+      "primary_mechanism": "export_freeze",
+      "source_anchors": [
+        "tenontrace/api.py",
+        "tenontrace/imprints.py",
+        "tenontrace/store.py",
+        "tenontrace/engine.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/api.py",
+          "tenontrace/imprints.py",
+          "tenontrace/store.py",
+          "tenontrace/engine.py"
+        ],
+        "functions": [
+          "download"
+        ]
+      },
+      "workflow_ids": [
+        "download"
+      ]
+    },
+    {
+      "id": "q-reserve-10",
+      "task_type": "质量保障",
+      "capability_family": "切换候选",
+      "subject": "下载与并发切换一致性验证",
+      "state": "切换候选",
+      "invariant": "并发改变与迁移来源约束必须原子决定目标",
+      "observable": "两次并发预期同代时仅一方成功",
+      "primary_mechanism": "concurrency",
+      "source_anchors": [
+        "tenontrace/lanes.py",
+        "tenontrace/imprints.py",
+        "tenontrace/control.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/lanes.py",
+          "tenontrace/imprints.py",
+          "tenontrace/control.py"
+        ],
+        "functions": [
+          "activate"
+        ]
+      },
+      "workflow_ids": [
+        "activate"
+      ]
+    },
+    {
+      "id": "q-reserve-11",
+      "task_type": "质量保障",
+      "capability_family": "回退前驱",
+      "subject": "切换来源过时与版本冲突交错验证",
+      "state": "回退前驱",
+      "invariant": "恢复内容不能把可见代数回拨",
+      "observable": "原镜像恢复而两代过程都在履历",
+      "primary_mechanism": "recovery_rollback",
+      "source_anchors": [
+        "tenontrace/lanes.py",
+        "tenontrace/control.sql",
+        "tenontrace/records.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/lanes.py",
+          "tenontrace/control.sql",
+          "tenontrace/records.py"
+        ],
+        "functions": [
+          "rollback"
+        ]
+      },
+      "workflow_ids": [
+        "rollback"
+      ]
+    },
+    {
+      "id": "q-reserve-12",
+      "task_type": "质量保障",
+      "capability_family": "重新打开通道履历",
+      "subject": "连续回退后重新切换的历史性质",
+      "state": "重新打开通道履历",
+      "invariant": "当前快照和最近事件是同一个控制库读视图",
+      "observable": "重启后仍得到第 2 代和先切换再回退的字节证据",
+      "primary_mechanism": "state_machine",
+      "source_anchors": [
+        "tenontrace/lanes.py",
+        "tenontrace/store.py",
+        "tenontrace/control.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/lanes.py",
+          "tenontrace/store.py",
+          "tenontrace/control.py"
+        ],
+        "functions": [
+          "history"
+        ]
+      },
+      "workflow_ids": [
+        "history"
+      ]
+    },
+    {
+      "id": "q-reserve-13",
+      "task_type": "质量保障",
+      "capability_family": "工作区浏览",
+      "subject": "空控制库到持久工作区的多视图验收",
+      "state": "工作区浏览",
+      "invariant": "活动页面选择可指向多种有独立身份的记录",
+      "observable": "能看到来源、计划、两份演练、封存和通道",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "tenontrace/static/workspace.js",
+        "tenontrace/api.py",
+        "tenontrace/store.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/static/workspace.js",
+          "tenontrace/api.py",
+          "tenontrace/store.py"
+        ],
+        "functions": [
+          "overview"
+        ]
+      },
+      "workflow_ids": [
+        "workspace"
+      ]
+    },
+    {
+      "id": "k-reserve-01",
+      "task_type": "项目维护",
+      "capability_family": "登记源库",
+      "subject": "带独立快照证明的源接入写法",
+      "state": "登记源库",
+      "invariant": "字节去重和源目录绑定同一个镜像",
+      "observable": "重复上传只返回同一登记与十行目录",
+      "primary_mechanism": "resource_lifecycle",
+      "source_anchors": [
+        "tenontrace/cartridges.py",
+        "tenontrace/catalog.py",
+        "tenontrace/engine.py",
+        "tenontrace/store.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/cartridges.py",
+          "tenontrace/catalog.py",
+          "tenontrace/engine.py",
+          "tenontrace/store.py"
+        ],
+        "functions": [
+          "register"
+        ]
+      },
+      "workflow_ids": [
+        "register"
+      ]
+    },
+    {
+      "id": "k-reserve-02",
+      "task_type": "项目维护",
+      "capability_family": "目录与样本",
+      "subject": "复合键目录与可移植格式的交接说明",
+      "state": "目录与样本",
+      "invariant": "有序样本须保留 SQLite 存储类型与复合引用",
+      "observable": "看到复合外键、部分空值和二进制值",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "tenontrace/catalog_columns.py",
+        "tenontrace/catalog_constraints.py",
+        "tenontrace/rows.py",
+        "tenontrace/cartridges.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/catalog_columns.py",
+          "tenontrace/catalog_constraints.py",
+          "tenontrace/rows.py",
+          "tenontrace/cartridges.py"
+        ],
+        "functions": [
+          "preview"
+        ]
+      },
+      "workflow_ids": [
+        "catalog"
+      ]
+    },
+    {
+      "id": "k-reserve-03",
+      "task_type": "项目维护",
+      "capability_family": "冻结计划",
+      "subject": "保留值与严格类型规则维护手册",
+      "state": "冻结计划",
+      "invariant": "整个源目录都需要有投影或明确舍弃",
+      "observable": "冻结计划可按编号复读",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "tenontrace/blueprints.py",
+        "tenontrace/target_keys.py",
+        "tenontrace/store.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/blueprints.py",
+          "tenontrace/target_keys.py",
+          "tenontrace/store.py"
+        ],
+        "functions": [
+          "prepare"
+        ]
+      },
+      "workflow_ids": [
+        "freeze"
+      ]
+    },
+    {
+      "id": "k-reserve-04",
+      "task_type": "项目维护",
+      "capability_family": "核对影响",
+      "subject": "变更影响和丢列审计依据",
+      "state": "核对影响",
+      "invariant": "丢表、丢列和类型投影造成不同的迁移风险",
+      "observable": "能区分 7 个投影行、3 个舍弃行和旧列丢弃",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "tenontrace/impact.py",
+        "tenontrace/blueprints.py",
+        "tenontrace/catalog.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/impact.py",
+          "tenontrace/blueprints.py",
+          "tenontrace/catalog.py"
+        ],
+        "functions": [
+          "changes"
+        ]
+      },
+      "workflow_ids": [
+        "impact"
+      ]
+    },
+    {
+      "id": "k-reserve-05",
+      "task_type": "项目维护",
+      "capability_family": "执行与核验演练",
+      "subject": "候选唯一性与可空引用案例维护",
+      "state": "执行与核验演练",
+      "invariant": "待构造的结构约束和实际投影行共同决定候选资格",
+      "observable": "生成通过凭证和三张表的内容指纹",
+      "primary_mechanism": "batch_transaction",
+      "source_anchors": [
+        "tenontrace/rehearsal.py",
+        "tenontrace/copy_rows.py",
+        "tenontrace/fingerprints.py",
+        "tenontrace/integrity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/rehearsal.py",
+          "tenontrace/copy_rows.py",
+          "tenontrace/fingerprints.py",
+          "tenontrace/integrity.py"
+        ],
+        "functions": [
+          "execute"
+        ]
+      },
+      "workflow_ids": [
+        "rehearse"
+      ]
+    },
+    {
+      "id": "k-reserve-06",
+      "task_type": "项目维护",
+      "capability_family": "执行与核验演练",
+      "subject": "失败凭证面向维护者的可诊断索引",
+      "state": "执行与核验演练",
+      "invariant": "待构造的结构约束和实际投影行共同决定候选资格",
+      "observable": "生成通过凭证和三张表的内容指纹",
+      "primary_mechanism": "batch_transaction",
+      "source_anchors": [
+        "tenontrace/rehearsal.py",
+        "tenontrace/copy_rows.py",
+        "tenontrace/fingerprints.py",
+        "tenontrace/integrity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/rehearsal.py",
+          "tenontrace/copy_rows.py",
+          "tenontrace/fingerprints.py",
+          "tenontrace/integrity.py"
+        ],
+        "functions": [
+          "execute"
+        ]
+      },
+      "workflow_ids": [
+        "rehearse"
+      ]
+    },
+    {
+      "id": "k-reserve-07",
+      "task_type": "项目维护",
+      "capability_family": "对照两份凭证",
+      "subject": "不同物理页的指纹解释资料",
+      "state": "对照两份凭证",
+      "invariant": "文件字节变化和关系内容变化不是同一事实",
+      "observable": "识别移除、相同和变更表",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "tenontrace/receipts.py",
+        "tenontrace/fingerprints.py",
+        "tenontrace/api.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/receipts.py",
+          "tenontrace/fingerprints.py",
+          "tenontrace/api.py"
+        ],
+        "functions": [
+          "compare"
+        ]
+      },
+      "workflow_ids": [
+        "compare"
+      ]
+    },
+    {
+      "id": "k-reserve-08",
+      "task_type": "项目维护",
+      "capability_family": "封存候选",
+      "subject": "封存资格及编号交接手册",
+      "state": "封存候选",
+      "invariant": "演练身份与候选字节都参与交付绑定",
+      "observable": "重复封存保持同一个编号",
+      "primary_mechanism": "idempotency",
+      "source_anchors": [
+        "tenontrace/imprints.py",
+        "tenontrace/receipts.py",
+        "tenontrace/store.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/imprints.py",
+          "tenontrace/receipts.py",
+          "tenontrace/store.py"
+        ],
+        "functions": [
+          "seal"
+        ]
+      },
+      "workflow_ids": [
+        "seal"
+      ]
+    },
+    {
+      "id": "k-reserve-09",
+      "task_type": "项目维护",
+      "capability_family": "下载制品",
+      "subject": "下载字节和 SQLite 重读证据对照",
+      "state": "下载制品",
+      "invariant": "所下载的文件不能受活动通道变化影响",
+      "observable": "合计 3840，文件与凭证摘要一致",
+      "primary_mechanism": "export_freeze",
+      "source_anchors": [
+        "tenontrace/api.py",
+        "tenontrace/imprints.py",
+        "tenontrace/store.py",
+        "tenontrace/engine.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/api.py",
+          "tenontrace/imprints.py",
+          "tenontrace/store.py",
+          "tenontrace/engine.py"
+        ],
+        "functions": [
+          "download"
+        ]
+      },
+      "workflow_ids": [
+        "download"
+      ]
+    },
+    {
+      "id": "k-reserve-10",
+      "task_type": "项目维护",
+      "capability_family": "切换候选",
+      "subject": "使用双操作者窗口的切换协作说明",
+      "state": "切换候选",
+      "invariant": "并发改变与迁移来源约束必须原子决定目标",
+      "observable": "两次并发预期同代时仅一方成功",
+      "primary_mechanism": "concurrency",
+      "source_anchors": [
+        "tenontrace/lanes.py",
+        "tenontrace/imprints.py",
+        "tenontrace/control.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/lanes.py",
+          "tenontrace/imprints.py",
+          "tenontrace/control.py"
+        ],
+        "functions": [
+          "activate"
+        ]
+      },
+      "workflow_ids": [
+        "activate"
+      ]
+    },
+    {
+      "id": "k-reserve-11",
+      "task_type": "项目维护",
+      "capability_family": "回退前驱",
+      "subject": "来自早期代数的操作更正文档",
+      "state": "回退前驱",
+      "invariant": "恢复内容不能把可见代数回拨",
+      "observable": "原镜像恢复而两代过程都在履历",
+      "primary_mechanism": "recovery_rollback",
+      "source_anchors": [
+        "tenontrace/lanes.py",
+        "tenontrace/control.sql",
+        "tenontrace/records.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/lanes.py",
+          "tenontrace/control.sql",
+          "tenontrace/records.py"
+        ],
+        "functions": [
+          "rollback"
+        ]
+      },
+      "workflow_ids": [
+        "rollback"
+      ]
+    },
+    {
+      "id": "k-reserve-12",
+      "task_type": "项目维护",
+      "capability_family": "重新打开通道履历",
+      "subject": "工作区观察范围与详情恢复方法",
+      "state": "重新打开通道履历",
+      "invariant": "当前快照和最近事件是同一个控制库读视图",
+      "observable": "重启后仍得到第 2 代和先切换再回退的字节证据",
+      "primary_mechanism": "state_machine",
+      "source_anchors": [
+        "tenontrace/lanes.py",
+        "tenontrace/store.py",
+        "tenontrace/control.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/lanes.py",
+          "tenontrace/store.py",
+          "tenontrace/control.py"
+        ],
+        "functions": [
+          "history"
+        ]
+      },
+      "workflow_ids": [
+        "history"
+      ]
+    },
+    {
+      "id": "k-reserve-13",
+      "task_type": "项目维护",
+      "capability_family": "工作区浏览",
+      "subject": "控制库整理前制品可达性审阅",
+      "state": "工作区浏览",
+      "invariant": "活动页面选择可指向多种有独立身份的记录",
+      "observable": "能看到来源、计划、两份演练、封存和通道",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "tenontrace/static/workspace.js",
+        "tenontrace/api.py",
+        "tenontrace/store.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/static/workspace.js",
+          "tenontrace/api.py",
+          "tenontrace/store.py"
+        ],
+        "functions": [
+          "overview"
+        ]
+      },
+      "workflow_ids": [
+        "workspace"
+      ]
+    },
+    {
+      "id": "t-reserve-01",
+      "task_type": "技术讨论",
+      "capability_family": "登记源库",
+      "subject": "来源 SQLite 约束支持范围取舍",
+      "state": "登记源库",
+      "invariant": "字节去重和源目录绑定同一个镜像",
+      "observable": "重复上传只返回同一登记与十行目录",
+      "primary_mechanism": "resource_lifecycle",
+      "source_anchors": [
+        "tenontrace/cartridges.py",
+        "tenontrace/catalog.py",
+        "tenontrace/engine.py",
+        "tenontrace/store.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/cartridges.py",
+          "tenontrace/catalog.py",
+          "tenontrace/engine.py",
+          "tenontrace/store.py"
+        ],
+        "functions": [
+          "register"
+        ]
+      },
+      "workflow_ids": [
+        "register"
+      ]
+    },
+    {
+      "id": "t-reserve-02",
+      "task_type": "技术讨论",
+      "capability_family": "目录与样本",
+      "subject": "复合键排序和行选择的稳定语义",
+      "state": "目录与样本",
+      "invariant": "有序样本须保留 SQLite 存储类型与复合引用",
+      "observable": "看到复合外键、部分空值和二进制值",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "tenontrace/catalog_columns.py",
+        "tenontrace/catalog_constraints.py",
+        "tenontrace/rows.py",
+        "tenontrace/cartridges.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/catalog_columns.py",
+          "tenontrace/catalog_constraints.py",
+          "tenontrace/rows.py",
+          "tenontrace/cartridges.py"
+        ],
+        "functions": [
+          "preview"
+        ]
+      },
+      "workflow_ids": [
+        "catalog"
+      ]
+    },
+    {
+      "id": "t-reserve-03",
+      "task_type": "技术讨论",
+      "capability_family": "冻结计划",
+      "subject": "显式源列转换和 SQLite 隐式亲和性取舍",
+      "state": "冻结计划",
+      "invariant": "整个源目录都需要有投影或明确舍弃",
+      "observable": "冻结计划可按编号复读",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "tenontrace/blueprints.py",
+        "tenontrace/target_keys.py",
+        "tenontrace/store.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/blueprints.py",
+          "tenontrace/target_keys.py",
+          "tenontrace/store.py"
+        ],
+        "functions": [
+          "prepare"
+        ]
+      },
+      "workflow_ids": [
+        "freeze"
+      ]
+    },
+    {
+      "id": "t-reserve-04",
+      "task_type": "技术讨论",
+      "capability_family": "核对影响",
+      "subject": "结构和数据影响的表达强度比较",
+      "state": "核对影响",
+      "invariant": "丢表、丢列和类型投影造成不同的迁移风险",
+      "observable": "能区分 7 个投影行、3 个舍弃行和旧列丢弃",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "tenontrace/impact.py",
+        "tenontrace/blueprints.py",
+        "tenontrace/catalog.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/impact.py",
+          "tenontrace/blueprints.py",
+          "tenontrace/catalog.py"
+        ],
+        "functions": [
+          "changes"
+        ]
+      },
+      "workflow_ids": [
+        "impact"
+      ]
+    },
+    {
+      "id": "t-reserve-05",
+      "task_type": "技术讨论",
+      "capability_family": "执行与核验演练",
+      "subject": "候选先加索引和后建索引的成本与证据",
+      "state": "执行与核验演练",
+      "invariant": "待构造的结构约束和实际投影行共同决定候选资格",
+      "observable": "生成通过凭证和三张表的内容指纹",
+      "primary_mechanism": "batch_transaction",
+      "source_anchors": [
+        "tenontrace/rehearsal.py",
+        "tenontrace/copy_rows.py",
+        "tenontrace/fingerprints.py",
+        "tenontrace/integrity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/rehearsal.py",
+          "tenontrace/copy_rows.py",
+          "tenontrace/fingerprints.py",
+          "tenontrace/integrity.py"
+        ],
+        "functions": [
+          "execute"
+        ]
+      },
+      "workflow_ids": [
+        "rehearse"
+      ]
+    },
+    {
+      "id": "t-reserve-06",
+      "task_type": "技术讨论",
+      "capability_family": "执行与核验演练",
+      "subject": "按物理字节或类型化关系指纹定义交接身份",
+      "state": "执行与核验演练",
+      "invariant": "待构造的结构约束和实际投影行共同决定候选资格",
+      "observable": "生成通过凭证和三张表的内容指纹",
+      "primary_mechanism": "batch_transaction",
+      "source_anchors": [
+        "tenontrace/rehearsal.py",
+        "tenontrace/copy_rows.py",
+        "tenontrace/fingerprints.py",
+        "tenontrace/integrity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/rehearsal.py",
+          "tenontrace/copy_rows.py",
+          "tenontrace/fingerprints.py",
+          "tenontrace/integrity.py"
+        ],
+        "functions": [
+          "execute"
+        ]
+      },
+      "workflow_ids": [
+        "rehearse"
+      ]
+    },
+    {
+      "id": "t-reserve-07",
+      "task_type": "技术讨论",
+      "capability_family": "对照两份凭证",
+      "subject": "受限 SQLite 指令预算下的验证力度",
+      "state": "对照两份凭证",
+      "invariant": "文件字节变化和关系内容变化不是同一事实",
+      "observable": "识别移除、相同和变更表",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "tenontrace/receipts.py",
+        "tenontrace/fingerprints.py",
+        "tenontrace/api.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/receipts.py",
+          "tenontrace/fingerprints.py",
+          "tenontrace/api.py"
+        ],
+        "functions": [
+          "compare"
+        ]
+      },
+      "workflow_ids": [
+        "compare"
+      ]
+    },
+    {
+      "id": "t-reserve-08",
+      "task_type": "技术讨论",
+      "capability_family": "封存候选",
+      "subject": "同步检查引用或延期检查选择",
+      "state": "封存候选",
+      "invariant": "演练身份与候选字节都参与交付绑定",
+      "observable": "重复封存保持同一个编号",
+      "primary_mechanism": "idempotency",
+      "source_anchors": [
+        "tenontrace/imprints.py",
+        "tenontrace/receipts.py",
+        "tenontrace/store.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/imprints.py",
+          "tenontrace/receipts.py",
+          "tenontrace/store.py"
+        ],
+        "functions": [
+          "seal"
+        ]
+      },
+      "workflow_ids": [
+        "seal"
+      ]
+    },
+    {
+      "id": "t-reserve-09",
+      "task_type": "技术讨论",
+      "capability_family": "下载制品",
+      "subject": "规范凭证与演练重做的审计取舍",
+      "state": "下载制品",
+      "invariant": "所下载的文件不能受活动通道变化影响",
+      "observable": "合计 3840，文件与凭证摘要一致",
+      "primary_mechanism": "export_freeze",
+      "source_anchors": [
+        "tenontrace/api.py",
+        "tenontrace/imprints.py",
+        "tenontrace/store.py",
+        "tenontrace/engine.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/api.py",
+          "tenontrace/imprints.py",
+          "tenontrace/store.py",
+          "tenontrace/engine.py"
+        ],
+        "functions": [
+          "download"
+        ]
+      },
+      "workflow_ids": [
+        "download"
+      ]
+    },
+    {
+      "id": "t-reserve-10",
+      "task_type": "技术讨论",
+      "capability_family": "切换候选",
+      "subject": "激活按来源字节或关系身份的取舍",
+      "state": "切换候选",
+      "invariant": "并发改变与迁移来源约束必须原子决定目标",
+      "observable": "两次并发预期同代时仅一方成功",
+      "primary_mechanism": "concurrency",
+      "source_anchors": [
+        "tenontrace/lanes.py",
+        "tenontrace/imprints.py",
+        "tenontrace/control.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/lanes.py",
+          "tenontrace/imprints.py",
+          "tenontrace/control.py"
+        ],
+        "functions": [
+          "activate"
+        ]
+      },
+      "workflow_ids": [
+        "activate"
+      ]
+    },
+    {
+      "id": "t-reserve-11",
+      "task_type": "技术讨论",
+      "capability_family": "回退前驱",
+      "subject": "单前驱回退或分支履历选择",
+      "state": "回退前驱",
+      "invariant": "恢复内容不能把可见代数回拨",
+      "observable": "原镜像恢复而两代过程都在履历",
+      "primary_mechanism": "recovery_rollback",
+      "source_anchors": [
+        "tenontrace/lanes.py",
+        "tenontrace/control.sql",
+        "tenontrace/records.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/lanes.py",
+          "tenontrace/control.sql",
+          "tenontrace/records.py"
+        ],
+        "functions": [
+          "rollback"
+        ]
+      },
+      "workflow_ids": [
+        "rollback"
+      ]
+    },
+    {
+      "id": "t-reserve-12",
+      "task_type": "技术讨论",
+      "capability_family": "重新打开通道履历",
+      "subject": "截断工作区和稳定查询窗口的取舍",
+      "state": "重新打开通道履历",
+      "invariant": "当前快照和最近事件是同一个控制库读视图",
+      "observable": "重启后仍得到第 2 代和先切换再回退的字节证据",
+      "primary_mechanism": "state_machine",
+      "source_anchors": [
+        "tenontrace/lanes.py",
+        "tenontrace/store.py",
+        "tenontrace/control.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/lanes.py",
+          "tenontrace/store.py",
+          "tenontrace/control.py"
+        ],
+        "functions": [
+          "history"
+        ]
+      },
+      "workflow_ids": [
+        "history"
+      ]
+    },
+    {
+      "id": "t-reserve-13",
+      "task_type": "技术讨论",
+      "capability_family": "工作区浏览",
+      "subject": "鉴别同字节不同登记意图的证据边界",
+      "state": "工作区浏览",
+      "invariant": "活动页面选择可指向多种有独立身份的记录",
+      "observable": "能看到来源、计划、两份演练、封存和通道",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "tenontrace/static/workspace.js",
+        "tenontrace/api.py",
+        "tenontrace/store.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/static/workspace.js",
+          "tenontrace/api.py",
+          "tenontrace/store.py"
+        ],
+        "functions": [
+          "overview"
+        ]
+      },
+      "workflow_ids": [
+        "workspace"
+      ]
+    },
+    {
+      "id": "i-reserve-01",
+      "task_type": "问题排查与诊断",
+      "capability_family": "登记源库",
+      "subject": "回滚日志格式头与完整检查不一致",
+      "state": "登记源库",
+      "invariant": "字节去重和源目录绑定同一个镜像",
+      "observable": "重复上传只返回同一登记与十行目录",
+      "primary_mechanism": "resource_lifecycle",
+      "source_anchors": [
+        "tenontrace/cartridges.py",
+        "tenontrace/catalog.py",
+        "tenontrace/engine.py",
+        "tenontrace/store.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/cartridges.py",
+          "tenontrace/catalog.py",
+          "tenontrace/engine.py",
+          "tenontrace/store.py"
+        ],
+        "functions": [
+          "register"
+        ]
+      },
+      "workflow_ids": [
+        "register"
+      ]
+    },
+    {
+      "id": "i-reserve-02",
+      "task_type": "问题排查与诊断",
+      "capability_family": "目录与样本",
+      "subject": "复合外键引用列为空的差异",
+      "state": "目录与样本",
+      "invariant": "有序样本须保留 SQLite 存储类型与复合引用",
+      "observable": "看到复合外键、部分空值和二进制值",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "tenontrace/catalog_columns.py",
+        "tenontrace/catalog_constraints.py",
+        "tenontrace/rows.py",
+        "tenontrace/cartridges.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/catalog_columns.py",
+          "tenontrace/catalog_constraints.py",
+          "tenontrace/rows.py",
+          "tenontrace/cartridges.py"
+        ],
+        "functions": [
+          "preview"
+        ]
+      },
+      "workflow_ids": [
+        "catalog"
+      ]
+    },
+    {
+      "id": "i-reserve-03",
+      "task_type": "问题排查与诊断",
+      "capability_family": "冻结计划",
+      "subject": "旧库整数亲和性和目标严格类型的误判",
+      "state": "冻结计划",
+      "invariant": "整个源目录都需要有投影或明确舍弃",
+      "observable": "冻结计划可按编号复读",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "tenontrace/blueprints.py",
+        "tenontrace/target_keys.py",
+        "tenontrace/store.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/blueprints.py",
+          "tenontrace/target_keys.py",
+          "tenontrace/store.py"
+        ],
+        "functions": [
+          "prepare"
+        ]
+      },
+      "workflow_ids": [
+        "freeze"
+      ]
+    },
+    {
+      "id": "i-reserve-04",
+      "task_type": "问题排查与诊断",
+      "capability_family": "核对影响",
+      "subject": "计划确认为丢行而预期只丢列",
+      "state": "核对影响",
+      "invariant": "丢表、丢列和类型投影造成不同的迁移风险",
+      "observable": "能区分 7 个投影行、3 个舍弃行和旧列丢弃",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "tenontrace/impact.py",
+        "tenontrace/blueprints.py",
+        "tenontrace/catalog.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/impact.py",
+          "tenontrace/blueprints.py",
+          "tenontrace/catalog.py"
+        ],
+        "functions": [
+          "changes"
+        ]
+      },
+      "workflow_ids": [
+        "impact"
+      ]
+    },
+    {
+      "id": "i-reserve-05",
+      "task_type": "问题排查与诊断",
+      "capability_family": "执行与核验演练",
+      "subject": "主键转换中键碰撞的最早阶段",
+      "state": "执行与核验演练",
+      "invariant": "待构造的结构约束和实际投影行共同决定候选资格",
+      "observable": "生成通过凭证和三张表的内容指纹",
+      "primary_mechanism": "batch_transaction",
+      "source_anchors": [
+        "tenontrace/rehearsal.py",
+        "tenontrace/copy_rows.py",
+        "tenontrace/fingerprints.py",
+        "tenontrace/integrity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/rehearsal.py",
+          "tenontrace/copy_rows.py",
+          "tenontrace/fingerprints.py",
+          "tenontrace/integrity.py"
+        ],
+        "functions": [
+          "execute"
+        ]
+      },
+      "workflow_ids": [
+        "rehearse"
+      ]
+    },
+    {
+      "id": "i-reserve-06",
+      "task_type": "问题排查与诊断",
+      "capability_family": "执行与核验演练",
+      "subject": "唯一索引排除带空值行的观测",
+      "state": "执行与核验演练",
+      "invariant": "待构造的结构约束和实际投影行共同决定候选资格",
+      "observable": "生成通过凭证和三张表的内容指纹",
+      "primary_mechanism": "batch_transaction",
+      "source_anchors": [
+        "tenontrace/rehearsal.py",
+        "tenontrace/copy_rows.py",
+        "tenontrace/fingerprints.py",
+        "tenontrace/integrity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/rehearsal.py",
+          "tenontrace/copy_rows.py",
+          "tenontrace/fingerprints.py",
+          "tenontrace/integrity.py"
+        ],
+        "functions": [
+          "execute"
+        ]
+      },
+      "workflow_ids": [
+        "rehearse"
+      ]
+    },
+    {
+      "id": "i-reserve-07",
+      "task_type": "问题排查与诊断",
+      "capability_family": "对照两份凭证",
+      "subject": "重演通过但函数级等价性解释冲突",
+      "state": "对照两份凭证",
+      "invariant": "文件字节变化和关系内容变化不是同一事实",
+      "observable": "识别移除、相同和变更表",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "tenontrace/receipts.py",
+        "tenontrace/fingerprints.py",
+        "tenontrace/api.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/receipts.py",
+          "tenontrace/fingerprints.py",
+          "tenontrace/api.py"
+        ],
+        "functions": [
+          "compare"
+        ]
+      },
+      "workflow_ids": [
+        "compare"
+      ]
+    },
+    {
+      "id": "i-reserve-08",
+      "task_type": "问题排查与诊断",
+      "capability_family": "封存候选",
+      "subject": "同表行和结构指纹不同的来源",
+      "state": "封存候选",
+      "invariant": "演练身份与候选字节都参与交付绑定",
+      "observable": "重复封存保持同一个编号",
+      "primary_mechanism": "idempotency",
+      "source_anchors": [
+        "tenontrace/imprints.py",
+        "tenontrace/receipts.py",
+        "tenontrace/store.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/imprints.py",
+          "tenontrace/receipts.py",
+          "tenontrace/store.py"
+        ],
+        "functions": [
+          "seal"
+        ]
+      },
+      "workflow_ids": [
+        "seal"
+      ]
+    },
+    {
+      "id": "i-reserve-09",
+      "task_type": "问题排查与诊断",
+      "capability_family": "下载制品",
+      "subject": "通过凭证与实际镜像不匹配溯源",
+      "state": "下载制品",
+      "invariant": "所下载的文件不能受活动通道变化影响",
+      "observable": "合计 3840，文件与凭证摘要一致",
+      "primary_mechanism": "export_freeze",
+      "source_anchors": [
+        "tenontrace/api.py",
+        "tenontrace/imprints.py",
+        "tenontrace/store.py",
+        "tenontrace/engine.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/api.py",
+          "tenontrace/imprints.py",
+          "tenontrace/store.py",
+          "tenontrace/engine.py"
+        ],
+        "functions": [
+          "download"
+        ]
+      },
+      "workflow_ids": [
+        "download"
+      ]
+    },
+    {
+      "id": "i-reserve-10",
+      "task_type": "问题排查与诊断",
+      "capability_family": "切换候选",
+      "subject": "下载摘要与通道页面观察不一致",
+      "state": "切换候选",
+      "invariant": "并发改变与迁移来源约束必须原子决定目标",
+      "observable": "两次并发预期同代时仅一方成功",
+      "primary_mechanism": "concurrency",
+      "source_anchors": [
+        "tenontrace/lanes.py",
+        "tenontrace/imprints.py",
+        "tenontrace/control.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/lanes.py",
+          "tenontrace/imprints.py",
+          "tenontrace/control.py"
+        ],
+        "functions": [
+          "activate"
+        ]
+      },
+      "workflow_ids": [
+        "activate"
+      ]
+    },
+    {
+      "id": "i-reserve-11",
+      "task_type": "问题排查与诊断",
+      "capability_family": "回退前驱",
+      "subject": "并发操作中前驱变动与代数过时辨别",
+      "state": "回退前驱",
+      "invariant": "恢复内容不能把可见代数回拨",
+      "observable": "原镜像恢复而两代过程都在履历",
+      "primary_mechanism": "recovery_rollback",
+      "source_anchors": [
+        "tenontrace/lanes.py",
+        "tenontrace/control.sql",
+        "tenontrace/records.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/lanes.py",
+          "tenontrace/control.sql",
+          "tenontrace/records.py"
+        ],
+        "functions": [
+          "rollback"
+        ]
+      },
+      "workflow_ids": [
+        "rollback"
+      ]
+    },
+    {
+      "id": "i-reserve-12",
+      "task_type": "问题排查与诊断",
+      "capability_family": "重新打开通道履历",
+      "subject": "回退后旧通过凭证与新通道资格辨别",
+      "state": "重新打开通道履历",
+      "invariant": "当前快照和最近事件是同一个控制库读视图",
+      "observable": "重启后仍得到第 2 代和先切换再回退的字节证据",
+      "primary_mechanism": "state_machine",
+      "source_anchors": [
+        "tenontrace/lanes.py",
+        "tenontrace/store.py",
+        "tenontrace/control.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/lanes.py",
+          "tenontrace/store.py",
+          "tenontrace/control.py"
+        ],
+        "functions": [
+          "history"
+        ]
+      },
+      "workflow_ids": [
+        "history"
+      ]
+    },
+    {
+      "id": "i-reserve-13",
+      "task_type": "问题排查与诊断",
+      "capability_family": "工作区浏览",
+      "subject": "重启前后活动目录窗口不一致溯源",
+      "state": "工作区浏览",
+      "invariant": "活动页面选择可指向多种有独立身份的记录",
+      "observable": "能看到来源、计划、两份演练、封存和通道",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "tenontrace/static/workspace.js",
+        "tenontrace/api.py",
+        "tenontrace/store.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/static/workspace.js",
+          "tenontrace/api.py",
+          "tenontrace/store.py"
+        ],
+        "functions": [
+          "overview"
+        ]
+      },
+      "workflow_ids": [
+        "workspace"
+      ]
+    },
+    {
+      "id": "p-reserve-01",
+      "task_type": "部署运维",
+      "capability_family": "登记源库",
+      "subject": "预置导入前的来源 WAL 一致性操作",
+      "state": "登记源库",
+      "invariant": "字节去重和源目录绑定同一个镜像",
+      "observable": "重复上传只返回同一登记与十行目录",
+      "primary_mechanism": "resource_lifecycle",
+      "source_anchors": [
+        "tenontrace/cartridges.py",
+        "tenontrace/catalog.py",
+        "tenontrace/engine.py",
+        "tenontrace/store.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/cartridges.py",
+          "tenontrace/catalog.py",
+          "tenontrace/engine.py",
+          "tenontrace/store.py"
+        ],
+        "functions": [
+          "register"
+        ]
+      },
+      "workflow_ids": [
+        "register"
+      ]
+    },
+    {
+      "id": "p-reserve-02",
+      "task_type": "部署运维",
+      "capability_family": "目录与样本",
+      "subject": "跨 SQLite 构建版本验证来源能力",
+      "state": "目录与样本",
+      "invariant": "有序样本须保留 SQLite 存储类型与复合引用",
+      "observable": "看到复合外键、部分空值和二进制值",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "tenontrace/catalog_columns.py",
+        "tenontrace/catalog_constraints.py",
+        "tenontrace/rows.py",
+        "tenontrace/cartridges.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/catalog_columns.py",
+          "tenontrace/catalog_constraints.py",
+          "tenontrace/rows.py",
+          "tenontrace/cartridges.py"
+        ],
+        "functions": [
+          "preview"
+        ]
+      },
+      "workflow_ids": [
+        "catalog"
+      ]
+    },
+    {
+      "id": "p-reserve-03",
+      "task_type": "部署运维",
+      "capability_family": "冻结计划",
+      "subject": "存量计划升级前的控制库恢复检查",
+      "state": "冻结计划",
+      "invariant": "整个源目录都需要有投影或明确舍弃",
+      "observable": "冻结计划可按编号复读",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "tenontrace/blueprints.py",
+        "tenontrace/target_keys.py",
+        "tenontrace/store.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/blueprints.py",
+          "tenontrace/target_keys.py",
+          "tenontrace/store.py"
+        ],
+        "functions": [
+          "prepare"
+        ]
+      },
+      "workflow_ids": [
+        "freeze"
+      ]
+    },
+    {
+      "id": "p-reserve-04",
+      "task_type": "部署运维",
+      "capability_family": "核对影响",
+      "subject": "运行配置定位丢弃或截断的工作目录",
+      "state": "核对影响",
+      "invariant": "丢表、丢列和类型投影造成不同的迁移风险",
+      "observable": "能区分 7 个投影行、3 个舍弃行和旧列丢弃",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "tenontrace/impact.py",
+        "tenontrace/blueprints.py",
+        "tenontrace/catalog.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/impact.py",
+          "tenontrace/blueprints.py",
+          "tenontrace/catalog.py"
+        ],
+        "functions": [
+          "changes"
+        ]
+      },
+      "workflow_ids": [
+        "impact"
+      ]
+    },
+    {
+      "id": "p-reserve-05",
+      "task_type": "部署运维",
+      "capability_family": "执行与核验演练",
+      "subject": "演练资源压力和并行工作区部署",
+      "state": "执行与核验演练",
+      "invariant": "待构造的结构约束和实际投影行共同决定候选资格",
+      "observable": "生成通过凭证和三张表的内容指纹",
+      "primary_mechanism": "batch_transaction",
+      "source_anchors": [
+        "tenontrace/rehearsal.py",
+        "tenontrace/copy_rows.py",
+        "tenontrace/fingerprints.py",
+        "tenontrace/integrity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/rehearsal.py",
+          "tenontrace/copy_rows.py",
+          "tenontrace/fingerprints.py",
+          "tenontrace/integrity.py"
+        ],
+        "functions": [
+          "execute"
+        ]
+      },
+      "workflow_ids": [
+        "rehearse"
+      ]
+    },
+    {
+      "id": "p-reserve-06",
+      "task_type": "部署运维",
+      "capability_family": "执行与核验演练",
+      "subject": "校验失败的运行监控与复现",
+      "state": "执行与核验演练",
+      "invariant": "待构造的结构约束和实际投影行共同决定候选资格",
+      "observable": "生成通过凭证和三张表的内容指纹",
+      "primary_mechanism": "batch_transaction",
+      "source_anchors": [
+        "tenontrace/rehearsal.py",
+        "tenontrace/copy_rows.py",
+        "tenontrace/fingerprints.py",
+        "tenontrace/integrity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/rehearsal.py",
+          "tenontrace/copy_rows.py",
+          "tenontrace/fingerprints.py",
+          "tenontrace/integrity.py"
+        ],
+        "functions": [
+          "execute"
+        ]
+      },
+      "workflow_ids": [
+        "rehearse"
+      ]
+    },
+    {
+      "id": "p-reserve-07",
+      "task_type": "部署运维",
+      "capability_family": "对照两份凭证",
+      "subject": "封存操作维护模式和恢复条件",
+      "state": "对照两份凭证",
+      "invariant": "文件字节变化和关系内容变化不是同一事实",
+      "observable": "识别移除、相同和变更表",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "tenontrace/receipts.py",
+        "tenontrace/fingerprints.py",
+        "tenontrace/api.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/receipts.py",
+          "tenontrace/fingerprints.py",
+          "tenontrace/api.py"
+        ],
+        "functions": [
+          "compare"
+        ]
+      },
+      "workflow_ids": [
+        "compare"
+      ]
+    },
+    {
+      "id": "p-reserve-08",
+      "task_type": "部署运维",
+      "capability_family": "封存候选",
+      "subject": "封存文件下载的离线交接部署",
+      "state": "封存候选",
+      "invariant": "演练身份与候选字节都参与交付绑定",
+      "observable": "重复封存保持同一个编号",
+      "primary_mechanism": "idempotency",
+      "source_anchors": [
+        "tenontrace/imprints.py",
+        "tenontrace/receipts.py",
+        "tenontrace/store.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/imprints.py",
+          "tenontrace/receipts.py",
+          "tenontrace/store.py"
+        ],
+        "functions": [
+          "seal"
+        ]
+      },
+      "workflow_ids": [
+        "seal"
+      ]
+    },
+    {
+      "id": "p-reserve-09",
+      "task_type": "部署运维",
+      "capability_family": "下载制品",
+      "subject": "冻结窗口中的并发启停演练",
+      "state": "下载制品",
+      "invariant": "所下载的文件不能受活动通道变化影响",
+      "observable": "合计 3840，文件与凭证摘要一致",
+      "primary_mechanism": "export_freeze",
+      "source_anchors": [
+        "tenontrace/api.py",
+        "tenontrace/imprints.py",
+        "tenontrace/store.py",
+        "tenontrace/engine.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/api.py",
+          "tenontrace/imprints.py",
+          "tenontrace/store.py",
+          "tenontrace/engine.py"
+        ],
+        "functions": [
+          "download"
+        ]
+      },
+      "workflow_ids": [
+        "download"
+      ]
+    },
+    {
+      "id": "p-reserve-10",
+      "task_type": "部署运维",
+      "capability_family": "切换候选",
+      "subject": "回退操作重放与依赖路径核验",
+      "state": "切换候选",
+      "invariant": "并发改变与迁移来源约束必须原子决定目标",
+      "observable": "两次并发预期同代时仅一方成功",
+      "primary_mechanism": "concurrency",
+      "source_anchors": [
+        "tenontrace/lanes.py",
+        "tenontrace/imprints.py",
+        "tenontrace/control.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/lanes.py",
+          "tenontrace/imprints.py",
+          "tenontrace/control.py"
+        ],
+        "functions": [
+          "activate"
+        ]
+      },
+      "workflow_ids": [
+        "activate"
+      ]
+    },
+    {
+      "id": "p-reserve-11",
+      "task_type": "部署运维",
+      "capability_family": "回退前驱",
+      "subject": "跨进程控制库同路由切换检查",
+      "state": "回退前驱",
+      "invariant": "恢复内容不能把可见代数回拨",
+      "observable": "原镜像恢复而两代过程都在履历",
+      "primary_mechanism": "recovery_rollback",
+      "source_anchors": [
+        "tenontrace/lanes.py",
+        "tenontrace/control.sql",
+        "tenontrace/records.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/lanes.py",
+          "tenontrace/control.sql",
+          "tenontrace/records.py"
+        ],
+        "functions": [
+          "rollback"
+        ]
+      },
+      "workflow_ids": [
+        "rollback"
+      ]
+    },
+    {
+      "id": "p-reserve-12",
+      "task_type": "部署运维",
+      "capability_family": "重新打开通道履历",
+      "subject": "历史查询光标和快照下载的可用性探针",
+      "state": "重新打开通道履历",
+      "invariant": "当前快照和最近事件是同一个控制库读视图",
+      "observable": "重启后仍得到第 2 代和先切换再回退的字节证据",
+      "primary_mechanism": "state_machine",
+      "source_anchors": [
+        "tenontrace/lanes.py",
+        "tenontrace/store.py",
+        "tenontrace/control.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/lanes.py",
+          "tenontrace/store.py",
+          "tenontrace/control.py"
+        ],
+        "functions": [
+          "history"
+        ]
+      },
+      "workflow_ids": [
+        "history"
+      ]
+    },
+    {
+      "id": "p-reserve-13",
+      "task_type": "部署运维",
+      "capability_family": "工作区浏览",
+      "subject": "切换站点控制库和镜像随迁核验",
+      "state": "工作区浏览",
+      "invariant": "活动页面选择可指向多种有独立身份的记录",
+      "observable": "能看到来源、计划、两份演练、封存和通道",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "tenontrace/static/workspace.js",
+        "tenontrace/api.py",
+        "tenontrace/store.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/static/workspace.js",
+          "tenontrace/api.py",
+          "tenontrace/store.py"
+        ],
+        "functions": [
+          "overview"
+        ]
+      },
+      "workflow_ids": [
+        "workspace"
+      ]
+    },
+    {
+      "id": "a-reserve-01",
+      "task_type": "泛Agent需求",
+      "capability_family": "登记源库",
+      "subject": "编制可匿名的来源目录交接物",
+      "state": "登记源库",
+      "invariant": "字节去重和源目录绑定同一个镜像",
+      "observable": "重复上传只返回同一登记与十行目录",
+      "primary_mechanism": "resource_lifecycle",
+      "source_anchors": [
+        "tenontrace/cartridges.py",
+        "tenontrace/catalog.py",
+        "tenontrace/engine.py",
+        "tenontrace/store.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/cartridges.py",
+          "tenontrace/catalog.py",
+          "tenontrace/engine.py",
+          "tenontrace/store.py"
+        ],
+        "functions": [
+          "register"
+        ]
+      },
+      "workflow_ids": [
+        "register"
+      ]
+    },
+    {
+      "id": "a-reserve-02",
+      "task_type": "泛Agent需求",
+      "capability_family": "目录与样本",
+      "subject": "构造保留引用稀疏度的替代来源快照",
+      "state": "目录与样本",
+      "invariant": "有序样本须保留 SQLite 存储类型与复合引用",
+      "observable": "看到复合外键、部分空值和二进制值",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "tenontrace/catalog_columns.py",
+        "tenontrace/catalog_constraints.py",
+        "tenontrace/rows.py",
+        "tenontrace/cartridges.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/catalog_columns.py",
+          "tenontrace/catalog_constraints.py",
+          "tenontrace/rows.py",
+          "tenontrace/cartridges.py"
+        ],
+        "functions": [
+          "preview"
+        ]
+      },
+      "workflow_ids": [
+        "catalog"
+      ]
+    },
+    {
+      "id": "a-reserve-03",
+      "task_type": "泛Agent需求",
+      "capability_family": "冻结计划",
+      "subject": "把列映射会议记录对齐到计划草稿",
+      "state": "冻结计划",
+      "invariant": "整个源目录都需要有投影或明确舍弃",
+      "observable": "冻结计划可按编号复读",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "tenontrace/blueprints.py",
+        "tenontrace/target_keys.py",
+        "tenontrace/store.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/blueprints.py",
+          "tenontrace/target_keys.py",
+          "tenontrace/store.py"
+        ],
+        "functions": [
+          "prepare"
+        ]
+      },
+      "workflow_ids": [
+        "freeze"
+      ]
+    },
+    {
+      "id": "a-reserve-04",
+      "task_type": "泛Agent需求",
+      "capability_family": "核对影响",
+      "subject": "依据影响结果制作供接收方签字的保留清单",
+      "state": "核对影响",
+      "invariant": "丢表、丢列和类型投影造成不同的迁移风险",
+      "observable": "能区分 7 个投影行、3 个舍弃行和旧列丢弃",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "tenontrace/impact.py",
+        "tenontrace/blueprints.py",
+        "tenontrace/catalog.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/impact.py",
+          "tenontrace/blueprints.py",
+          "tenontrace/catalog.py"
+        ],
+        "functions": [
+          "changes"
+        ]
+      },
+      "workflow_ids": [
+        "impact"
+      ]
+    },
+    {
+      "id": "a-reserve-05",
+      "task_type": "泛Agent需求",
+      "capability_family": "执行与核验演练",
+      "subject": "生成含边界值的迁移演示来源",
+      "state": "执行与核验演练",
+      "invariant": "待构造的结构约束和实际投影行共同决定候选资格",
+      "observable": "生成通过凭证和三张表的内容指纹",
+      "primary_mechanism": "batch_transaction",
+      "source_anchors": [
+        "tenontrace/rehearsal.py",
+        "tenontrace/copy_rows.py",
+        "tenontrace/fingerprints.py",
+        "tenontrace/integrity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/rehearsal.py",
+          "tenontrace/copy_rows.py",
+          "tenontrace/fingerprints.py",
+          "tenontrace/integrity.py"
+        ],
+        "functions": [
+          "execute"
+        ]
+      },
+      "workflow_ids": [
+        "rehearse"
+      ]
+    },
+    {
+      "id": "a-reserve-06",
+      "task_type": "泛Agent需求",
+      "capability_family": "执行与核验演练",
+      "subject": "整理能重演约束失败的输入组合",
+      "state": "执行与核验演练",
+      "invariant": "待构造的结构约束和实际投影行共同决定候选资格",
+      "observable": "生成通过凭证和三张表的内容指纹",
+      "primary_mechanism": "batch_transaction",
+      "source_anchors": [
+        "tenontrace/rehearsal.py",
+        "tenontrace/copy_rows.py",
+        "tenontrace/fingerprints.py",
+        "tenontrace/integrity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/rehearsal.py",
+          "tenontrace/copy_rows.py",
+          "tenontrace/fingerprints.py",
+          "tenontrace/integrity.py"
+        ],
+        "functions": [
+          "execute"
+        ]
+      },
+      "workflow_ids": [
+        "rehearse"
+      ]
+    },
+    {
+      "id": "a-reserve-07",
+      "task_type": "泛Agent需求",
+      "capability_family": "对照两份凭证",
+      "subject": "为双候选编制可机器判读的独立交接件",
+      "state": "对照两份凭证",
+      "invariant": "文件字节变化和关系内容变化不是同一事实",
+      "observable": "识别移除、相同和变更表",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "tenontrace/receipts.py",
+        "tenontrace/fingerprints.py",
+        "tenontrace/api.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/receipts.py",
+          "tenontrace/fingerprints.py",
+          "tenontrace/api.py"
+        ],
+        "functions": [
+          "compare"
+        ]
+      },
+      "workflow_ids": [
+        "compare"
+      ]
+    },
+    {
+      "id": "a-reserve-08",
+      "task_type": "泛Agent需求",
+      "capability_family": "封存候选",
+      "subject": "将通过凭证和表指纹聚合成审核材料",
+      "state": "封存候选",
+      "invariant": "演练身份与候选字节都参与交付绑定",
+      "observable": "重复封存保持同一个编号",
+      "primary_mechanism": "idempotency",
+      "source_anchors": [
+        "tenontrace/imprints.py",
+        "tenontrace/receipts.py",
+        "tenontrace/store.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/imprints.py",
+          "tenontrace/receipts.py",
+          "tenontrace/store.py"
+        ],
+        "functions": [
+          "seal"
+        ]
+      },
+      "workflow_ids": [
+        "seal"
+      ]
+    },
+    {
+      "id": "a-reserve-09",
+      "task_type": "泛Agent需求",
+      "capability_family": "下载制品",
+      "subject": "制作独立的离线摘要核对材料",
+      "state": "下载制品",
+      "invariant": "所下载的文件不能受活动通道变化影响",
+      "observable": "合计 3840，文件与凭证摘要一致",
+      "primary_mechanism": "export_freeze",
+      "source_anchors": [
+        "tenontrace/api.py",
+        "tenontrace/imprints.py",
+        "tenontrace/store.py",
+        "tenontrace/engine.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/api.py",
+          "tenontrace/imprints.py",
+          "tenontrace/store.py",
+          "tenontrace/engine.py"
+        ],
+        "functions": [
+          "download"
+        ]
+      },
+      "workflow_ids": [
+        "download"
+      ]
+    },
+    {
+      "id": "a-reserve-10",
+      "task_type": "泛Agent需求",
+      "capability_family": "切换候选",
+      "subject": "为外部值守方制定有证据的版本交接表",
+      "state": "切换候选",
+      "invariant": "并发改变与迁移来源约束必须原子决定目标",
+      "observable": "两次并发预期同代时仅一方成功",
+      "primary_mechanism": "concurrency",
+      "source_anchors": [
+        "tenontrace/lanes.py",
+        "tenontrace/imprints.py",
+        "tenontrace/control.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/lanes.py",
+          "tenontrace/imprints.py",
+          "tenontrace/control.py"
+        ],
+        "functions": [
+          "activate"
+        ]
+      },
+      "workflow_ids": [
+        "activate"
+      ]
+    },
+    {
+      "id": "a-reserve-11",
+      "task_type": "泛Agent需求",
+      "capability_family": "回退前驱",
+      "subject": "整理带回退语义的交替状态移交数据",
+      "state": "回退前驱",
+      "invariant": "恢复内容不能把可见代数回拨",
+      "observable": "原镜像恢复而两代过程都在履历",
+      "primary_mechanism": "recovery_rollback",
+      "source_anchors": [
+        "tenontrace/lanes.py",
+        "tenontrace/control.sql",
+        "tenontrace/records.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/lanes.py",
+          "tenontrace/control.sql",
+          "tenontrace/records.py"
+        ],
+        "functions": [
+          "rollback"
+        ]
+      },
+      "workflow_ids": [
+        "rollback"
+      ]
+    },
+    {
+      "id": "a-reserve-12",
+      "task_type": "泛Agent需求",
+      "capability_family": "重新打开通道履历",
+      "subject": "从通道历史制作可重演的手工培训资料",
+      "state": "重新打开通道履历",
+      "invariant": "当前快照和最近事件是同一个控制库读视图",
+      "observable": "重启后仍得到第 2 代和先切换再回退的字节证据",
+      "primary_mechanism": "state_machine",
+      "source_anchors": [
+        "tenontrace/lanes.py",
+        "tenontrace/store.py",
+        "tenontrace/control.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/lanes.py",
+          "tenontrace/store.py",
+          "tenontrace/control.py"
+        ],
+        "functions": [
+          "history"
+        ]
+      },
+      "workflow_ids": [
+        "history"
+      ]
+    },
+    {
+      "id": "a-reserve-13",
+      "task_type": "泛Agent需求",
+      "capability_family": "工作区浏览",
+      "subject": "审阅不同保留策略下的影子数据交接包",
+      "state": "工作区浏览",
+      "invariant": "活动页面选择可指向多种有独立身份的记录",
+      "observable": "能看到来源、计划、两份演练、封存和通道",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "tenontrace/static/workspace.js",
+        "tenontrace/api.py",
+        "tenontrace/store.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "tenontrace/static/workspace.js",
+          "tenontrace/api.py",
+          "tenontrace/store.py"
+        ],
+        "functions": [
+          "overview"
+        ]
+      },
+      "workflow_ids": [
+        "workspace"
+      ]
+    }
+  ]
+}

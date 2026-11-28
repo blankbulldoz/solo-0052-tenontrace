@@ -1,0 +1,346 @@
+{
+  "name": "TenonTrace",
+  "project_shape": "fullstack",
+  "modules": [
+    {
+      "id": "http",
+      "path": "tenontrace/http.py",
+      "source_paths": [
+        "tenontrace/http.py",
+        "tenontrace/api.py",
+        "tenontrace/pages.py",
+        "tenontrace/templates/workbench.html",
+        "tenontrace/static/workspace.js"
+      ],
+      "responsibility": "核对请求数据类型、入口与浏览器读取"
+    },
+    {
+      "id": "image",
+      "path": "tenontrace/engine.py",
+      "source_paths": [
+        "tenontrace/engine.py",
+        "tenontrace/bounds.py",
+        "tenontrace/cartridges.py"
+      ],
+      "responsibility": "控制 SQLite 文件页、连接和读取预算"
+    },
+    {
+      "id": "catalog",
+      "path": "tenontrace/catalog.py",
+      "source_paths": [
+        "tenontrace/catalog.py",
+        "tenontrace/catalog_columns.py",
+        "tenontrace/catalog_constraints.py",
+        "tenontrace/rows.py"
+      ],
+      "responsibility": "观察源表、列、外键、索引及样本的 SQLite 事实"
+    },
+    {
+      "id": "plan",
+      "path": "tenontrace/blueprints.py",
+      "source_paths": [
+        "tenontrace/blueprints.py",
+        "tenontrace/shapes.py",
+        "tenontrace/target_keys.py",
+        "tenontrace/impact.py"
+      ],
+      "responsibility": "冻结列投影、覆盖范围和目标引用图"
+    },
+    {
+      "id": "project",
+      "path": "tenontrace/projection.py",
+      "source_paths": [
+        "tenontrace/projection.py",
+        "tenontrace/copy_rows.py",
+        "tenontrace/wire.py"
+      ],
+      "responsibility": "按类型标记构造和检查单行目标值"
+    },
+    {
+      "id": "candidate",
+      "path": "tenontrace/rehearsal.py",
+      "source_paths": [
+        "tenontrace/rehearsal.py",
+        "tenontrace/ddl.py",
+        "tenontrace/integrity.py",
+        "tenontrace/fingerprints.py"
+      ],
+      "responsibility": "生成实际 STRICT 表、索引、检验和重读证据"
+    },
+    {
+      "id": "release",
+      "path": "tenontrace/receipts.py",
+      "source_paths": [
+        "tenontrace/receipts.py",
+        "tenontrace/imprints.py"
+      ],
+      "responsibility": "解释演练结果并验证封存引用"
+    },
+    {
+      "id": "control",
+      "path": "tenontrace/control.py",
+      "source_paths": [
+        "tenontrace/control.py",
+        "tenontrace/control.sql",
+        "tenontrace/records.py",
+        "tenontrace/store.py"
+      ],
+      "responsibility": "在同一事务中保存制品身份和历史关系"
+    },
+    {
+      "id": "pointer",
+      "path": "tenontrace/lanes.py",
+      "source_paths": [
+        "tenontrace/lanes.py",
+        "tenontrace/static/lane.js"
+      ],
+      "responsibility": "以代数和来源前置条件维护活动镜像"
+    }
+  ],
+  "workflows": [
+    {
+      "id": "register",
+      "name": "登记源库",
+      "entry": "POST /api/cartridges",
+      "steps": [
+        "按字节核对摘要",
+        "提取实际目录",
+        "原子登记"
+      ],
+      "module_ids": [
+        "http",
+        "image",
+        "catalog",
+        "control"
+      ],
+      "success": "重复上传只返回同一登记与十行目录",
+      "failure": "无效文件首部被拒并不产生登记",
+      "verification": "python3 -m examples.walkthrough register"
+    },
+    {
+      "id": "catalog",
+      "name": "目录与样本",
+      "entry": "GET /api/cartridges/{digest}/rows/{table}",
+      "steps": [
+        "读目录并解析表",
+        "按复合主键采样并给值类型"
+      ],
+      "module_ids": [
+        "http",
+        "image",
+        "catalog",
+        "control"
+      ],
+      "success": "看到复合外键、部分空值和二进制值",
+      "failure": "不存在的表返回明确错误",
+      "verification": "python3 -m examples.walkthrough catalog"
+    },
+    {
+      "id": "freeze",
+      "name": "冻结计划",
+      "entry": "POST /api/blueprints",
+      "steps": [
+        "读取来源目录",
+        "校验投影覆盖与引用",
+        "固定完整定义"
+      ],
+      "module_ids": [
+        "http",
+        "plan",
+        "catalog",
+        "control"
+      ],
+      "success": "冻结计划可按编号复读",
+      "failure": "遗漏未声明舍弃的源表被拒",
+      "verification": "python3 -m examples.walkthrough freeze"
+    },
+    {
+      "id": "impact",
+      "name": "核对影响",
+      "entry": "POST /api/blueprints 的 impact",
+      "steps": [
+        "核算投影表行数",
+        "关联键和转换",
+        "列出舍弃内容"
+      ],
+      "module_ids": [
+        "http",
+        "plan",
+        "catalog",
+        "control"
+      ],
+      "success": "能区分 7 个投影行、3 个舍弃行和旧列丢弃",
+      "failure": "无效覆盖计划不能生成影响报告",
+      "verification": "python3 -m examples.walkthrough impact"
+    },
+    {
+      "id": "rehearse",
+      "name": "执行与核验演练",
+      "entry": "POST /api/blueprints/{id}/rehearse",
+      "steps": [
+        "从固定来源投影",
+        "建索引和验外键",
+        "重读候选",
+        "登记凭证"
+      ],
+      "module_ids": [
+        "http",
+        "control",
+        "plan",
+        "project",
+        "candidate",
+        "release"
+      ],
+      "success": "生成通过凭证和三张表的内容指纹",
+      "failure": "转换、唯一性或外键失败只登记阻塞凭证",
+      "verification": "python3 -m examples.walkthrough rehearse"
+    },
+    {
+      "id": "compare",
+      "name": "对照两份凭证",
+      "entry": "GET /api/rehearsals/compare",
+      "steps": [
+        "读取两个冻结凭证",
+        "按表和摘要计算差异"
+      ],
+      "module_ids": [
+        "http",
+        "release",
+        "control",
+        "candidate"
+      ],
+      "success": "识别移除、相同和变更表",
+      "failure": "阻塞凭证不可参与对照",
+      "verification": "python3 -m examples.walkthrough compare"
+    },
+    {
+      "id": "seal",
+      "name": "封存候选",
+      "entry": "POST /api/rehearsals/{id}/seal",
+      "steps": [
+        "核对通过资格及字节",
+        "建立不可变凭证",
+        "复读同一封存"
+      ],
+      "module_ids": [
+        "http",
+        "release",
+        "candidate",
+        "control"
+      ],
+      "success": "重复封存保持同一个编号",
+      "failure": "阻塞演练不可封存",
+      "verification": "python3 -m examples.walkthrough seal"
+    },
+    {
+      "id": "download",
+      "name": "下载制品",
+      "entry": "GET /api/imprints/{id}/image",
+      "steps": [
+        "按封存编号解析摘要",
+        "核对实际字节并下载"
+      ],
+      "module_ids": [
+        "http",
+        "release",
+        "control",
+        "image"
+      ],
+      "success": "合计 3840，文件与凭证摘要一致",
+      "failure": "镜像缺失或摘要不匹配时拒绝下载",
+      "verification": "python3 -m examples.walkthrough download"
+    },
+    {
+      "id": "activate",
+      "name": "切换候选",
+      "entry": "POST /api/lanes/{lane}/activate",
+      "steps": [
+        "验证封存库",
+        "锁定通道",
+        "比较代数与来源",
+        "原子写事件"
+      ],
+      "module_ids": [
+        "http",
+        "pointer",
+        "release",
+        "control"
+      ],
+      "success": "两次并发预期同代时仅一方成功",
+      "failure": "来源、代数过时均保留原指针",
+      "verification": "python3 -m examples.walkthrough activate"
+    },
+    {
+      "id": "rollback",
+      "name": "回退前驱",
+      "entry": "POST /api/lanes/{lane}/rollback",
+      "steps": [
+        "查活动游标及快照前驱",
+        "保持代数单调写回退事件"
+      ],
+      "module_ids": [
+        "http",
+        "pointer",
+        "release",
+        "control"
+      ],
+      "success": "原镜像恢复而两代过程都在履历",
+      "failure": "已在原点或使用过期代数时拒绝",
+      "verification": "python3 -m examples.walkthrough rollback"
+    },
+    {
+      "id": "history",
+      "name": "重新打开通道履历",
+      "entry": "GET /api/lanes/{lane}",
+      "steps": [
+        "从控制库同一读事务读取游标和履历",
+        "下载当前镜像核对"
+      ],
+      "module_ids": [
+        "http",
+        "pointer",
+        "control",
+        "release"
+      ],
+      "success": "重启后仍得到第 2 代和先切换再回退的字节证据",
+      "failure": "缺失通道无历史；窗口会明示截断",
+      "verification": "python3 -m examples.walkthrough history"
+    },
+    {
+      "id": "workspace",
+      "name": "工作区浏览",
+      "entry": "GET / 与 GET /api/workspace",
+      "steps": [
+        "独立页面访问",
+        "工作区摘要从控制库读取并按类型呈现",
+        "空区和已登记都可读"
+      ],
+      "module_ids": [
+        "http",
+        "plan",
+        "release",
+        "pointer",
+        "control"
+      ],
+      "success": "能看到来源、计划、两份演练、封存和通道",
+      "failure": "空控制库返回空集合，保留局部操作入口",
+      "verification": "python3 -m examples.walkthrough workspace"
+    }
+  ],
+  "complexity": {
+    "mechanisms": [
+      "resource_lifecycle",
+      "lineage",
+      "versioning_audit",
+      "policy_rules",
+      "batch_transaction",
+      "snapshot_consistency",
+      "idempotency",
+      "export_freeze",
+      "concurrency",
+      "recovery_rollback",
+      "state_machine",
+      "capacity"
+    ]
+  }
+}
