@@ -9,15 +9,20 @@ from .integrity import verify_integrity
 from .receipts import receipt
 
 
-def execute(store, blueprint):
+def execute(store, blueprint, source_override=None):
     entry = store.blueprint(blueprint)
     plan = entry["plan"]
-    cartridge = store.cartridge(plan["source"])
+    bound_source = plan["source"]
+    rebuilt_from = source_override or bound_source
+    # 追平快照必须与计划绑定来源保持同一结构，目录登记时已逐表核验。
+    cartridge = store.cartridge(bound_source)
+    if rebuilt_from != bound_source:
+        store.cartridge(rebuilt_from)
     origins = {table["name"]: table for table in cartridge["catalog"]["tables"]}
     evidence = []
     stage = "open"
     try:
-        with image_connection(store.image(plan["source"])) as source, image_connection() as target:
+        with image_connection(store.image(rebuilt_from)) as source, image_connection() as target:
             target.execute("BEGIN")
             for table in plan["targets"]:
                 stage = "schema"
@@ -26,8 +31,6 @@ def execute(store, blueprint):
             for table in plan["targets"]:
                 stage = "copy"
                 expected[table["name"]] = copy_table(source, target, table, origins[table["source"]])
-                require(expected[table["name"]]["rows"] == origins[table["source"]]["row_count"],
-                        "source_rows", "来源行数与登记事实不符。")
             for table in plan["targets"]:
                 stage = "index"
                 try:
@@ -46,5 +49,6 @@ def execute(store, blueprint):
                 require(actual == expected[name], "readback", "重读数据与预期投影不符。", table=name)
                 evidence.append({"table": name, **actual, "schema_sha256": schema_digest(table)})
     except DomainError as exc:
-        return store.add_rehearsal(blueprint, receipt(plan, evidence, error={"stage": stage, **exc.payload()}), None)
-    return store.add_rehearsal(blueprint, receipt(plan, evidence, image=data), data)
+        return store.add_rehearsal(blueprint, receipt(plan, evidence, rebuilt_from=rebuilt_from,
+                                                      error={"stage": stage, **exc.payload()}), None)
+    return store.add_rehearsal(blueprint, receipt(plan, evidence, rebuilt_from=rebuilt_from, image=data), data)

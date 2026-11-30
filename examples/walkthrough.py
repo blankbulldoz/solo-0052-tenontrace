@@ -15,6 +15,7 @@ from tenontrace.http import make_server
 from tenontrace.sample_data import raw_example
 from tenontrace.store import Store
 from tenontrace.wire import digest
+from examples.live_scene import LiveSource, TX_DELETE, TX_EXTRA, TX_KEY_SWAP
 
 
 @contextmanager
@@ -29,15 +30,15 @@ def workbench(state):
             thread.join()
 
 
-def request(base, path, data=None, *, expected=200, raw=False):
-    headers = {}
+def request(base, path, data=None, *, expected=200, raw=False, headers=None):
+    req_headers = dict(headers or {})
     if isinstance(data, dict):
         data = json.dumps(data).encode()
-        headers["Content-Type"] = "application/json"
+        req_headers["Content-Type"] = "application/json"
     elif data is not None:
-        headers["Content-Type"] = "application/vnd.sqlite3"
+        req_headers["Content-Type"] = "application/vnd.sqlite3"
     try:
-        response = urlopen(Request(base + path, data=data, headers=headers), timeout=8)
+        response = urlopen(Request(base + path, data=data, headers=req_headers), timeout=8)
     except HTTPError as exc:
         response = exc
     with response:
@@ -240,11 +241,224 @@ def workspace(base):
     after = request(base, "/api/workspace")
     assert {key: len(rows) for key, rows in after.items()} == {
         "cartridges": 1, "blueprints": 2, "rehearsals": 2, "imprints": 1, "lanes": 1,
+        "live_sessions": 0,
     }
     return {"lists": list(after), "imprint": exported["id"], "lane": lane["name"]}
 
 
 FLOWS = {f.__name__: f for f in (register, catalog, freeze, impact, rehearse, compare, seal, download, activate, rollback, history, workspace)}
+
+
+def _open_live(base, live, session, *, budget):
+    """登记冻结基线快照、冻结计划，再开一个绑定计划的追平会话。"""
+    base_snapshot = live.freeze_snapshot()
+    cartridge = request(base, "/api/cartridges", base_snapshot)
+    draft = demo(base)["blueprint"]
+    draft["source"] = cartridge["digest"]
+    plan = request(base, "/api/blueprints", draft)
+    opened = request(base, "/api/live", {"name": session, "blueprint": plan["id"], "seal_budget": budget})
+    assert opened["status"] == "open" and opened["captured"] == 0 and opened["applied"] == 0
+    return cartridge, plan, opened
+
+
+def _capture(base, session, live, label, *, expected=200):
+    snapshot = live.freeze_snapshot()
+    return request(base, f"/api/live/{session}/capture", snapshot,
+                   expected=expected, headers={"X-Tenon-Label": label})
+
+
+def _seal(base, session, snapshot_digest, payload, *, expected=200):
+    return request(base, f"/api/live/{session}/seal", payload, expected=expected,
+                   headers={"X-Tenon-Snapshot": snapshot_digest})
+
+
+def live_catchup(base):
+    """完整追平：复合键同事务更换 + 删除，封口候选等价于尾部冻结重建。"""
+    with TemporaryDirectory(prefix="tenon-live-") as tmp:
+        live = LiveSource(Path(tmp) / "live.sqlite")
+        cartridge, plan, _ = _open_live(base, live, "heat_live", budget=2)
+
+        live.run(TX_KEY_SWAP)
+        first = _capture(base, "heat_live", live, "key-swap")
+        assert first["note"] == "applied" and first["captured_batch"] == 1
+        swap = first["delta"]
+        assert swap["key_swap_tables"] == ["furnace"]
+        furnace = next(t for t in swap["tables"] if t["table"] == "furnace")
+        ingot = next(t for t in swap["tables"] if t["table"] == "ingot")
+        assert furnace["composite_key_swap"] and furnace["changed_rows"] == 2
+        assert furnace["inserted"] and furnace["deleted"] and not furnace["updated"]
+        # 铸件主键 serial 不变，只是引用列随炉格复合键一起移动，无悬空外键。
+        assert not ingot["key_swap"] and ingot["changed_rows"] == 1
+        moved = ingot["updated"][0]["after"]
+        assert moved[1] == ["text", "r05"] and moved[2] == ["integer", "7"]
+        assert ingot["updated"][0]["key"] == [["integer", "401"]]
+
+        live.run(TX_DELETE)
+        second = _capture(base, "heat_live", live, "delete")
+        assert second["captured_batch"] == 2
+        assay = next(t for t in second["delta"]["tables"] if t["table"] == "assay")
+        assert len(assay["deleted"]) == 1 and assay["changed_rows"] == 1
+
+        tail = live.freeze_snapshot()
+        tail_digest = digest(tail)
+        sealed = _seal(base, "heat_live", tail_digest, {})
+        assert sealed["note"] == "sealed" and sealed["session"]["status"] == "sealed"
+        assert sealed["within_budget"] and sealed["session"]["applied"] == 2
+
+        # 等价性双证：封口候选与尾部快照独立重建逐表指纹一致。
+        oracle = sealed["equivalence"]["oracle_rehearsal"]
+        candidate = sealed["equivalence"]["candidate_rehearsal"]
+        assert oracle != candidate
+        sealed_rehearsal = request(base, f"/api/rehearsals/{candidate}")
+        oracle_rehearsal = request(base, f"/api/rehearsals/{oracle}")
+        assert sealed_rehearsal["receipt"]["tables"] == oracle_rehearsal["receipt"]["tables"]
+        assert sealed_rehearsal["receipt"]["rebuilt_from"] == tail_digest
+
+        # 候选内容核对：复合键更换、删除与 mass 合计都落在新库里。
+        image = request(base, f"/api/imprints/{sealed['imprint']}/image", raw=True)
+        with image_connection(image) as db:
+            assert db.execute("PRAGMA foreign_key_check").fetchall() == []
+            assert db.execute("SELECT cell,epoch FROM heat_cell WHERE cell='r05'").fetchall() == [("r05", 7)]
+            assert db.execute("SELECT count(*) FROM assay_log").fetchone()[0] == 2
+            assert db.execute("SELECT sum(mass_mg) FROM cast_piece").fetchone()[0] == 3840
+        live.close()
+        return {"session": "heat_live", "batches": 2, "imprint": sealed["imprint"],
+                "tail": tail_digest, "equivalent": True}
+
+
+def live_resume(base):
+    """中断续跑：批次已落库但重建前崩溃，重放同一批快照后从该批继续。"""
+    from tenontrace import live as live_mod
+    with TemporaryDirectory(prefix="tenon-live-") as tmp:
+        live = LiveSource(Path(tmp) / "live.sqlite")
+        _open_live(base, live, "heat_resume", budget=4)
+
+        live.run(TX_KEY_SWAP)
+        live_mod.CRASH_HOOK = True
+        crashed = _capture(base, "heat_resume", live, "key-swap", expected=503)
+        assert crashed["error"]["code"] == "live_injected_crash"
+
+        view = request(base, "/api/live/heat_resume")
+        assert view["batches"][0]["state"] == "pending" and view["session"]["applied"] == 0
+
+        # 用同一份快照重放：pending 批次被续跑，不产生重复批次。
+        replay = _capture(base, "heat_resume", live, "key-swap-replay")
+        assert replay["note"] == "snapshot_unchanged"
+        assert replay["resumed"] and replay["resumed"][0]["state"] == "applied"
+        view = request(base, "/api/live/heat_resume")
+        assert view["session"]["applied"] == 1 and len(view["batches"]) == 1
+        assert view["batches"][0]["state"] == "applied"
+
+        # 新事务仍能接着追平。
+        live.run(TX_DELETE)
+        more = _capture(base, "heat_resume", live, "delete")
+        assert more["captured_batch"] == 2 and more["note"] == "applied"
+        live.close()
+        return {"session": "heat_resume", "resumed_seq": 1, "applied": 2}
+
+
+def live_budget(base):
+    """超过封口预算：封口被拒，但旧库继续可写；回退后仍能用新预算会话切换。"""
+    with TemporaryDirectory(prefix="tenon-live-") as tmp:
+        live = LiveSource(Path(tmp) / "live.sqlite")
+        _open_live(base, live, "heat_budget", budget=1)
+
+        live.run(TX_KEY_SWAP)
+        _capture(base, "heat_budget", live, "key-swap")
+        live.run(TX_DELETE)
+        second = _capture(base, "heat_budget", live, "delete")
+        assert second["session"]["applied"] == 2
+
+        tail_digest = digest(live.freeze_snapshot())
+        rejected = _seal(base, "heat_budget", tail_digest, {}, expected=409)
+        assert rejected["error"]["code"] == "live_seal_budget"
+        assert rejected["error"]["details"]["applied"] == 2
+
+        # 预算之外旧库依旧可写，且新快照可继续追平而不损坏会话。
+        live.run(TX_EXTRA)
+        extra = _capture(base, "heat_budget", live, "extra-write")
+        assert extra["note"] == "applied" and extra["captured_batch"] == 3
+        assert extra["session"]["status"] == "open"
+        live.close()
+        return {"session": "heat_budget", "applied": 3, "budget": 1, "rejected": "live_seal_budget"}
+
+
+def live_cutover(base):
+    """把封口直接接入切换入口，并演示尾部漂移会被拒绝。"""
+    with TemporaryDirectory(prefix="tenon-live-") as tmp:
+        live = LiveSource(Path(tmp) / "live.sqlite")
+        cartridge, _, _ = _open_live(base, live, "heat_cut", budget=3)
+        lane = request(base, "/api/lanes", {"name": "live_lane", "source": cartridge["digest"]})
+
+        live.run(TX_KEY_SWAP)
+        _capture(base, "heat_cut", live, "key-swap")
+        live.run(TX_DELETE)
+        deleted_batch = _capture(base, "heat_cut", live, "delete")
+        stale_tail = deleted_batch["session"]["latest"]
+
+        # 源库在窗口外又写了一笔；先采集登记，此时会话尾部前移。
+        live.run(TX_EXTRA)
+        drifted_batch = _capture(base, "heat_cut", live, "extra")
+        drifted = drifted_batch["session"]["latest"]
+        assert drifted != stale_tail
+
+        # 尾部漂移：用过期尾部摘要封口，被拒；通道指针保持在原点。
+        drift = _seal(base, "heat_cut", stale_tail, {"lane": "live_lane", "generation": 0}, expected=400)
+        assert drift["error"]["code"] == "live_tail"
+        assert drift["error"]["details"]["seen"] == stale_tail
+        assert drift["error"]["details"]["expected"] == drifted
+        assert request(base, "/api/lanes/live_lane")["lane"]["generation"] == 0
+
+        # 用与当前尾部一致的快照，在封口入口内原子完成等价核验与切换。
+        sealed = _seal(base, "heat_cut", drifted, {"lane": "live_lane", "generation": 0})
+        checksum = request(base, f"/api/imprints/{sealed['imprint']}")["checksum"]
+        assert sealed["lane"]["generation"] == 1 and sealed["lane"]["active"] == checksum
+        history = request(base, "/api/lanes/live_lane")
+        assert [event["action"] for event in history["events"]] == ["activate"]
+        assert history["lane"]["active"] == checksum
+        live.close()
+        return {"lane": "live_lane", "generation": 1, "drift_rejected": "live_tail",
+                "imprint": sealed["imprint"]}
+
+
+def live_restart(base):
+    """跨进程重启续跑：pending 批次持久化在控制库，重启服务后用同一批快照继续。"""
+    from tenontrace import live as live_mod
+    with TemporaryDirectory(prefix="tenon-live-") as tmp:
+        state = Path(tmp) / "control.sqlite"
+        live_path = Path(tmp) / "live.sqlite"
+
+        with workbench(state) as first_base:
+            live = LiveSource(live_path)
+            _open_live(first_base, live, "heat_restart", budget=4)
+            live.run(TX_KEY_SWAP)
+            live_mod.CRASH_HOOK = True
+            crash = _capture(first_base, "heat_restart", live, "key-swap", expected=503)
+            assert crash["error"]["code"] == "live_injected_crash"
+            snapshot = live.freeze_snapshot()
+            live.close()
+
+        # 服务进程重启，控制库与活库文件都还在。
+        with workbench(state) as second_base:
+            view = request(second_base, "/api/live/heat_restart")
+            assert view["batches"][0]["state"] == "pending"
+            replay = request(second_base, "/api/live/heat_restart/capture", snapshot,
+                             headers={"X-Tenon-Label": "after-restart"})
+            assert replay["note"] == "snapshot_unchanged"
+            assert replay["resumed"][0]["state"] == "applied"
+            view = request(second_base, "/api/live/heat_restart")
+            assert view["session"]["applied"] == 1 and len(view["batches"]) == 1
+
+            # 封口后会话拒绝再追平，保证封口不可变。
+            sealed = _seal(second_base, "heat_restart", view["session"]["latest"], {})
+            assert sealed["session"]["status"] == "sealed"
+            refused = request(second_base, "/api/live/heat_restart/capture", snapshot, expected=400)
+            assert refused["error"]["code"] == "live_sealed"
+        return {"session": "heat_restart", "restarted": True, "applied": 1, "sealed": True}
+
+
+LIVE_FLOWS = {f.__name__: f for f in (live_catchup, live_resume, live_restart, live_budget, live_cutover)}
+FLOWS.update(LIVE_FLOWS)
 
 
 def main():

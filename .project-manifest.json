@@ -95,6 +95,16 @@
         "tenontrace/static/lane.js"
       ],
       "responsibility": "以代数和来源前置条件维护活动镜像"
+    },
+    {
+      "id": "live",
+      "path": "tenontrace/live.py",
+      "source_paths": [
+        "tenontrace/live.py",
+        "tenontrace/deltas.py",
+        "examples/live_scene.py"
+      ],
+      "responsibility": "在短冻结快照上按批追平持续源变更、续跑、封口等价核验与预算治理"
     }
   ],
   "workflows": [
@@ -325,6 +335,97 @@
       "success": "能看到来源、计划、两份演练、封存和通道",
       "failure": "空控制库返回空集合，保留局部操作入口",
       "verification": "python3 -m examples.walkthrough workspace"
+    },
+    {
+      "id": "live_catchup",
+      "name": "持续源变更追平",
+      "entry": "POST /api/live 与 /api/live/{名称}/capture、/seal",
+      "steps": [
+        "短冻结采集源事务快照并登记变更批",
+        "在解冻快照上按冻结计划重建并续跑 pending 批次",
+        "封口时独立重建并逐表核对等价"
+      ],
+      "module_ids": [
+        "http",
+        "live",
+        "candidate",
+        "control",
+        "release"
+      ],
+      "success": "复合键同事务更换与删除被逐批追平，封口候选与尾部冻结重建等价",
+      "failure": "结构漂移拒绝追平，阻塞批次阻止后续采集",
+      "verification": "python3 -m examples.walkthrough live_catchup"
+    },
+    {
+      "id": "live_resume",
+      "name": "中断后同批续跑",
+      "entry": "POST /api/live/{名称}/capture",
+      "steps": [
+        "故障注入使批次停在 pending",
+        "用同一批快照重放重建",
+        "确认无重复批次并继续追平新事务"
+      ],
+      "module_ids": [
+        "live",
+        "control",
+        "candidate"
+      ],
+      "success": "pending 批次幂等转 applied，批次序号不重复",
+      "failure": "阻塞批次未解决时拒绝采集新快照",
+      "verification": "python3 -m examples.walkthrough live_resume"
+    },
+    {
+      "id": "live_restart",
+      "name": "跨进程重启续跑",
+      "entry": "控制库持久化的 live_batch",
+      "steps": [
+        "进程退出保留 pending 批次",
+        "重启服务后重放同一批快照",
+        "封口后拒绝再追平"
+      ],
+      "module_ids": [
+        "live",
+        "control"
+      ],
+      "success": "重启后续跑成功且封口会话不可变",
+      "failure": "封口后再采集返回 live_sealed",
+      "verification": "python3 -m examples.walkthrough live_restart"
+    },
+    {
+      "id": "live_budget",
+      "name": "封口预算治理",
+      "entry": "POST /api/live/{名称}/seal",
+      "steps": [
+        "追平批数累积超过 seal_budget",
+        "封口被拒并返回预算明细",
+        "确认外部旧库仍可写入并继续追平"
+      ],
+      "module_ids": [
+        "live",
+        "control"
+      ],
+      "success": "超预算只拒封口，会话保持 open 且旧库继续可写",
+      "failure": "超预算封口返回 live_seal_budget 409",
+      "verification": "python3 -m examples.walkthrough live_budget"
+    },
+    {
+      "id": "live_cutover",
+      "name": "封口联动切换",
+      "entry": "POST /api/live/{名称}/seal 携带 lane 与 generation",
+      "steps": [
+        "尾部漂移快照被拒绝",
+        "追平后用一致尾部封口",
+        "同一入口原子封存并推进通道代数"
+      ],
+      "module_ids": [
+        "live",
+        "pointer",
+        "release",
+        "control"
+      ],
+      "success": "通道推进一代且活动镜像等于封存候选",
+      "failure": "尾部不一致返回 live_tail 且指针不动",
+      "verification": "python3 -m examples.walkthrough live_cutover"
     }
   ],
   "complexity": {
@@ -340,7 +441,9 @@
       "concurrency",
       "recovery_rollback",
       "state_machine",
-      "capacity"
+      "capacity",
+      "live_catch_up",
+      "tail_freeze_equivalence"
     ]
   }
 }

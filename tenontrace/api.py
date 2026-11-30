@@ -1,4 +1,4 @@
-from . import blueprints, cartridges, imprints, lanes, rehearsal, receipts, sample_data
+from . import blueprints, cartridges, imprints, lanes, live, rehearsal, receipts, sample_data
 from .errors import DomainError, require
 from .shapes import object_fields
 from .wire import pretty
@@ -36,6 +36,8 @@ def get(store, parts, query):
             return lanes.history(store, lane)
         case ["lanes", lane, "image"]:
             return download(store, lanes.history(store, lane)["lane"]["active"])
+        case ["live", session]:
+            return live.session_view(store, session)
         case _:
             raise DomainError("endpoint", "此读取入口不存在。", status=404)
 
@@ -62,8 +64,23 @@ def post(store, parts, body, headers):
             return lanes.activate(store, lane, body())
         case ["lanes", lane, "rollback"]:
             return lanes.rollback(store, lane, body())
+        case ["live"]:
+            return live.open_session(store, body())
+        case ["live", session, "capture"]:
+            return live.capture(store, session, {"snapshot": body(binary=True),
+                                                 "label": headers.get("X-Tenon-Label", "")})
+        case ["live", session, "seal"]:
+            payload = body()
+            return live.seal_session(store, session, {**payload, "snapshot": _live_snapshot(headers)})
         case _:
             raise DomainError("endpoint", "此写入入口不存在。", status=404)
+
+
+def _live_snapshot(headers):
+    identity = headers.get("X-Tenon-Snapshot", "")
+    require(len(identity) == 64 and all(ch in "0123456789abcdef" for ch in identity),
+            "live_snapshot", "封口入口需要 X-Tenon-Snapshot 指向已采集的快照摘要。")
+    return identity
 
 
 def download(store, identity):

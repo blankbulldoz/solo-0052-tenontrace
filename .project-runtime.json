@@ -58,6 +58,26 @@
     {
       "workflow_id": "workspace",
       "command": "python3 -m examples.walkthrough workspace"
+    },
+    {
+      "workflow_id": "live_catchup",
+      "command": "python3 -m examples.walkthrough live_catchup"
+    },
+    {
+      "workflow_id": "live_resume",
+      "command": "python3 -m examples.walkthrough live_resume"
+    },
+    {
+      "workflow_id": "live_restart",
+      "command": "python3 -m examples.walkthrough live_restart"
+    },
+    {
+      "workflow_id": "live_budget",
+      "command": "python3 -m examples.walkthrough live_budget"
+    },
+    {
+      "workflow_id": "live_cutover",
+      "command": "python3 -m examples.walkthrough live_cutover"
     }
   ]
 }
