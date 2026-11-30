@@ -12,7 +12,8 @@ from urllib.request import Request, urlopen
 from tenontrace.control import Control
 from tenontrace.engine import image_connection
 from tenontrace.http import make_server
-from tenontrace.sample_data import raw_example
+from tenontrace.sample_data import (raw_example, raw_surrogate_v1, raw_surrogate_v2,
+                                    raw_surrogate_v3, raw_surrogate_v4, surrogate_blueprint)
 from tenontrace.store import Store
 from tenontrace.wire import digest
 
@@ -244,7 +245,117 @@ def workspace(base):
     return {"lists": list(after), "imprint": exported["id"], "lane": lane["name"]}
 
 
-FLOWS = {f.__name__: f for f in (register, catalog, freeze, impact, rehearse, compare, seal, download, activate, rollback, history, workspace)}
+def surrogate(base):
+    def seal_and_download(run):
+        exported = request(base, f"/api/rehearsals/{run['id']}/seal", {})
+        return request(base, f"/api/imprints/{exported['id']}/image", raw=True)
+
+    def lots(db):
+        return {(line, batch): (lot_id, head, note) for lot_id, line, batch, head, note in
+                db.execute("SELECT lot_id,line,batch,head_piece,note FROM lot_cell")}
+
+    def pieces(db):
+        return {serial: (piece_id, lot_id, mass) for piece_id, serial, lot_id, mass in
+                db.execute("SELECT piece_id,serial,lot_id,mass_mg FROM piece_unit")}
+
+    def decisions(run):
+        return {item["namespace"]: item for item in run["receipt"]["surrogates"]["namespaces"]}
+
+    v1 = request(base, "/api/cartridges", raw_surrogate_v1())
+    plan1 = request(base, "/api/blueprints", surrogate_blueprint(v1["digest"]))
+    assert plan1["impact"]["surrogates"] == [
+        {"namespace": "lot", "source": "lot", "key_columns": ["line", "batch"],
+         "active": 0, "retired": 0, "high_water": 0, "revision": 0},
+        {"namespace": "piece", "source": "piece", "key_columns": ["serial"],
+         "active": 0, "retired": 0, "high_water": 0, "revision": 0}]
+    run1 = request(base, f"/api/blueprints/{plan1['id']}/rehearse", {})
+    assert run1["receipt"]["status"] == "passed" and run1["receipt"]["surrogates"]["policy"]
+    first = decisions(run1)
+    assert [e["key"] for e in first["lot"]["assigned"]["sample"]] == [["a", 1], ["a", 2], ["b", 1]]
+    assert [e["surrogate"] for e in first["piece"]["assigned"]["sample"]] == [1, 2, 3, 4]
+    image1 = seal_and_download(run1)
+    with image_connection(image1) as db:
+        assert db.execute("PRAGMA foreign_key_check").fetchall() == []
+        assert lots(db) == {("a", 1): (1, 1, "主窑"), ("a", 2): (2, 2, None), ("b", 1): (3, None, "备用")}
+        assert pieces(db) == {"p-101": (1, 1, 640), "p-102": (2, 2, 655),
+                              "p-103": (3, 3, 610), "p-104": (4, 2, 625)}
+        assert db.execute("SELECT sum(mass_mg) FROM piece_unit").fetchone() == (2530,)
+    lineage1 = request(base, "/api/keys/piece/2")
+    assert lineage1["key"] == ["p-102"] and lineage1["state"] == "active"
+    assert lineage1["assigned"]["rehearsal"] == run1["id"] and lineage1["assigned"]["source"] == v1["digest"]
+
+    v2 = request(base, "/api/cartridges", raw_surrogate_v2())
+    plan2 = request(base, "/api/blueprints", surrogate_blueprint(v2["digest"]))
+    state2 = {item["namespace"]: item for item in plan2["impact"]["surrogates"]}
+    assert (state2["lot"]["active"], state2["lot"]["high_water"]) == (3, 3)
+    assert (state2["piece"]["active"], state2["piece"]["high_water"]) == (4, 4)
+    run2 = request(base, f"/api/blueprints/{plan2['id']}/rehearse", {})
+    assert run2["receipt"]["status"] == "passed"
+    second = decisions(run2)
+    assert second["piece"]["assigned"] == {"count": 1, "sample": [{"surrogate": 5, "key": ["p-105"]}]}
+    assert second["piece"]["kept"]["count"] == 4 and second["lot"]["kept"]["count"] == 3
+    assert second["lot"]["assigned"]["count"] == second["lot"]["retired"]["count"] == 0
+    assert second["piece"]["reissued"]["count"] == second["piece"]["retired"]["count"] == 0
+    assert (second["piece"]["high_water"], second["piece"]["revision"]) == (5, 2)
+    assert second["lot"]["revision"] == 1
+    image2 = seal_and_download(run2)
+    with image_connection(image2) as db:
+        assert db.execute("PRAGMA foreign_key_check").fetchall() == []
+        assert lots(db) == {("a", 1): (1, 1, "主窑"), ("a", 2): (2, 4, "改挂"), ("b", 1): (3, None, "备用")}
+        assert pieces(db) == {"p-101": (1, 1, 640), "p-102": (2, 2, 655), "p-103": (3, 3, 610),
+                              "p-104": (4, 2, 625), "p-105": (5, 3, 600)}
+        assert db.execute("SELECT sum(mass_mg) FROM piece_unit").fetchone() == (3130,)
+
+    run3 = request(base, f"/api/blueprints/{plan2['id']}/rehearse", {})
+    third = decisions(run3)
+    assert run3["receipt"]["candidate"] == run2["receipt"]["candidate"]
+    assert third["piece"]["kept"]["count"] == 5 and third["piece"]["assigned"]["count"] == 0
+    assert third["piece"]["revision"] == 2 and third["lot"]["revision"] == 1
+    lineage5 = request(base, "/api/keys/piece/5")
+    assert lineage5["key"] == ["p-105"] and lineage5["assigned"]["rehearsal"] == run2["id"]
+    assert lineage5["assigned"]["source"] == v2["digest"]
+    lineage_lot = request(base, "/api/keys/lot/2")
+    assert lineage_lot["key"] == ["a", 2] and lineage_lot["assigned"]["rehearsal"] == run1["id"]
+    view = request(base, "/api/keys/lot")
+    assert view["high_water"] == 3 and len(view["mappings"]) == 3 and not view["truncated"]
+    missing = request(base, "/api/keys/piece/99", expected=404)
+    assert missing["error"]["code"] == "not_found"
+
+    v3 = request(base, "/api/cartridges", raw_surrogate_v3())
+    plan3 = request(base, "/api/blueprints", surrogate_blueprint(v3["digest"]))
+    run4 = request(base, f"/api/blueprints/{plan3['id']}/rehearse", {})
+    fourth = decisions(run4)
+    assert fourth["piece"]["retired"] == {"count": 1, "sample": [{"surrogate": 2, "key": ["p-102"]}]}
+    assert fourth["piece"]["kept"]["count"] == 4 and fourth["piece"]["assigned"]["count"] == 0
+    image4 = seal_and_download(run4)
+    with image_connection(image4) as db:
+        assert db.execute("PRAGMA foreign_key_check").fetchall() == []
+        assert "p-102" not in pieces(db) and db.execute("SELECT sum(mass_mg) FROM piece_unit").fetchone() == (2475,)
+    retired = request(base, "/api/keys/piece/2")
+    assert retired["state"] == "retired" and retired["assigned"]["rehearsal"] == run1["id"]
+
+    v4 = request(base, "/api/cartridges", raw_surrogate_v4())
+    plan4 = request(base, "/api/blueprints", surrogate_blueprint(v4["digest"]))
+    run5 = request(base, f"/api/blueprints/{plan4['id']}/rehearse", {})
+    fifth = decisions(run5)
+    assert fifth["piece"]["reissued"] == {"count": 1, "sample": [{"surrogate": 2, "key": ["p-102"]}]}
+    assert fifth["piece"]["assigned"]["count"] == 0 and fifth["piece"]["high_water"] == 5
+    image5 = seal_and_download(run5)
+    with image_connection(image5) as db:
+        assert db.execute("PRAGMA foreign_key_check").fetchall() == []
+        assert pieces(db)["p-102"] == (2, 2, 657)
+        assert db.execute("SELECT sum(mass_mg) FROM piece_unit").fetchone() == (3132,)
+    restored = request(base, "/api/keys/piece/2")
+    assert restored["state"] == "active" and restored["assigned"]["rehearsal"] == run1["id"]
+    return {"first_candidate": run1["receipt"]["candidate"][:16],
+            "second_candidate": run2["receipt"]["candidate"][:16],
+            "rerun_same_candidate": run3["receipt"]["candidate"] == run2["receipt"]["candidate"],
+            "lot_ids_kept": [1, 2, 3], "new_piece_id": lineage5["surrogate"],
+            "reissued_piece_id": restored["surrogate"]}
+
+
+FLOWS = {f.__name__: f for f in (register, catalog, freeze, impact, rehearse, compare, seal, download,
+                                 activate, rollback, history, workspace, surrogate)}
 
 
 def main():

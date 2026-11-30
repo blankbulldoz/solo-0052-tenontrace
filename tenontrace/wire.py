@@ -42,3 +42,19 @@ def scalar(value):
 
 def row_key(row):
     return encode([scalar(value) for value in row])
+
+
+def decode_key(canonical):
+    values = []
+    for kind, raw in decode(canonical):
+        if kind == "null":
+            values.append(None)
+        elif kind == "integer":
+            values.append(int(raw))
+        elif kind == "real":
+            values.append(float.fromhex(raw))
+        elif kind == "text":
+            values.append(raw)
+        else:
+            values.append({"blob_base64": raw})
+    return values

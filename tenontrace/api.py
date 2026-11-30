@@ -1,5 +1,6 @@
 from . import blueprints, cartridges, imprints, lanes, rehearsal, receipts, sample_data
 from .errors import DomainError, require
+from .names import name
 from .shapes import object_fields
 from .wire import pretty
 
@@ -28,6 +29,10 @@ def get(store, parts, query):
             return receipts.compare(left["receipt"], right["receipt"])
         case ["rehearsals", item]:
             return store.rehearsal(number(item))
+        case ["keys", namespace]:
+            return store.key_namespace_view(name(namespace))
+        case ["keys", namespace, surrogate]:
+            return store.key_lineage(name(namespace), number(surrogate))
         case ["imprints", item]:
             return imprints.view(store, number(item))
         case ["imprints", item, "image"]:

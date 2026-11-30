@@ -56,6 +56,10 @@
       "command": "python3 -m examples.walkthrough history"
     },
     {
+      "workflow_id": "surrogate",
+      "command": "python3 -m examples.walkthrough surrogate"
+    },
+    {
       "workflow_id": "workspace",
       "command": "python3 -m examples.walkthrough workspace"
     }

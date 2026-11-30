@@ -36,6 +36,23 @@ CREATE TABLE IF NOT EXISTS lane (
     generation INTEGER NOT NULL DEFAULT 0 CHECK(generation >= 0),
     head INTEGER REFERENCES lane_event(id)
 );
+CREATE TABLE IF NOT EXISTS key_namespace (
+    name TEXT PRIMARY KEY,
+    source_table TEXT NOT NULL,
+    key_columns TEXT NOT NULL,
+    high_water INTEGER NOT NULL DEFAULT 0 CHECK(high_water >= 0),
+    revision INTEGER NOT NULL DEFAULT 0 CHECK(revision >= 0),
+    created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS key_mapping (
+    namespace TEXT NOT NULL REFERENCES key_namespace(name),
+    natural_key TEXT NOT NULL,
+    surrogate INTEGER NOT NULL CHECK(surrogate > 0),
+    state TEXT NOT NULL CHECK(state IN ('active','retired')),
+    assigned_rehearsal INTEGER NOT NULL REFERENCES rehearsal(id),
+    PRIMARY KEY (namespace, natural_key),
+    UNIQUE (namespace, surrogate)
+);
 CREATE TABLE IF NOT EXISTS lane_event (
     id INTEGER PRIMARY KEY,
     lane TEXT NOT NULL REFERENCES lane(name),

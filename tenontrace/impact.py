@@ -3,7 +3,12 @@ def changes(sources, plan):
     for target in plan["targets"]:
         origin = sources[target["source"]]
         columns = {f["name"]: f for f in origin["columns"]}
-        used = {f["from"]["column"] for f in target["columns"] if "column" in f["from"]}
+        used = set()
+        for f in target["columns"]:
+            if "column" in f["from"]:
+                used.add(f["from"]["column"])
+            elif "surrogate" in f["from"]:
+                used.update(f["from"]["columns"])
         projected_key = [next(f for f in target["columns"] if f["name"] == key)["from"] for key in target["key"]]
         mapped.append({
             "source": origin["name"], "target": target["name"], "rows": origin["row_count"],

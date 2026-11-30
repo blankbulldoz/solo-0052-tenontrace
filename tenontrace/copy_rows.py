@@ -8,7 +8,7 @@ from .rows import read_rows
 from .wire import scalar
 
 
-def copy_table(source, target, table, origin):
+def copy_table(source, target, table, origin, surrogates=None):
     columns = [f["name"] for f in origin["columns"]]
     keys = origin["primary_key"]
     key_positions = [columns.index(key) for key in keys]
@@ -20,7 +20,7 @@ def copy_table(source, target, table, origin):
             product = []
             for field in table["columns"]:
                 try:
-                    product.append(projected(field, values, key=field["name"] in table["key"]))
+                    product.append(projected(field, values, key=field["name"] in table["key"], surrogates=surrogates))
                 except DomainError as exc:
                     exc.details["column"] = field["name"]
                     raise
