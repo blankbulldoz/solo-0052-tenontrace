@@ -35,3 +35,14 @@
 ## 复现与边界
 
 `python3 -m compileall -q tenontrace examples` 编译检查。运行 `python3 -m examples.walkthrough rehearse` 可观察通过结果、转换错误、目标唯一性冲突和实际外键失败。`python3 -m examples.walkthrough history` 驱动两次并发切换请求、回退并重启服务查看持久化履历。其他演示入口见 `.project-runtime.json`。这些操作都在临时控制库中运行。自动化测试套件延后。
+
+## 目标主键碰撞最小复现件
+
+生产库一次目标主键碰撞牵连多张子表且不可外发时，可用 `examples.collision_kit` 在合成演练上导出尽量小的 SQLite 复现件。演练含两条经 `text_integer` 转换后塌缩到同一目标主键的父行（`track` 11、12 的 `bucket_label='10'` → `bucket=10`，目标主键仅取 `bucket`）、两层复合外键（`sample → track`、`reading → sample`）以及每层一条无关行。
+
+- `python3 -m examples.collision_kit build --out 目录`：交付完整镜像 `collision-full.sqlite` 与冻结投影 `plan-full.json`，并逐级导出 `collision-chain`、`parent-plus-sample`、`core-only` 三个更小复现件，每个都经现成登记/冻结/演练入口复验，结论写入 `manifest.json`。四者均重现 `receipt.error.code=target_key`、`stage=copy` 的第一类阻塞，`candidate` 为空。
+- `python3 -m examples.collision_kit reduce --out 目录 --keep '{"track":[11,12],"sample":[301],"reading":[]}'`：按你指定的关联保留边界定制复现件；碰撞核与被保留子行依赖的父行自动兜底。
+- `python3 -m examples.collision_kit verify --image 文件 --plan 文件`：拿别人导出的镜像和冻结投影，在临时控制库内重跑现有入口核对阻塞。
+- `python3 -m examples.collision_kit boundary`：枚举各边界并给反事实——删掉任一碰撞父行后阻塞转为通过，证明两条父行是必需碰撞核；删掉父行却保留子行则来源在登记阶段即因 `foreign_key` 被拒。子行全部删除后 `target_key` 阻塞依旧，说明两层子表只是被牵连的历史伴随，不参与该阻塞的产生。
+
+完整镜像与各级复现件并列保留，原完整镜像可随时复验；缩减件只删行、不改表结构与投影口径。

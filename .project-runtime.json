@@ -32,6 +32,10 @@
       "command": "python3 -m examples.walkthrough rehearse"
     },
     {
+      "workflow_id": "collision_kit",
+      "command": "python3 -m examples.collision_kit boundary"
+    },
+    {
       "workflow_id": "compare",
       "command": "python3 -m examples.walkthrough compare"
     },
