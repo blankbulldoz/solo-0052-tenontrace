@@ -72,4 +72,17 @@ class Store:
                 "imprints": [dict(r) for r in db.execute(
                     "SELECT id,rehearsal,checksum,created FROM imprint ORDER BY id DESC LIMIT ?", (MAX_LIST,))],
                 "lanes": [dict(r) for r in db.execute("SELECT * FROM lane ORDER BY name LIMIT ?", (MAX_LIST,))],
+                "contracts": [dict(r) for r in db.execute(
+                    "SELECT id,source,imprint,status,created FROM contract ORDER BY id DESC LIMIT ?", (MAX_LIST,))],
             }
+
+    def contract(self, identity):
+        with self.control.connection() as db:
+            return wanted(db, "SELECT * FROM contract WHERE id=?", (identifier(identity),))
+
+    def add_contract(self, definition, report):
+        with self.control.connection(write=True) as db:
+            cur = db.execute(
+                "INSERT INTO contract(source,imprint,definition,report,status) VALUES (?,?,?,?,?)",
+                (definition["source"], definition["imprint"], encode(definition), encode(report), report["status"]))
+            return wanted(db, "SELECT * FROM contract WHERE id=?", (cur.lastrowid,))

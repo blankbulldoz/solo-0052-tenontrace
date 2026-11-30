@@ -239,7 +239,7 @@ def workspace(base):
     exported, lane = open_lane(base)
     after = request(base, "/api/workspace")
     assert {key: len(rows) for key, rows in after.items()} == {
-        "cartridges": 1, "blueprints": 2, "rehearsals": 2, "imprints": 1, "lanes": 1,
+        "cartridges": 1, "blueprints": 2, "rehearsals": 2, "imprints": 1, "lanes": 1, "contracts": 0,
     }
     return {"lists": list(after), "imprint": exported["id"], "lane": lane["name"]}
 

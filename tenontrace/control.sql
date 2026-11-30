@@ -48,3 +48,12 @@ CREATE TABLE IF NOT EXISTS lane_event (
     created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     UNIQUE (lane, generation)
 );
+CREATE TABLE IF NOT EXISTS contract (
+    id INTEGER PRIMARY KEY,
+    source TEXT NOT NULL REFERENCES cartridge(digest),
+    imprint TEXT NOT NULL REFERENCES image(digest),
+    definition TEXT NOT NULL,
+    report TEXT NOT NULL,
+    status TEXT NOT NULL CHECK(status IN ('equivalent','divergent')),
+    created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
