@@ -239,12 +239,83 @@ def workspace(base):
     exported, lane = open_lane(base)
     after = request(base, "/api/workspace")
     assert {key: len(rows) for key, rows in after.items()} == {
-        "cartridges": 1, "blueprints": 2, "rehearsals": 2, "imprints": 1, "lanes": 1,
+        "cartridges": 1, "blueprints": 2, "rehearsals": 2, "alignments": 0, "imprints": 1, "lanes": 1,
     }
     return {"lists": list(after), "imprint": exported["id"], "lane": lane["name"]}
 
 
-FLOWS = {f.__name__: f for f in (register, catalog, freeze, impact, rehearse, compare, seal, download, activate, rollback, history, workspace)}
+def realign(base):
+    exported = seal(base)
+    old_blueprint = exported["certificate"]["blueprint"]
+    old_source = exported["certificate"]["source"]
+    second = request(base, "/api/example", {"revision": 2})
+    new_source = second["cartridge"]["digest"]
+    assert new_source != old_source and second["blueprint"] is None
+    same = request(base, f"/api/blueprints/{old_blueprint}/realign", {"source": old_source}, expected=400)
+    assert same["error"]["code"] == "realign_same_source"
+    alignment = request(base, f"/api/blueprints/{old_blueprint}/realign", {"source": new_source})
+    report = alignment["report"]
+    assert report["status"] == "adjudication" and report["base_source"] == old_source
+    assert report["renames"] == {"heat_cell": {"note": "remark"},
+                                 "cast_piece": {"batch_ref": "batch_code"},
+                                 "assay_log": {"memo": "comment"}}
+    items = {item["id"]: item for item in report["open_items"]}
+    assert set(items) == {"column:cast_piece.mass_mg", "column:cast_piece.coating",
+                          "foreign:assay_log:0", "table:supplier_note"}
+    ambiguous = items["column:cast_piece.mass_mg"]
+    assert ambiguous["kind"] == "ambiguous_column"
+    assert ambiguous["options"] == ["gross_mass_text", "net_mass_text"]
+    assert [c["overlap"]["shared"] for c in ambiguous["candidates"]] == [4, 4]
+    assert ambiguous["related_rows"]["columns"] == ["serial", "gross_mass_text", "net_mass_text"]
+    coating = items["column:cast_piece.coating"]
+    assert coating["kind"] == "failed_evidence" and coating["evidence"]["failures"][0]["code"] == "storage_class"
+    foreign = items["foreign:assay_log:0"]
+    assert foreign["kind"] == "unsupported_foreign" and foreign["evidence"]["held"] is False
+    assert items["table:supplier_note"]["kind"] == "new_table"
+    carried = request(base, f"/api/alignments/{alignment['id']}")
+    assert carried["report"] == report
+    path = f"/api/alignments/{alignment['id']}/freeze"
+    refused = request(base, path, {"omit": ["supplier_note"]}, expected=400)
+    assert refused["error"]["code"] == "alignment_unresolved"
+    assert set(refused["error"]["details"]["items"]) == {
+        "column:cast_piece.mass_mg", "column:cast_piece.coating", "foreign:assay_log:0"}
+    cheating = request(base, path, {"decisions": {"column:cast_piece.mass_mg": "batch_code"},
+                                    "discard": ["column:cast_piece.coating", "foreign:assay_log:0"],
+                                    "omit": ["supplier_note"]}, expected=400)
+    assert cheating["error"]["code"] == "decision_option"
+    adjudication = {"decisions": {"column:cast_piece.mass_mg": "net_mass_text"},
+                    "discard": ["column:cast_piece.coating"], "omit": ["supplier_note"]}
+    kept = request(base, path, {**adjudication, "reclaim": ["foreign:assay_log:0"], "title": "锭样库第二周对齐"})
+    lineage = kept["plan"]["lineage"]
+    assert lineage["from_blueprint"] == old_blueprint and lineage["from_source"] == old_source
+    assert lineage["reclaimed"] == ["foreign:assay_log:0"] and lineage["discarded"] == ["column:cast_piece.coating"]
+    assert lineage["renames"]["cast_piece"] == {"batch_ref": "batch_code", "mass_text": "net_mass_text"}
+    blocked = request(base, f"/api/blueprints/{kept['id']}/rehearse", {})
+    assert blocked["receipt"]["status"] == "blocked" and blocked["receipt"]["error"]["code"] == "foreign_key"
+    dropped = request(base, path, {**adjudication, "discard": ["column:cast_piece.coating", "foreign:assay_log:0"],
+                                   "title": "锭样库第二周对齐（舍弃化验引用）"})
+    assert dropped["plan"]["lineage"]["discarded"] == ["column:cast_piece.coating", "foreign:assay_log:0"]
+    passed = request(base, f"/api/blueprints/{dropped['id']}/rehearse", {})
+    assert passed["receipt"]["status"] == "passed"
+    rows = {t["table"]: t["rows"] for t in passed["receipt"]["tables"]}
+    assert rows == {"heat_cell": 4, "cast_piece": 6, "assay_log": 5}
+    sealed = request(base, f"/api/rehearsals/{passed['id']}/seal", {})
+    data = request(base, f"/api/imprints/{sealed['id']}/image", raw=True)
+    with image_connection(data) as db:
+        assert db.execute("SELECT sum(mass_mg) FROM cast_piece").fetchone() == (4620,)
+    review = request(base, f"/api/blueprints/{old_blueprint}/rehearse", {})
+    assert review["receipt"]["status"] == "passed" and review["receipt"]["source"] == old_source
+    assert [t["rows"] for t in review["receipt"]["tables"]] == [3, 4, 3]
+    old_image = request(base, f"/api/imprints/{exported['id']}/image", raw=True)
+    with image_connection(old_image) as db:
+        assert db.execute("SELECT sum(mass_mg) FROM cast_piece").fetchone() == (3840,)
+    comparison = request(base, f"/api/rehearsals/compare?left={review['id']}&right={passed['id']}")
+    assert not comparison["same_source"] and not comparison["same_bytes"]
+    return {"alignment": alignment["id"], "kept": kept["id"], "dropped": dropped["id"],
+            "new_rows": rows, "old_review": review["id"]}
+
+
+FLOWS = {f.__name__: f for f in (register, catalog, freeze, impact, rehearse, compare, seal, download, activate, rollback, history, workspace, realign)}
 
 
 def main():

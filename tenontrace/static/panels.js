@@ -77,6 +77,61 @@ export function impact(entry) {
       t.key_changes ? '变化' : '保持', t.casts.map(c => c.target).join('、') || '—',
     ])));
   if (facts.omitted.length) el('impact').append(meta(`舍弃表 ${facts.omitted.map(t => `${t.name}（${t.rows} 行）`).join('、')}`));
+  const lineage = entry.plan.lineage;
+  if (lineage) {
+    const renames = Object.entries(lineage.renames)
+      .flatMap(([table, map]) => Object.entries(map).map(([oldName, newName]) => `${table}.${oldName}→${newName}`));
+    el('impact').append(meta(`由计划 ${lineage.from_blueprint} 对齐而来 · 改名 ${renames.join('、') || '无'} · ` +
+      `显式保留 ${lineage.reclaimed.length} 项 · 显式舍弃 ${lineage.discarded.length} 项`));
+  }
+}
+
+const columnStates = {exact: '同名沿用', renamed: '自动改名', decided: '裁决改名', ambiguous: '歧义待裁决', missing: '无等价候选', literal: '字面值'};
+const itemKinds = {ambiguous_column: '歧义列', missing_column: '无候选列', failed_evidence: '规则证据不足',
+  unsupported_key: '键证据不足', unsupported_foreign: '外键证据不足', new_table: '新来源新表'};
+const cellText = ([kind, value]) => value == null ? types[kind] : `${types[kind]} · ${String(value).slice(0, 40)}`;
+
+export function alignment(record) {
+  const area = el('alignment');
+  area.replaceChildren();
+  if (!record) return;
+  const report = record.report;
+  area.append(element('h3', '来源对齐报告'),
+    meta(`基准计划 ${report.blueprint} · 新来源 ${short(report.source)} · ` +
+      (report.status === 'aligned' ? '全部条目可确定，可直接冻结' : `待裁决 ${report.open_items.length} 项`)));
+  for (const table of report.tables) {
+    const item = element('details');
+    item.open = true;
+    item.append(element('summary', `${table.source} → ${table.target}`),
+      grid(['目标列', '旧源列', '状态', '新源列', '规则证据'], table.columns.map(c => [
+        c.target, c.from.column ?? '—', columnStates[c.state] || c.state, c.to ?? '—',
+        c.evidence ? (c.evidence.ok ? `通过 ${c.evidence.checked} 行` : `失败 ${c.evidence.failures.map(f => f.code).join('、')}`) : '—',
+      ])),
+      meta(`键 ${table.key.columns.join(' / ')}：${table.key.carried ? '沿用' : '证据不足，需显式保留'}`),
+      ...table.foreign.map(f => meta(`外键 ${f.columns.join(' / ')} → ${f.table}：${f.carried ? '沿用' : '证据不足，需显式保留或舍弃'}`)));
+    if (table.new_columns.length) item.append(meta(`新来源未投影列：${table.new_columns.join('、')}`));
+    area.append(item);
+  }
+  for (const item of report.open_items) {
+    const box = element('details');
+    box.open = true;
+    box.append(element('summary', `${itemKinds[item.kind] || item.kind}：${item.target ?? item.table ?? item.target_table}`));
+    if (item.candidates) {
+      box.append(grid(['候选列', '声明类型', '主键序', '唯一索引', '外键', '重合/旧值/新值', '规则证据'], item.candidates.map(c => [
+        c.column, c.declared || '未声明', c.roles.primary_key || '—', c.roles.unique_indexes.join('、') || '—',
+        c.roles.foreign_keys.map(f => f.parent).join('、') || '—',
+        `${c.overlap.shared} / ${c.overlap.old_distinct} / ${c.overlap.new_distinct}`,
+        c.rule.ok ? `通过 ${c.rule.checked} 行` : `失败 ${c.rule.failures.map(f => f.code).join('、')}`,
+      ])));
+      if (item.related_rows) box.append(meta('相关行（主键与候选列）'),
+        grid(item.related_rows.columns, item.related_rows.rows.map(row => row.map(cellText))));
+    } else if (item.kind === 'new_table') {
+      box.append(meta(`${item.rows} 行 · 在裁决 omit 中列出以明确舍弃`));
+    } else {
+      box.append(element('p', JSON.stringify(item.evidence), 'code'));
+    }
+    area.append(box);
+  }
 }
 
 export function receipt(entry, sealed) {

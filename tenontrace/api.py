@@ -1,4 +1,4 @@
-from . import blueprints, cartridges, imprints, lanes, rehearsal, receipts, sample_data
+from . import blueprints, cartridges, imprints, lanes, realign, rehearsal, receipts, sample_data
 from .errors import DomainError, require
 from .shapes import object_fields
 from .wire import pretty
@@ -22,6 +22,8 @@ def get(store, parts, query):
         case ["blueprints", item]:
             blueprint = store.blueprint(number(item))
             return {**blueprint, "plan_text": pretty(blueprint["plan"])}
+        case ["alignments", item]:
+            return store.alignment(number(item))
         case ["rehearsals", "compare"]:
             left = store.rehearsal(number(query.get("left", [""])[0]))
             right = store.rehearsal(number(query.get("right", [""])[0]))
@@ -43,8 +45,11 @@ def get(store, parts, query):
 def post(store, parts, body, headers):
     match parts:
         case ["example"]:
-            object_fields(body(), ())
-            return sample_data.load_example(store)
+            body = body()
+            object_fields(body, (), ("revision",))
+            revision = body.get("revision", 1)
+            require(revision in (1, 2), "revision", "样例版本只支持第一周或第二周。")
+            return sample_data.load_example(store, revision)
         case ["cartridges"]:
             data = body(binary=True)
             return cartridges.register(store, headers.get("X-Tenon-Title", "SQLite 快照"), data)
@@ -53,6 +58,10 @@ def post(store, parts, body, headers):
         case ["blueprints", item, "rehearse"]:
             object_fields(body(), ())
             return rehearsal.execute(store, number(item))
+        case ["blueprints", item, "realign"]:
+            return realign.analyze(store, number(item), body())
+        case ["alignments", item, "freeze"]:
+            return realign.freeze(store, number(item), body())
         case ["rehearsals", item, "seal"]:
             object_fields(body(), ())
             return imprints.seal(store, number(item))

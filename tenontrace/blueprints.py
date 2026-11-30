@@ -28,10 +28,7 @@ def target_for(raw, sources):
             "indexes": indexes, "foreign": foreign}
 
 
-def prepare(store, payload):
-    object_fields(payload, ("source", "title", "targets"), ("omit",))
-    source = store.cartridge(payload["source"])
-    by_name = {item["name"]: item for item in source["catalog"]["tables"]}
+def checked_plan(payload, by_name):
     omitted = unique_names(payload.get("omit", []), 0, TABLES)
     targets = [target_for(raw, by_name) for raw in array(payload["targets"], 1, TABLES)]
     used = [t["source"] for t in targets]
@@ -40,5 +37,12 @@ def prepare(store, payload):
     require(not (set(used) & set(omitted)) and set(used + omitted) == set(by_name),
             "source_coverage", "每张源表须被投影一次或明确舍弃。", tables=sorted(by_name))
     check_target_graph(targets)
-    plan = {"source": source["digest"], "title": label(payload["title"]), "targets": targets, "omit": omitted}
+    return {"source": payload["source"], "title": label(payload["title"]), "targets": targets, "omit": omitted}
+
+
+def prepare(store, payload):
+    object_fields(payload, ("source", "title", "targets"), ("omit",))
+    source = store.cartridge(payload["source"])
+    by_name = {item["name"]: item for item in source["catalog"]["tables"]}
+    plan = checked_plan({**payload, "source": source["digest"]}, by_name)
     return store.add_blueprint(plan, changes(by_name, plan))

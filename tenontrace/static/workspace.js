@@ -1,8 +1,9 @@
 import {action, el, feedback, options, post, request} from './http.js';
-import {catalog, comparison, impact, receipt, statusName} from './panels.js';
+import {alignment, catalog, comparison, impact, receipt, statusName} from './panels.js';
 import {wireLane} from './lane.js';
 
 let overview;
+let currentAlignment = null;
 let refreshNumber = 0;
 async function refresh() {
   const turn = ++refreshNumber;
@@ -22,6 +23,9 @@ async function showPlan({copy = false} = {}) {
   const id = el('plans').value;
   const plan = id ? await request(`blueprints/${id}`) : null;
   if (el('plans').value !== id) return;
+  currentAlignment = null;
+  el('alignment').replaceChildren();
+  el('adjudication-block').hidden = true;
   impact(plan);
   if (copy && plan) {
     el('plan').value = plan.plan_text;
@@ -56,6 +60,15 @@ action('example', 'click', async () => {
   impact(null);
   feedback('锭样来源与计划草稿已载入。');
 });
+action('example-v2', 'click', async () => {
+  const sample = await post('example', {revision: 2});
+  await refresh();
+  await setSource(sample.cartridge.digest);
+  el('plan').value = '';
+  el('plans').value = '';
+  impact(null);
+  feedback('第二周快照已登记。选择已冻结计划后可「对齐到当前来源」。');
+});
 action('upload', 'submit', async () => {
   const file = el('snapshot').files[0];
   if (!file) throw new Error('请选择 SQLite 文件。');
@@ -88,6 +101,36 @@ action('run', 'click', async () => {
   el('comparison').replaceChildren();
   await showReceipt();
   feedback(run.receipt.status === 'passed' ? '演练完成。' : '演练已阻塞，详情见凭证。', run.receipt.status !== 'passed');
+});
+action('realign', 'click', async () => {
+  const id = el('plans').value;
+  const source = el('source').value;
+  if (!id) throw new Error('请选择已冻结计划。');
+  if (!source) throw new Error('请选择改名后的新来源。');
+  currentAlignment = await post(`blueprints/${id}/realign`, {source});
+  alignment(currentAlignment);
+  el('adjudication').value = JSON.stringify(
+    {title: '', decisions: {}, reclaim: [], discard: [], omit: currentAlignment.report.omit.new_tables}, null, 2);
+  el('adjudication-block').hidden = false;
+  feedback(currentAlignment.report.status === 'aligned'
+    ? '全部条目可确定，可直接冻结对齐版本。'
+    : '存在待裁决项，请按相关行与约束证据完成裁决。', currentAlignment.report.status !== 'aligned');
+});
+action('freeze-aligned', 'click', async () => {
+  if (!currentAlignment) throw new Error('请先执行对齐。');
+  let payload;
+  try {
+    payload = JSON.parse(el('adjudication').value);
+  } catch {
+    throw new Error('裁决编辑区需要合法的 JSON。');
+  }
+  if (!payload || Array.isArray(payload) || typeof payload !== 'object') throw new Error('裁决须为 JSON 对象。');
+  if (!payload.title) delete payload.title;
+  const entry = await post(`alignments/${currentAlignment.id}/freeze`, payload);
+  await refresh();
+  el('plans').value = String(entry.id);
+  await showPlan();
+  feedback(`对齐版本已冻结为计划 ${entry.id}，可运行演练。`);
 });
 action('seal', 'click', async () => {
   const id = el('runs').value;

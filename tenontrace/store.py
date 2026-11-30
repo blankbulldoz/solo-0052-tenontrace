@@ -48,6 +48,16 @@ class Store:
         with self.control.connection() as db:
             return wanted(db, "SELECT * FROM rehearsal WHERE id=?", (identifier(identity),))
 
+    def alignment(self, identity):
+        with self.control.connection() as db:
+            return wanted(db, "SELECT * FROM alignment WHERE id=?", (identifier(identity),))
+
+    def add_alignment(self, blueprint, source, report):
+        with self.control.connection(write=True) as db:
+            cur = db.execute("INSERT INTO alignment(blueprint,source,report) VALUES (?,?,?)",
+                             (blueprint, source, encode(report)))
+            return wanted(db, "SELECT * FROM alignment WHERE id=?", (cur.lastrowid,))
+
     def add_rehearsal(self, blueprint, receipt, data):
         with self.control.connection(write=True) as db:
             candidate = receipt["candidate"]
@@ -69,6 +79,9 @@ class Store:
                 "rehearsals": [dict(r) for r in db.execute(
                     "SELECT id,blueprint,candidate,created,json_extract(receipt,'$.status') AS status "
                     "FROM rehearsal ORDER BY id DESC LIMIT ?", (MAX_LIST,))],
+                "alignments": [dict(r) for r in db.execute(
+                    "SELECT id,blueprint,source,created,json_extract(report,'$.status') AS status "
+                    "FROM alignment ORDER BY id DESC LIMIT ?", (MAX_LIST,))],
                 "imprints": [dict(r) for r in db.execute(
                     "SELECT id,rehearsal,checksum,created FROM imprint ORDER BY id DESC LIMIT ?", (MAX_LIST,))],
                 "lanes": [dict(r) for r in db.execute("SELECT * FROM lane ORDER BY name LIMIT ?", (MAX_LIST,))],

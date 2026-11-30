@@ -32,6 +32,10 @@
       "command": "python3 -m examples.walkthrough rehearse"
     },
     {
+      "workflow_id": "realign",
+      "command": "python3 -m examples.walkthrough realign"
+    },
+    {
       "workflow_id": "compare",
       "command": "python3 -m examples.walkthrough compare"
     },

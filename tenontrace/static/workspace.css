@@ -47,6 +47,8 @@ nav a { padding: .35rem .42rem; color: var(--muted); white-space: nowrap; }
 label { display: block; font-size: .86rem; font-weight: 650; margin: .55rem 0 .25rem; }
 select, input, textarea { background: #fff; color: var(--ink); width: 100%; padding: .42rem .55rem; min-width: 0; }
 textarea { min-height: 15rem; resize: vertical; font: .84rem/1.5 ui-monospace, monospace; background: #f5f6f1; }
+#adjudication { min-height: 8rem; }
+#alignment details { border-bottom: 1px solid var(--rule); padding: .4rem 0; }
 .stack > button { margin: .45rem 0; }
 .actions { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; margin: .55rem 0; }
 .align-end { align-items: end; }

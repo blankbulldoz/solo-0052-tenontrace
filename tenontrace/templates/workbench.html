@@ -12,6 +12,7 @@
     <a class="brand" href="/" aria-label="榫谱首页"><span class="mark" aria-hidden="true">榫</span> 榫谱</a>
     <span class="top-label">SQLite 模式迁移</span>
     <button id="example" class="quiet" type="button">载入锭样示例</button>
+    <button id="example-v2" class="quiet" type="button">载入第二周快照</button>
   </header>
   <main>
     <div class="workspace-title">
@@ -37,7 +38,13 @@
         <header><h2 id="blueprint-title">迁移计划</h2><span id="plan-state" class="count">待登记</span></header>
         <label for="plan">目标表、键与列投影（JSON）</label>
         <textarea id="plan" spellcheck="false" autocomplete="off" placeholder="载入锭样示例，或按项目说明填写目标结构。"></textarea>
-        <div class="actions"><button id="register-plan">冻结计划</button><button id="run" class="secondary">运行演练</button></div>
+        <div class="actions"><button id="register-plan">冻结计划</button><button id="run" class="secondary">运行演练</button><button id="realign" class="secondary">对齐到当前来源</button></div>
+        <div id="alignment"></div>
+        <div id="adjudication-block" hidden>
+          <label for="adjudication">对齐裁决（decisions / reclaim / discard / omit / title）</label>
+          <textarea id="adjudication" spellcheck="false" autocomplete="off"></textarea>
+          <div class="actions"><button id="freeze-aligned" class="secondary">冻结对齐版本</button></div>
+        </div>
         <label for="plans">已冻结计划</label><select id="plans"></select>
         <div id="impact"></div>
       </section>
