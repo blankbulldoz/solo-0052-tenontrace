@@ -1,3 +1,5 @@
+import json
+
 from .bounds import IMAGE_BYTES, MAX_LIST
 from .errors import DomainError, require
 from .records import checksum, identifier, record, wanted
@@ -12,6 +14,49 @@ def put_image(db, expected, data):
 class Store:
     def __init__(self, control):
         self.control = control
+
+    def shard_set(self, identity):
+        with self.control.connection() as db:
+            entry = wanted(db, "SELECT * FROM shard_set WHERE id=?", (identifier(identity),))
+            entry["manifest"] = json.loads(entry["manifest"])
+            entry["members"] = [dict(row) for row in db.execute(
+                "SELECT name, ordinal, digest, bytes, range_key FROM shard WHERE set_id=? "
+                "ORDER BY ordinal", (entry["id"],))]
+            return entry
+
+    def find_shard_set(self, imprint, manifest_digest):
+        with self.control.connection() as db:
+            rows = db.execute("SELECT id, manifest FROM shard_set WHERE imprint=? ORDER BY id DESC",
+                              (imprint,)).fetchall()
+        for row in rows:
+            if json.loads(row["manifest"]).get("manifest_sha256") == manifest_digest:
+                return row["id"]
+        return None
+
+    def add_shard_set(self, imprint, plan, manifest, images):
+        with self.control.connection(write=True) as db:
+            cur = db.execute("INSERT INTO shard_set(imprint,plan,manifest) VALUES (?,?,?)",
+                             (imprint, encode(plan), encode(manifest)))
+            set_id = cur.lastrowid
+            for ordinal, item in enumerate(manifest["shards"]):
+                digest_value = item["sha256"]
+                data = images[item["name"]]
+                put_image(db, digest_value, data)
+                db.execute("INSERT INTO shard(set_id,name,digest,bytes,ordinal,range_key) "
+                           "VALUES (?,?,?,?,?,?)",
+                           (set_id, item["name"], digest_value, item["bytes"], ordinal,
+                            item["range_key"]))
+            return set_id
+
+    def shard(self, set_id, name):
+        with self.control.connection() as db:
+            return wanted(db, "SELECT * FROM shard WHERE set_id=? AND name=?", (set_id, name))
+
+    def shard_bytes(self, set_id, name):
+        row = self.shard(set_id, name)
+        data = self.image(row["digest"])
+        require(len(data) == row["bytes"], "shard_integrity", "分片大小与登记事实不符。", shard=name)
+        return data
 
     def image(self, identity):
         with self.control.connection() as db:
@@ -72,4 +117,8 @@ class Store:
                 "imprints": [dict(r) for r in db.execute(
                     "SELECT id,rehearsal,checksum,created FROM imprint ORDER BY id DESC LIMIT ?", (MAX_LIST,))],
                 "lanes": [dict(r) for r in db.execute("SELECT * FROM lane ORDER BY name LIMIT ?", (MAX_LIST,))],
+                "shard_sets": [dict(r) for r in db.execute(
+                    "SELECT s.id,s.imprint,s.created,json_extract(s.manifest,'$.width') AS width,"
+                    "json_array_length(json_extract(s.manifest,'$.shards')) AS shards "
+                    "FROM shard_set s ORDER BY s.id DESC LIMIT ?", (MAX_LIST,))],
             }

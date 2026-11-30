@@ -4,7 +4,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, unquote, urlsplit
 
 from . import api, pages
-from .bounds import IMAGE_BYTES, JSON_BYTES
+from .bounds import IMAGE_BYTES, JSON_BYTES, PACKAGE_BYTES
 from .errors import DomainError, require
 from .wire import encode
 
@@ -34,8 +34,8 @@ def make_server(host, port, store, *, quiet=False):
         def send_json(self, status, body):
             self.send_bytes(status, encode(body).encode(), "application/json; charset=utf-8")
 
-        def read_body(self, *, binary=False):
-            limit = IMAGE_BYTES if binary else JSON_BYTES
+        def read_body(self, *, binary=False, limit=None):
+            limit = limit or (IMAGE_BYTES if binary else JSON_BYTES)
             size = self.headers.get("Content-Length", "")
             code = "body_size"
             if not (size.isascii() and size.isdecimal() and len(size) < 10 and 0 < int(size) <= limit):
@@ -82,9 +82,10 @@ def make_server(host, port, store, *, quiet=False):
                 else:
                     result = api.get(store, parts, parse_qs(path.query, max_num_fields=24))
                 if isinstance(result, tuple):
-                    identity, data = result
+                    identity, data, *rest = result
+                    filename = rest[0] if rest else f"tenon-{identity[:16]}.sqlite"
                     self.send_bytes(200, data, "application/vnd.sqlite3", {
-                        "Content-Disposition": f'attachment; filename="tenon-{identity[:16]}.sqlite"',
+                        "Content-Disposition": f'attachment; filename="{filename}"',
                         "ETag": f'"{identity}"',
                     })
                 else:

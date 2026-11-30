@@ -95,6 +95,16 @@
         "tenontrace/static/lane.js"
       ],
       "responsibility": "以代数和来源前置条件维护活动镜像"
+    },
+    {
+      "id": "partition",
+      "path": "tenontrace/sharding.py",
+      "source_paths": [
+        "tenontrace/sharding.py",
+        "tenontrace/shards.py",
+        "tenontrace/static/shards.js"
+      ],
+      "responsibility": "按范围切分封存候选并核对整批的本地与外部依据"
     }
   ],
   "workflows": [
@@ -325,6 +335,45 @@
       "success": "能看到来源、计划、两份演练、封存和通道",
       "failure": "空控制库返回空集合，保留局部操作入口",
       "verification": "python3 -m examples.walkthrough workspace"
+    },
+    {
+      "id": "shards",
+      "name": "按范围拆片交付",
+      "entry": "POST /api/shard-sets",
+      "steps": [
+        "从封存候选读取目标行",
+        "按主键前缀归属并复制跨片父行",
+        "逐片写独立 SQLite 并登记批次",
+        "核对整批覆盖与缺片缺口"
+      ],
+      "module_ids": [
+        "http",
+        "release",
+        "control",
+        "partition"
+      ],
+      "success": "整批核对为 complete，缺一片时列出该片正本行、复制行与外部引用",
+      "failure": "重叠、篡改或重签清单返回 mismatch 并指出分片",
+      "verification": "python3 -m examples.walkthrough shards"
+    },
+    {
+      "id": "shards_cross",
+      "name": "跨片引用依据",
+      "entry": "GET /api/shard-sets/{编号}/shards/{分片名}",
+      "steps": [
+        "按 serial 发片",
+        "读取单片归属与引用表",
+        "区分本地依据与外部依据",
+        "在清单中定位主记录"
+      ],
+      "module_ids": [
+        "http",
+        "release",
+        "partition"
+      ],
+      "success": "同一父键只在一片标 owned，其余片标 copy 并指明 origin_shard",
+      "failure": "外部依据指向本片或复制行缺归属时拒绝",
+      "verification": "python3 -m examples.walkthrough shards_cross"
     }
   ],
   "complexity": {

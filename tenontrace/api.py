@@ -1,7 +1,8 @@
-from . import blueprints, cartridges, imprints, lanes, rehearsal, receipts, sample_data
+from . import blueprints, cartridges, imprints, lanes, rehearsal, receipts, sample_data, shards
+from .bounds import PACKAGE_BYTES
 from .errors import DomainError, require
 from .shapes import object_fields
-from .wire import pretty
+from .wire import display
 
 
 def number(part):
@@ -21,7 +22,7 @@ def get(store, parts, query):
             return download(store, store.cartridge(identity)["digest"])
         case ["blueprints", item]:
             blueprint = store.blueprint(number(item))
-            return {**blueprint, "plan_text": pretty(blueprint["plan"])}
+            return {**blueprint, "plan_text": display(blueprint["plan"])}
         case ["rehearsals", "compare"]:
             left = store.rehearsal(number(query.get("left", [""])[0]))
             right = store.rehearsal(number(query.get("right", [""])[0]))
@@ -32,6 +33,14 @@ def get(store, parts, query):
             return imprints.view(store, number(item))
         case ["imprints", item, "image"]:
             return download(store, imprints.view(store, number(item))["checksum"])
+        case ["shard-sets", item]:
+            return shards.view(store, number(item))
+        case ["shard-sets", item, "verify"]:
+            return shards.detail(store, number(item))
+        case ["shard-sets", item, "package"]:
+            return shards.package(store, number(item))
+        case ["shard-sets", item, "shards", shard]:
+            return shards.shard_image(store, number(item), shard)
         case ["lanes", lane]:
             return lanes.history(store, lane)
         case ["lanes", lane, "image"]:
@@ -56,6 +65,10 @@ def post(store, parts, body, headers):
         case ["rehearsals", item, "seal"]:
             object_fields(body(), ())
             return imprints.seal(store, number(item))
+        case ["shard-sets"]:
+            return shards.dispatch(store, body())
+        case ["shard-sets", "verify"]:
+            return shards.offline(body(limit=PACKAGE_BYTES))
         case ["lanes"]:
             return lanes.create(store, body())
         case ["lanes", lane, "activate"]:

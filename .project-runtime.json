@@ -58,6 +58,14 @@
     {
       "workflow_id": "workspace",
       "command": "python3 -m examples.walkthrough workspace"
+    },
+    {
+      "workflow_id": "shards",
+      "command": "python3 -m examples.walkthrough shards"
+    },
+    {
+      "workflow_id": "shards_cross",
+      "command": "python3 -m examples.walkthrough shards_cross"
     }
   ]
 }

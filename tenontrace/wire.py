@@ -11,7 +11,7 @@ def encode(value):
     return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False)
 
 
-def pretty(value):
+def display(value):
     return json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False)
 
 

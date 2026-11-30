@@ -230,21 +230,71 @@ def history(base):
     return {"generation": result["lane"]["generation"], "steps": len(result["events"])}
 
 
+def shards(base):
+    exported = seal(base)
+    created = request(base, "/api/shard-sets", {"imprint": exported["id"], "key": ["serial"]})
+    again = request(base, "/api/shard-sets", {"imprint": exported["id"], "key": ["serial"]})
+    assert again["id"] == created["id"]
+    assert again["manifest"]["manifest_sha256"] == created["manifest"]["manifest_sha256"]
+    manifest = created["manifest"]
+    assert manifest["key"] == ["serial"] and manifest["totals"] == {"heat_cell": 3, "cast_piece": 4, "assay_log": 3}
+    assert any(item["copies"] for item in manifest["shards"])
+    primary = {item["table"]: item["primary_shard"] for item in manifest["primary_index"]}
+    assert primary and all(item["primary_range"] is None for item in manifest["primary_index"])
+    assert all(len(item["key_values"]) == 2 for item in manifest["primary_index"])
+    whole = request(base, f"/api/shard-sets/{created['id']}/verify")
+    assert whole["status"] == "complete" and whole["problems"] == []
+    package = request(base, f"/api/shard-sets/{created['id']}/package")
+    offline = request(base, "/api/shard-sets/verify", {"manifest": manifest, "files": package["files"]})
+    assert offline["status"] == "complete"
+    partial = dict(package["files"])
+    del partial["shard-004"]
+    gap = request(base, "/api/shard-sets/verify", {"manifest": manifest, "files": partial})
+    assert gap["status"] == "incomplete" and gap["gap"]["missing"] == ["shard-004"]
+    assert gap["gap"]["shortfall"]["heat_cell"] == {"expected": 3, "covered": 0, "missing": 3}
+    return {"set": created["id"], "shards": len(created["members"]), "missing": gap["gap"]["missing"],
+            "primary": len(manifest["primary_index"])}
+
+
+def shards_cross(base):
+    exported = seal(base)
+    entry = request(base, "/api/shard-sets", {"imprint": exported["id"], "key": ["serial"]})
+    manifest = entry["manifest"]
+    assert manifest["ranges"][-1]["range"] is None
+    primary = {(item["table"], tuple(map(tuple, item["key_values"]))): item
+               for item in manifest["primary_index"]}
+    assert primary and all(item["primary_shard"] == "shard-004" for item in primary.values())
+    files = {item["name"]: request(base, f"/api/shard-sets/{entry['id']}/shards/{item['name']}", raw=True)
+             for item in entry["members"]}
+    from tenontrace.sharding import inspect
+    document, observed = inspect(files["shard-000"])
+    external = [item for item in observed["references"] if item["evidence"] == "external"]
+    local = [item for item in observed["references"] if item["evidence"] == "local"]
+    assert local and document["range"] == [["integer", "401"]]
+    assert external and all(item["parent_shard"] != "shard-000" for item in external)
+    copy = next(item for item in observed["copies_detail"] if item["table"] == "heat_cell")
+    assert copy["origin_shard"] == "shard-004"
+    return {"ranges": [item["range"] for item in manifest["ranges"]],
+            "primary": len(manifest["primary_index"]), "local": len(local), "external": len(external),
+            "copy_origin": copy["origin_shard"]}
+
+
 def workspace(base):
     page = request(base, "/", raw=True).decode()
     js = request(base, "/static/workspace.js", raw=True).decode()
-    assert 'id="register-plan"' in page and "post('example')" in js
+    assert 'id="register-plan"' in page and "post('example')" in js and 'id="issue-shards"' in page
     before = request(base, "/api/workspace")
     assert all(not records for records in before.values())
     exported, lane = open_lane(base)
     after = request(base, "/api/workspace")
     assert {key: len(rows) for key, rows in after.items()} == {
-        "cartridges": 1, "blueprints": 2, "rehearsals": 2, "imprints": 1, "lanes": 1,
+        "cartridges": 1, "blueprints": 2, "rehearsals": 2, "imprints": 1, "lanes": 1, "shard_sets": 0,
     }
     return {"lists": list(after), "imprint": exported["id"], "lane": lane["name"]}
 
 
-FLOWS = {f.__name__: f for f in (register, catalog, freeze, impact, rehearse, compare, seal, download, activate, rollback, history, workspace)}
+FLOWS = {f.__name__: f for f in (register, catalog, freeze, impact, rehearse, compare, seal, download,
+                                 activate, rollback, history, workspace, shards, shards_cross)}
 
 
 def main():

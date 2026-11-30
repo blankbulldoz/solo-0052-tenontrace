@@ -63,6 +63,23 @@
         <div class="actions"><button id="activate">切换</button><button id="rollback" class="secondary">回退前驱</button></div>
         <div id="lane-events"></div>
       </section>
+      <section id="shards" class="panel" aria-labelledby="shards-title">
+        <header><h2 id="shards-title">分片交付</h2><span id="shard-state" class="count">未发片</span></header>
+        <div class="stack">
+          <div class="actions align-end">
+            <div><label for="shard-key">范围键（目标主键前缀，逗号分隔）</label><input id="shard-key" placeholder="例如：cell"></div>
+            <button id="issue-shards">按范围发片</button>
+          </div>
+          <div id="shard-summary"></div>
+          <label for="shard-options">导出或核对</label><select id="shard-options"></select>
+          <div class="actions">
+            <a id="shard-manifest" hidden>下载清单</a>
+            <a id="shard-package" hidden>下载核对包</a>
+            <button id="verify-shards" class="secondary">核对整批</button>
+          </div>
+          <div id="shard-report"></div>
+        </div>
+      </section>
     </div>
   </main>
 </body>

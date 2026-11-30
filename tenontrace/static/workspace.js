@@ -1,6 +1,7 @@
 import {action, el, feedback, options, post, request} from './http.js';
 import {catalog, comparison, impact, receipt, statusName} from './panels.js';
 import {wireLane} from './lane.js';
+import {wireShards} from './shards.js';
 
 let overview;
 let refreshNumber = 0;
@@ -16,6 +17,7 @@ async function refresh() {
   options('compare-to', overview.rehearsals.filter(r => r.status === 'passed'), r => r.id, r => `凭证 ${r.id}`, '选择对照凭证');
   options('lane-select', overview.lanes, r => r.name, r => r.name, '选择通道');
   options('imprint-select', overview.imprints, r => r.id, r => `封存 ${r.id} · ${r.checksum.slice(0, 12)}`, '选择候选');
+  await refreshShards(overview);
 }
 
 async function showPlan({copy = false} = {}) {
@@ -103,5 +105,6 @@ action('compare', 'click', async () => {
   if (!left || !right || left === right) throw new Error('请选择两份不同的通过凭证。');
   comparison(await request(`rehearsals/compare?left=${left}&right=${right}`));
 });
+const refreshShards = wireShards(refresh);
 wireLane(refresh);
 refresh().catch(error => feedback(error.message, true));

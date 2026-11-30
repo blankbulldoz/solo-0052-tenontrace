@@ -48,3 +48,20 @@ CREATE TABLE IF NOT EXISTS lane_event (
     created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     UNIQUE (lane, generation)
 );
+CREATE TABLE IF NOT EXISTS shard_set (
+    id INTEGER PRIMARY KEY,
+    imprint INTEGER NOT NULL REFERENCES imprint(id),
+    plan TEXT NOT NULL,
+    manifest TEXT NOT NULL,
+    created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS shard (
+    set_id INTEGER NOT NULL REFERENCES shard_set(id),
+    name TEXT NOT NULL,
+    digest TEXT NOT NULL REFERENCES image(digest),
+    bytes INTEGER NOT NULL,
+    ordinal INTEGER NOT NULL,
+    range_key TEXT NOT NULL,
+    PRIMARY KEY (set_id, name),
+    UNIQUE (set_id, ordinal)
+);
