@@ -15,7 +15,7 @@
 
 ## 自带 SQLite 快照
 
-使用已经独立导出的回滚日志格式文件，单份至多 8 MiB、24 张表、每表 32 列和总计 30,000 行。表与列使用小写 ASCII 标识符，每张表有显式且无空值的主键。允许普通索引、表达式索引和部分索引作为源目录事实。工作台拒绝视图、触发器、虚拟表、生成列和带 WAL 文件头的快照。单个参与投影或样本展示的文本或二进制值限 256 KiB。目标候选限 8 MiB。数据库操作有 SQLite 指令预算。
+使用已经独立导出的回滚日志格式文件，单份至多 8 MiB、24 张表、每表 32 列和总计 30,000 行。表与列使用小写 ASCII 标识符，每张表有显式且无空值的主键。允许普通索引、表达式索引和部分索引作为源目录事实；部分唯一索引的 WHERE 谓词会被解析成结构化事实，超出可移植子集（如 LIKE、OR、函数调用）时标记为不可重放。生成列（VIRTUAL/STORED）作为带表达式的目录事实登记，但不允许进入主键。工作台仍拒绝视图、触发器、虚拟表和带 WAL 文件头的快照。单个参与投影或样本展示的文本或二进制值限 256 KiB。目标候选限 8 MiB。数据库操作有 SQLite 指令预算。
 
 计划 JSON 的 `source` 是当前来源摘要，`title` 是标题，`targets` 列出要重建的表，`omit` 显式列出要舍弃的源表。每个目标指定 `name`、`source`、`columns`、有序 `key`，可选 `indexes` 和 `foreign`。目标列指定 `name`、`kind`、`from` 和可选的 `required`。`kind` 支持 `INTEGER`、`REAL`、`TEXT`、`BLOB` 和 `ANY`。投影接受 `{"column":"源列","cast":"规则"}` 或 `{"literal":值}`。规则为 `keep`、`integer_text`、`text_integer`、`integer_real`。`text_integer` 只接受规范十进制写法，`integer_real` 要求可精确表示。键和必填列分别检查空值。外键按列顺序匹配目标主键或声明的唯一索引。目标表使用 STRICT 和 WITHOUT ROWID，缺省排序为 BINARY，缺省引用动作为 NO ACTION。计划只采用显式声明的目标约束。应用依赖的旧默认值、触发行为或引用动作需在外部另行评估。
 
@@ -34,4 +34,13 @@
 
 ## 复现与边界
 
-`python3 -m compileall -q tenontrace examples` 编译检查。运行 `python3 -m examples.walkthrough rehearse` 可观察通过结果、转换错误、目标唯一性冲突和实际外键失败。`python3 -m examples.walkthrough history` 驱动两次并发切换请求、回退并重启服务查看持久化履历。其他演示入口见 `.project-runtime.json`。这些操作都在临时控制库中运行。自动化测试套件延后。
+`python3 -m compileall -q tenontrace examples` 编译检查。运行 `python3 -m examples.walkthrough rehearse` 可观察通过结果、转换错误、目标唯一性冲突和实际外键失败。`python3 -m examples.walkthrough history` 驱动两次并发切换请求、回退并重启服务查看持久化履历。`python3 -m examples.walkthrough legacy` 复现旧结构适配：同一批样例让部分唯一索引谓词分别取真、假和 NULL，并让生成列在插入、更新后重算，同时演示不可重放谓词的阻塞与放弃保证的封存拦截。其他演示入口见 `.project-runtime.json`。这些操作都在临时控制库中运行。自动化测试套件延后。
+
+## 旧结构适配与保证对账
+
+带部分唯一索引的行表和含生成列的表不再被整体拒收，工作台按「保证」逐条对账：
+
+- **部分唯一索引**：目标索引可用 `where` 声明结构化谓词，支持列与字符串/数值字面值的比较、`IS NULL`、`IS NOT NULL` 以及 AND 连接。目标在 STRICT 表上重建 `CREATE UNIQUE INDEX ... WHERE`，谓词为真的行参与唯一性、为假或 NULL 的行不参与。谓词引用未投影列或超出可移植子集时无法等价迁移。
+- **生成列**：目标列可用 `generated` 声明 `preserve`（表达式和 VIRTUAL/STORED 模式须与来源逐字一致，DDL 重建为 `GENERATED ALWAYS AS`，插入和更新由引擎重算）或 `materialize`（物化为普通 STRICT 列，只保留演练时点的值）。
+- **能力差异**：每次演练在临时 STRICT 表上实际探测引擎是否支持部分索引和生成列。能重建且引擎支持的保证记为 `preserved`；主动放弃或引擎不支持的保证必须在计划顶层 `accept_waivings` 里显式列出编码，记为 `waived`；未被接受的不一致直接 `blocked`，不产出候选。
+- **发布拦截**：通过凭证的 `guarantees` 字段逐表列出 `preserved/waived/blocked` 及引擎探测结果。只要仍存在 `waived` 保证，封存返回 `seal_waived_guarantee` 并拒绝发布；填写了不存在或用不上的放弃编码会在演练阶段以 `legacy_guarantee` 阻塞。

@@ -1,7 +1,11 @@
 from collections import defaultdict
 
+from .legacy_predicates import parse_predicate
+
 
 def indexes_for(db, table):
+    statements = {name: sql for name, sql in db.execute(
+        "SELECT name, sql FROM sqlite_schema WHERE type='index' AND tbl_name=?", (table,))}
     indexes = []
     for _, index, unique, origin, partial in db.execute("SELECT * FROM pragma_index_list(?)", (table,)):
         columns = []
@@ -9,8 +13,11 @@ def indexes_for(db, table):
             if key:
                 columns.append({"column": column, "expression": cid == -2,
                                 "descending": bool(desc), "collation": collation})
-        indexes.append({"name": index, "unique": bool(unique), "origin": origin,
-                        "partial": bool(partial), "columns": columns})
+        entry = {"name": index, "unique": bool(unique), "origin": origin,
+                 "partial": bool(partial), "columns": columns}
+        if partial:
+            entry["predicate"] = parse_predicate(statements.get(index) or "")
+        indexes.append(entry)
     return sorted(indexes, key=lambda item: item["name"])
 
 

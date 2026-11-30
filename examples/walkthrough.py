@@ -12,6 +12,8 @@ from urllib.request import Request, urlopen
 from tenontrace.control import Control
 from tenontrace.engine import image_connection
 from tenontrace.http import make_server
+from tenontrace.legacy_data import (blocked_blueprint, materialized_blueprint,
+                                    preserved_blueprint, raw_legacy_example)
 from tenontrace.sample_data import raw_example
 from tenontrace.store import Store
 from tenontrace.wire import digest
@@ -230,6 +232,86 @@ def history(base):
     return {"generation": result["lane"]["generation"], "steps": len(result["events"])}
 
 
+def legacy_drive(store):
+    """不经过 HTTP 的旧结构适配核验，供 walkthrough 与手动复现共用。"""
+    import sqlite3
+
+    from tenontrace import blueprints, imprints, rehearsal
+    from tenontrace.cartridges import register
+    from tenontrace.errors import DomainError
+
+    source = register(store, "旧结构适配快照", raw_legacy_example())["digest"]
+
+    def freeze(draft):
+        draft["source"] = source
+        entry = blueprints.prepare(store, draft)
+        return rehearsal.execute(store, entry["id"])
+
+    preserved = freeze(preserved_blueprint(source))
+    proof = preserved["receipt"]
+    assert proof["status"] == "passed"
+    slot = next(t for t in proof["guarantees"]["tables"] if t["target"] == "slot_tag_v2")
+    meter = next(t for t in proof["guarantees"]["tables"] if t["target"] == "meter_reading_v2")
+    assert len(slot["preserved"]) == 1
+    assert slot["waived"][0]["code"] == "partial_predicate_untranslatable"
+    assert {c["code"] for c in meter["preserved"]} == {"generated_preserved"}
+    with image_connection(store.image(proof["candidate"])) as db:
+        db.execute("PRAGMA query_only=OFF")
+        try:
+            db.execute("INSERT INTO slot_tag_v2 VALUES (99, 'alpha', 'live', 'x')")
+            raise AssertionError("谓词为真时重复码应当被拒绝")
+        except sqlite3.IntegrityError:
+            pass
+        db.execute("INSERT INTO slot_tag_v2 VALUES (100, 'alpha', 'dead', 'x')")
+        db.execute("INSERT INTO slot_tag_v2 VALUES (101, 'alpha', NULL, 'x')")
+        db.execute("INSERT INTO meter_reading_v2 (id, qty, price) VALUES (9, 6, 7)")
+        assert db.execute("SELECT total, label FROM meter_reading_v2 WHERE id=9").fetchone() == (42, "x6")
+        db.execute("UPDATE meter_reading_v2 SET qty=10 WHERE id=1")
+        assert db.execute("SELECT total, label FROM meter_reading_v2 WHERE id=1").fetchone() == (40, "x10")
+    try:
+        imprints.seal(store, preserved["id"])
+        raise AssertionError("带放弃保证的候选不允许封存")
+    except DomainError as exc:
+        assert exc.code == "seal_waived_guarantee"
+
+    materialized = freeze(materialized_blueprint(source))["receipt"]
+    waived = {e["code"] for t in materialized["guarantees"]["tables"] for e in t["waived"]}
+    assert materialized["status"] == "passed"
+    assert "generated_recompute_dropped" in waived
+
+    blocked_receipt = freeze(blocked_blueprint(source))["receipt"]
+    assert blocked_receipt["status"] == "blocked"
+    assert blocked_receipt["error"]["stage"] == "guarantee"
+    assert blocked_receipt["candidate"] is None
+    return {"preserved": preserved["id"], "waived": sorted(waived),
+            "blocked": sorted({e["code"] for t in blocked_receipt["guarantees"]["tables"]
+                               for e in t["blocked"]})}
+
+
+def legacy(base):
+    """通过 HTTP 工作台复现旧结构适配的登记、演练与封存拦截。"""
+    source = request(base, "/api/cartridges", raw_legacy_example())["digest"]
+
+    def freeze(draft):
+        draft["source"] = source
+        entry = request(base, "/api/blueprints", draft)
+        return request(base, f"/api/blueprints/{entry['id']}/rehearse", {})
+
+    preserved_run = freeze(preserved_blueprint(source))
+    assert preserved_run["receipt"]["status"] == "passed"
+    seal_error = request(base, f"/api/rehearsals/{preserved_run['id']}/seal", {}, expected=400)
+    assert seal_error["error"]["code"] == "seal_waived_guarantee"
+    materialized = freeze(materialized_blueprint(source))["receipt"]
+    assert materialized["status"] == "passed"
+    blocked_receipt = freeze(blocked_blueprint(source))["receipt"]
+    assert blocked_receipt["status"] == "blocked"
+    assert blocked_receipt["error"]["stage"] == "guarantee"
+    waived = sorted({e["code"] for t in materialized["guarantees"]["tables"] for e in t["waived"]})
+    return {"preserved": preserved_run["id"], "waived": waived,
+            "blocked": sorted({e["code"] for t in blocked_receipt["guarantees"]["tables"]
+                               for e in t["blocked"]})}
+
+
 def workspace(base):
     page = request(base, "/", raw=True).decode()
     js = request(base, "/static/workspace.js", raw=True).decode()
@@ -244,7 +326,8 @@ def workspace(base):
     return {"lists": list(after), "imprint": exported["id"], "lane": lane["name"]}
 
 
-FLOWS = {f.__name__: f for f in (register, catalog, freeze, impact, rehearse, compare, seal, download, activate, rollback, history, workspace)}
+FLOWS = {f.__name__: f for f in (register, catalog, freeze, impact, rehearse, compare, seal, download,
+                                 activate, rollback, history, workspace, legacy)}
 
 
 def main():
@@ -253,11 +336,14 @@ def main():
     flow = parser.parse_args().flow
     with TemporaryDirectory(prefix="tenon-walkthrough-") as tmp:
         state = Path(tmp) / "control.sqlite"
-        with workbench(state) as base:
-            result = rollback(base) if flow == "history" else FLOWS[flow](base)
-        if flow == "history":
+        if flow == "legacy":
+            result = legacy_drive(Store(Control(state)))
+        else:
             with workbench(state) as base:
-                result = history(base)
+                result = rollback(base) if flow == "history" else FLOWS[flow](base)
+            if flow == "history":
+                with workbench(state) as base:
+                    result = history(base)
     print(json.dumps(result, ensure_ascii=False, sort_keys=True))
 
 

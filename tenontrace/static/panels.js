@@ -56,7 +56,13 @@ export async function catalog(identity) {
     item.append(element('summary', `${table.name} · ${table.row_count} 行`),
       meta(`主键 ${table.primary_key.join(' / ')}`),
       grid(['列', '声明类型', '必填'], table.columns.map(c => [c.name, c.declared || '未声明', c.not_null ? '是' : '否'])),
+      ...table.columns.filter(c => c.generated).map(c =>
+        meta(`生成列 ${c.name} · ${c.generated.mode === 'stored' ? '存储' : '虚拟'} · ${c.generated.expression || '表达式不可重建'}`)),
       meta(`索引 ${table.indexes.length} 个 · 外键 ${table.foreign_keys.length} 个`),
+      ...table.indexes.filter(i => i.partial).map(i =>
+        meta(i.predicate
+          ? `部分索引 ${i.name} · 谓词 ${i.predicate.all.map(p => `${p.column} ${p.op} ${p.value ?? 'NULL'}`).join(' 且 ')}`
+          : `部分索引 ${i.name} · 谓词超出可移植子集`)),
       ...table.foreign_keys.map(ref => meta(`${ref.columns.join(' / ')} → ${ref.parent}（${ref.references.map(v => v || '主键').join(' / ')}）`)),
       inspect, rows);
     el('catalog').append(item);
@@ -88,12 +94,36 @@ export function receipt(entry, sealed) {
   const proof = entry.receipt;
   const passed = proof.status === 'passed';
   area.append(element('strong', passed ? '校验通过' : '演练阻塞', passed ? 'good' : 'bad'));
+  if (proof.guarantees) area.append(guarantees(proof.guarantees));
   if (passed) {
     area.append(meta(`候选 ${short(proof.candidate)}`), grid(['目标表', '行数', '内容指纹'],
       proof.tables.map(t => [t.table, t.rows, short(t.content_sha256)])));
   } else {
     area.append(meta(proof.error.message), element('p', JSON.stringify(proof.error.details), 'code'));
   }
+}
+
+const outcomeName = {preserved: '保住', waived: '已放弃', blocked: '阻塞'};
+
+export function guarantees(facts) {
+  const wrap = element('div', null, 'guarantees');
+  const engine = facts.engine;
+  const flags = [];
+  if (engine.partial_indexes !== null) flags.push(`部分索引引擎${engine.partial_indexes ? '支持' : '不支持'}`);
+  if (engine.generated_columns !== null) flags.push(`生成列引擎${engine.generated_columns ? '支持' : '不支持'}`);
+  if (flags.length) wrap.append(meta(flags.join(' · ')));
+  for (const table of facts.tables) {
+    const entries = [...table.preserved, ...table.waived, ...table.blocked];
+    if (!entries.length) continue;
+    wrap.append(meta(`保证对账 · ${table.target}`),
+      grid(['对象', '保证', '结论', '编码'], entries.map(e => [
+        e.object_name, e.guarantee, outcomeName[e.outcome], e.code,
+      ])));
+  }
+  if (facts.accepted_waivings?.length) {
+    wrap.append(meta(`已接受放弃：${facts.accepted_waivings.join('、')}（封存前仍会拦截）`));
+  }
+  return wrap;
 }
 
 export function comparison(result) {
