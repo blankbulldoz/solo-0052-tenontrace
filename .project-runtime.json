@@ -58,6 +58,18 @@
     {
       "workflow_id": "workspace",
       "command": "python3 -m examples.walkthrough workspace"
+    },
+    {
+      "workflow_id": "open_window_flow",
+      "command": "python3 -m examples.walkthrough open_window_flow"
+    },
+    {
+      "workflow_id": "window_write_flow",
+      "command": "python3 -m examples.walkthrough window_write_flow"
+    },
+    {
+      "workflow_id": "window_close_flow",
+      "command": "python3 -m examples.walkthrough window_close_flow"
     }
   ]
 }

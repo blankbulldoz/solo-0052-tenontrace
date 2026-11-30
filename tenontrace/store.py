@@ -72,4 +72,7 @@ class Store:
                 "imprints": [dict(r) for r in db.execute(
                     "SELECT id,rehearsal,checksum,created FROM imprint ORDER BY id DESC LIMIT ?", (MAX_LIST,))],
                 "lanes": [dict(r) for r in db.execute("SELECT * FROM lane ORDER BY name LIMIT ?", (MAX_LIST,))],
+                "windows": [dict(r) for r in db.execute(
+                    "SELECT id,name,status,blueprint,imprint,generation,sequence,clean_image,opened,closed "
+                    "FROM compat_window ORDER BY id DESC LIMIT ?", (MAX_LIST,))],
             }

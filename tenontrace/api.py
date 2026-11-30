@@ -1,4 +1,4 @@
-from . import blueprints, cartridges, imprints, lanes, rehearsal, receipts, sample_data
+from . import blueprints, cartridges, imprints, lanes, rehearsal, receipts, sample_data, windows
 from .errors import DomainError, require
 from .shapes import object_fields
 from .wire import pretty
@@ -36,6 +36,11 @@ def get(store, parts, query):
             return lanes.history(store, lane)
         case ["lanes", lane, "image"]:
             return download(store, lanes.history(store, lane)["lane"]["active"])
+        case ["windows", window]:
+            return windows.get_window(store, window)
+        case ["windows", window, "image"]:
+            kind = query.get("kind", ["working"])[0]
+            return download(store, windows.image_for(store, window, kind)[0])
         case _:
             raise DomainError("endpoint", "此读取入口不存在。", status=404)
 
@@ -62,6 +67,14 @@ def post(store, parts, body, headers):
             return lanes.activate(store, lane, body())
         case ["lanes", lane, "rollback"]:
             return lanes.rollback(store, lane, body())
+        case ["windows"]:
+            return windows.open_window(store, body())
+        case ["windows", window, "legacy"]:
+            return windows.commit(store, window, "legacy", body())
+        case ["windows", window, "new"]:
+            return windows.commit(store, window, "new", body())
+        case ["windows", window, "close"]:
+            return windows.close_window(store, window, body())
         case _:
             raise DomainError("endpoint", "此写入入口不存在。", status=404)
 
