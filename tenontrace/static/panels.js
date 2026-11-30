@@ -102,3 +102,43 @@ export function comparison(result) {
       t.table, statusName(t.state), `${t.left?.rows ?? '—'} / ${t.right?.rows ?? '—'}`,
     ])));
 }
+
+const basisName = {constraint: '受约束保证', observed: '仅样本成立'};
+const stateName = {
+  guaranteed: '保证', advisory: '亲和提示', unsupported: '无法承接', 'covered_by_key': '由主键覆盖',
+  supported: '本批成立', inconclusive: '待复核', contradicted: '已被反例推翻',
+};
+
+function keyText(value) {
+  return Array.isArray(value) ? value.map(([kind, text]) => `${kind}:${text ?? '∅'}`).join(' / ') : String(value);
+}
+
+export function draftPanel(result) {
+  const area = el('draft-result');
+  area.replaceChildren();
+  const reviewNote = result.review
+    ? meta(`复核自 ${result.review.prior_source.slice(0, 12)} · 结构相同 · `
+      + `确认 ${result.review.confirmed.length} · 推翻 ${result.review.contradicted.length} · `
+      + `失效接受 ${result.review.invalidated_accepts.length}`)
+    : meta(`结构指纹 ${result.structure.slice(0, 16)}… · 约束建议 `
+      + `${result.suggestions.filter(s => s.basis === 'constraint').length} 条 · 归纳建议 `
+      + `${result.suggestions.filter(s => s.basis === 'observed').length} 条`);
+  area.append(reviewNote);
+  if (result.invalidated_accepts.length) {
+    area.append(element('p', `跨批失效的已接受规则：${result.invalidated_accepts.join('、')}（已降级为待复核，未改写冻结计划）`, 'bad'));
+  }
+  const rows = result.suggestions.map(s => {
+    const counter = s.counterexamples.length
+      ? s.counterexamples.slice(0, 3).map(c => `${keyText(c.source_key)}${c.value != null ? `=${typeof c.value === 'object' ? JSON.stringify(c.value) : c.value}` : ''}`).join('；')
+      : '—';
+    return [s.table, s.subject || '—', basisName[s.basis], stateName[s.state] || s.state, s.decision, counter];
+  });
+  area.append(grid(['表', '对象', '依据', '状态', '决定', '反例源键'], rows));
+  const use = element('button', '用当前草案填入计划编辑区', 'secondary');
+  use.addEventListener('click', () => {
+    el('plan').value = JSON.stringify(result.plan, null, 2);
+    el('source').value = result.source;
+    feedback('草案已填入计划区，确认后可冻结；未接受的歧义不会进入计划。');
+  });
+  area.append(use);
+}

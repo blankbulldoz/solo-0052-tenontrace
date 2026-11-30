@@ -1,5 +1,6 @@
-from . import blueprints, cartridges, imprints, lanes, rehearsal, receipts, sample_data
+from . import blueprints, cartridges, drafting, imprints, lanes, rehearsal, receipts, sample_data
 from .errors import DomainError, require
+from .records import checksum
 from .shapes import object_fields
 from .wire import pretty
 
@@ -48,6 +49,8 @@ def post(store, parts, body, headers):
         case ["cartridges"]:
             data = body(binary=True)
             return cartridges.register(store, headers.get("X-Tenon-Title", "SQLite 快照"), data)
+        case ["cartridges", identity, "draft"]:
+            return drafting.derive(store, checksum(identity), body())
         case ["blueprints"]:
             return blueprints.prepare(store, body())
         case ["blueprints", item, "rehearse"]:

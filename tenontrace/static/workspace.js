@@ -1,8 +1,9 @@
 import {action, el, feedback, options, post, request} from './http.js';
-import {catalog, comparison, impact, receipt, statusName} from './panels.js';
+import {catalog, comparison, draftPanel, impact, receipt, statusName} from './panels.js';
 import {wireLane} from './lane.js';
 
 let overview;
+let lastDraft = null;
 let refreshNumber = 0;
 async function refresh() {
   const turn = ++refreshNumber;
@@ -42,6 +43,16 @@ async function setSource(identity) {
 }
 
 action('source', 'change', () => catalog(el('source').value));
+action('make-draft', 'click', async () => {
+  const identity = el('source').value;
+  if (!identity) throw new Error('请先选择已登记来源。');
+  // 切换到另一份同结构来源时，自动带上上一份草案做跨批复核。
+  const body = (lastDraft && lastDraft.source !== identity) ? {prior: lastDraft} : {};
+  lastDraft = await post(`cartridges/${identity}/draft`, body);
+  el('draft-box').hidden = false;
+  draftPanel(lastDraft);
+  feedback(lastDraft.review ? '已对上一份草案完成跨批复核。' : '已从当前样本提出冻结计划草案。');
+});
 action('plans', 'change', () => showPlan({copy: true}));
 action('runs', 'change', async () => {
   el('comparison').replaceChildren();

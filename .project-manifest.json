@@ -42,7 +42,9 @@
         "tenontrace/blueprints.py",
         "tenontrace/shapes.py",
         "tenontrace/target_keys.py",
-        "tenontrace/impact.py"
+        "tenontrace/impact.py",
+        "tenontrace/drafting.py",
+        "tenontrace/cast_samples.py"
       ],
       "responsibility": "冻结列投影、覆盖范围和目标引用图"
     },

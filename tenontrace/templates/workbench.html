@@ -30,6 +30,13 @@
           <button>登记快照</button>
         </form>
         <label for="source">当前来源</label><select id="source"></select>
+        <div class="stack">
+          <button id="make-draft" type="button" class="secondary">从样本提出冻结计划草案</button>
+          <details id="draft-box" hidden>
+            <summary>草案建议与复核结论</summary>
+            <div id="draft-result" class="list"></div>
+          </details>
+        </div>
         <div id="catalog" class="list"></div>
         <div id="cartridge-links" class="links"></div>
       </section>
