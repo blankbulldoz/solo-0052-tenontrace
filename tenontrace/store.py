@@ -57,6 +57,40 @@ class Store:
                              (blueprint, candidate, encode(receipt)))
             return wanted(db, "SELECT * FROM rehearsal WHERE id=?", (cur.lastrowid,))
 
+    def merge_plan(self, identity):
+        with self.control.connection() as db:
+            return wanted(db, "SELECT * FROM merge_plan WHERE id=?", (identifier(identity),))
+
+    def add_merge_plan(self, plan):
+        with self.control.connection(write=True) as db:
+            cur = db.execute("INSERT INTO merge_plan(plan) VALUES (?)", (encode(plan),))
+            return wanted(db, "SELECT * FROM merge_plan WHERE id=?", (cur.lastrowid,))
+
+    def merge_rehearsal(self, identity):
+        with self.control.connection() as db:
+            return wanted(db, "SELECT * FROM merge_rehearsal WHERE id=?", (identifier(identity),))
+
+    def add_merge_rehearsal(self, merge_plan, receipt, data):
+        with self.control.connection(write=True) as db:
+            candidate = receipt["candidate"]
+            if data is not None:
+                put_image(db, candidate, data)
+            cur = db.execute(
+                "INSERT INTO merge_rehearsal(merge_plan,candidate,receipt) VALUES (?,?,?)",
+                (merge_plan, candidate, encode(receipt)))
+            return wanted(db, "SELECT * FROM merge_rehearsal WHERE id=?", (cur.lastrowid,))
+
+    def add_merge_imprint(self, rehearsal, candidate, certificate):
+        with self.control.connection(write=True) as db:
+            db.execute(
+                "INSERT OR IGNORE INTO merge_imprint(rehearsal,checksum,certificate) VALUES (?,?,?)",
+                (rehearsal, candidate, encode(certificate)))
+            return wanted(db, "SELECT * FROM merge_imprint WHERE rehearsal=?", (rehearsal,))
+
+    def merge_imprint(self, identity):
+        with self.control.connection() as db:
+            return wanted(db, "SELECT * FROM merge_imprint WHERE id=?", (identifier(identity),))
+
     def overview(self):
         with self.control.connection() as db:
             return {

@@ -48,3 +48,22 @@ CREATE TABLE IF NOT EXISTS lane_event (
     created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     UNIQUE (lane, generation)
 );
+CREATE TABLE IF NOT EXISTS merge_plan (
+    id INTEGER PRIMARY KEY,
+    plan TEXT NOT NULL,
+    created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS merge_rehearsal (
+    id INTEGER PRIMARY KEY,
+    merge_plan INTEGER NOT NULL REFERENCES merge_plan(id),
+    candidate TEXT REFERENCES image(digest),
+    receipt TEXT NOT NULL,
+    created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS merge_imprint (
+    id INTEGER PRIMARY KEY,
+    rehearsal INTEGER NOT NULL UNIQUE REFERENCES merge_rehearsal(id),
+    checksum TEXT NOT NULL REFERENCES image(digest),
+    certificate TEXT NOT NULL,
+    created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);

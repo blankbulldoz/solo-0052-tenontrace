@@ -58,6 +58,38 @@
     {
       "workflow_id": "workspace",
       "command": "python3 -m examples.walkthrough workspace"
+    },
+    {
+      "workflow_id": "merge_register",
+      "command": "python3 -m examples.merge_walkthrough register"
+    },
+    {
+      "workflow_id": "merge_freeze",
+      "command": "python3 -m examples.merge_walkthrough freeze"
+    },
+    {
+      "workflow_id": "merge_candidates",
+      "command": "python3 -m examples.merge_walkthrough candidates"
+    },
+    {
+      "workflow_id": "merge_adjudicate",
+      "command": "python3 -m examples.merge_walkthrough adjudicate"
+    },
+    {
+      "workflow_id": "merge_reverse",
+      "command": "python3 -m examples.merge_walkthrough reverse"
+    },
+    {
+      "workflow_id": "merge_collision",
+      "command": "python3 -m examples.merge_walkthrough collision"
+    },
+    {
+      "workflow_id": "merge_missing",
+      "command": "python3 -m examples.merge_walkthrough missing"
+    },
+    {
+      "workflow_id": "merge_seal",
+      "command": "python3 -m examples.merge_walkthrough seal"
     }
   ]
 }
