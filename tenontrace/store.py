@@ -57,6 +57,33 @@ class Store:
                              (blueprint, candidate, encode(receipt)))
             return wanted(db, "SELECT * FROM rehearsal WHERE id=?", (cur.lastrowid,))
 
+    def split_rehearsal(self, identity):
+        with self.control.connection() as db:
+            return wanted(db, "SELECT * FROM split_rehearsal WHERE id=?", (identifier(identity),))
+
+    def add_split_rehearsal(self, source, mode, receipt, data):
+        candidate = receipt["candidate"]
+        with self.control.connection(write=True) as db:
+            if data is not None:
+                put_image(db, candidate, data)
+            cur = db.execute(
+                "INSERT INTO split_rehearsal(source,mode,candidate,receipt) VALUES (?,?,?,?)",
+                (source, mode, candidate, encode(receipt)))
+            return wanted(db, "SELECT * FROM split_rehearsal WHERE id=?", (cur.lastrowid,))
+
+    def split_imprint_for(self, rehearsal):
+        with self.control.connection() as db:
+            row = db.execute("SELECT * FROM split_imprint WHERE split_rehearsal=?",
+                             (identifier(rehearsal),)).fetchone()
+        return None if row is None else record(row)
+
+    def add_split_imprint(self, rehearsal, checksum, certificate):
+        with self.control.connection(write=True) as db:
+            db.execute(
+                "INSERT OR IGNORE INTO split_imprint(split_rehearsal,checksum,certificate) "
+                "VALUES (?,?,?)", (rehearsal, checksum, encode(certificate)))
+            return wanted(db, "SELECT * FROM split_imprint WHERE split_rehearsal=?", (rehearsal,))
+
     def overview(self):
         with self.control.connection() as db:
             return {

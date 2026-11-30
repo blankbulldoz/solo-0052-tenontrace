@@ -1,6 +1,8 @@
 from . import blueprints, cartridges, imprints, lanes, rehearsal, receipts, sample_data
+from . import split_service
 from .errors import DomainError, require
 from .shapes import object_fields
+from .split_plan import DENSE, SPARSE, split_plan
 from .wire import pretty
 
 
@@ -36,6 +38,13 @@ def get(store, parts, query):
             return lanes.history(store, lane)
         case ["lanes", lane, "image"]:
             return download(store, lanes.history(store, lane)["lane"]["active"])
+        case ["split", "rehearsals", item]:
+            return split_service.view(store, number(item))
+        case ["split", "imprints", item, "image"]:
+            view = split_service.view(store, number(item))
+            if view["imprint"] is None:
+                raise DomainError("not_found", "该拆表凭证尚未封存。", status=404)
+            return download(store, view["imprint"]["checksum"])
         case _:
             raise DomainError("endpoint", "此读取入口不存在。", status=404)
 
@@ -62,6 +71,28 @@ def post(store, parts, body, headers):
             return lanes.activate(store, lane, body())
         case ["lanes", lane, "rollback"]:
             return lanes.rollback(store, lane, body())
+        case ["split", "example"]:
+            object_fields(body(), ())
+            return split_service.load_split_source(store)
+        case ["split", "rehearse"]:
+            payload = body()
+            object_fields(payload, ("source",), ("mode", "inject"))
+            mode = payload.get("mode", DENSE)
+            require(mode in (DENSE, SPARSE), "split_mode", "拆表策略须为 dense 或 sparse。")
+            inject = payload.get("inject")
+            require(inject in (None, "orphan", "multiply"), "split_inject", "未知故障注入。")
+            if store.maybe_cartridge(payload["source"]) is None:
+                raise DomainError("not_found", "拆表来源未登记。", status=404)
+            return split_service.run(store, split_plan(payload["source"], mode=mode), inject=inject)
+        case ["split", "compare"]:
+            payload = body()
+            object_fields(payload, ("source",))
+            if store.maybe_cartridge(payload["source"]) is None:
+                raise DomainError("not_found", "拆表来源未登记。", status=404)
+            return split_service.compare_modes(store, payload["source"])
+        case ["split", "rehearsals", item, "seal"]:
+            object_fields(body(), ())
+            return split_service.seal(store, number(item))
         case _:
             raise DomainError("endpoint", "此写入入口不存在。", status=404)
 

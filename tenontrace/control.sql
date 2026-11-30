@@ -48,3 +48,18 @@ CREATE TABLE IF NOT EXISTS lane_event (
     created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     UNIQUE (lane, generation)
 );
+CREATE TABLE IF NOT EXISTS split_rehearsal (
+    id INTEGER PRIMARY KEY,
+    source TEXT NOT NULL REFERENCES cartridge(digest),
+    mode TEXT NOT NULL CHECK(mode IN ('dense','sparse')),
+    candidate TEXT REFERENCES image(digest),
+    receipt TEXT NOT NULL,
+    created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS split_imprint (
+    id INTEGER PRIMARY KEY,
+    split_rehearsal INTEGER NOT NULL UNIQUE REFERENCES split_rehearsal(id),
+    checksum TEXT NOT NULL REFERENCES image(digest),
+    certificate TEXT NOT NULL,
+    created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);

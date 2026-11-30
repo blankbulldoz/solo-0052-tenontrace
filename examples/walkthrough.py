@@ -244,7 +244,71 @@ def workspace(base):
     return {"lists": list(after), "imprint": exported["id"], "lane": lane["name"]}
 
 
-FLOWS = {f.__name__: f for f in (register, catalog, freeze, impact, rehearse, compare, seal, download, activate, rollback, history, workspace)}
+def split(base):
+    """垂直拆表：复合主键、空串/空 BLOB、稀疏落表、拼回核对与封存门禁。"""
+    cartridge = request(base, "/api/split/example", {})
+    source = cartridge["digest"]
+    tables = {t["name"]: t for t in cartridge["catalog"]["tables"]}
+    assert tables["material_batch"]["primary_key"] == ["plant", "lot"]
+    assert tables["batch_intake"]["foreign_keys"][0]["columns"] == ["plant", "lot"]
+
+    comparison = request(base, "/api/split/compare", {"source": source})
+    assert comparison["reconciliation_equivalent"]
+    dense, sparse = comparison["dense"], comparison["sparse"]
+    # 保留所有扩展行 vs 稀疏落表：主表行数相同，扩展表少一行（全 NULL 行可省）。
+    assert dense["main_rows"] == sparse["main_rows"] == 5
+    assert dense["extension_rows"] == 5 and sparse["extension_rows"] == 4
+    assert comparison["extension_rows_saved"] == 1
+    # 仅 (p1,l01) 全 NULL 可省；空串/空 BLOB 键 (p1,l02) 必须保留。
+    assert dense["omittable_keys"] == [["p1", "l01"]]
+    required = {tuple(item["key"]): item["present"] for item in sparse["required_keys"]}
+    assert ("p1", "l02") in required and ("p1", "l01") not in required
+
+    # 稀疏候选封存并下载，核对库内结构、空串/空 BLOB 与外键。
+    sealed = request(base, f"/api/split/rehearsals/{comparison['sparse_rehearsal']}/seal", {})
+    image = request(base, f"/api/split/imprints/{comparison['sparse_rehearsal']}/image", raw=True)
+    assert digest(image) == sealed["checksum"] == sparse["candidate"]
+    with image_connection(image) as db:
+        assert db.execute("PRAGMA foreign_key_check").fetchall() == []
+        assert db.execute("SELECT count(*) FROM material_batch_core").fetchone() == (5,)
+        assert db.execute("SELECT count(*) FROM material_batch_ext").fetchone() == (4,)
+        # 全 NULL 键在稀疏扩展表中缺席，但主表仍在。
+        assert db.execute(
+            "SELECT count(*) FROM material_batch_ext WHERE plant='p1' AND lot='l01'").fetchone() == (0,)
+        # 空串与空 BLOB 原样保留，且类型不混淆。
+        note, blob, note_type, blob_type = db.execute(
+            "SELECT supplier_note,trace_blob,typeof(supplier_note),typeof(trace_blob) "
+            "FROM material_batch_ext WHERE plant='p1' AND lot='l02'").fetchone()
+        assert (note, blob, note_type, blob_type) == ("", b"", "text", "blob")
+        # 复合外键：扩展表与下游表都回指主表。
+        ext_parents = {row[2] for row in db.execute("PRAGMA foreign_key_list(material_batch_ext)")}
+        intake_parents = {row[2] for row in db.execute("PRAGMA foreign_key_list(batch_intake_ref)")}
+        assert ext_parents == {"material_batch_core"}
+        assert intake_parents == {"material_batch_core"}
+
+    # 阻塞凭证：孤立扩展行与连接倍增均无法封存。
+    for inject, code in (("orphan", "split_orphan"), ("multiply", "split_multiply")):
+        blocked = request(base, "/api/split/rehearse",
+                          {"source": source, "mode": "dense", "inject": inject})
+        assert blocked["receipt"]["status"] == "blocked"
+        assert blocked["receipt"]["candidate"] is None
+        assert blocked["receipt"]["error"]["code"] == code
+        refusal = request(base, f"/api/split/rehearsals/{blocked['id']}/seal", {}, expected=400)
+        assert refusal["error"]["code"] == "split_seal_blocked"
+
+    return {
+        "source": source,
+        "dense_extension_rows": dense["extension_rows"],
+        "sparse_extension_rows": sparse["extension_rows"],
+        "omittable_keys": dense["omittable_keys"],
+        "saved_rows": comparison["extension_rows_saved"],
+        "sealed_rehearsal": comparison["sparse_rehearsal"],
+        "candidate_sha256": sparse["candidate"],
+        "blocked": ["split_orphan", "split_multiply"],
+    }
+
+
+FLOWS = {f.__name__: f for f in (register, catalog, freeze, impact, rehearse, compare, seal, download, activate, rollback, history, workspace, split)}
 
 
 def main():

@@ -3,7 +3,7 @@ import re
 from .errors import DomainError, require
 from .wire import decode
 
-JSON_COLUMNS = {"catalog", "plan", "impact", "receipt", "certificate"}
+JSON_COLUMNS = {"catalog", "plan", "impact", "receipt", "certificate", "split_receipt", "split_certificate"}
 
 
 def identifier(value):

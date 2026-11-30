@@ -29,8 +29,22 @@
 | 凭证、对照、封存 | `GET /api/rehearsals/{编号}`，`GET /api/rehearsals/compare?left=1&right=2`，`POST /api/rehearsals/{编号}/seal` |
 | 封存凭证和候选下载 | `GET /api/imprints/{编号}` 及其 `/image` |
 | 通道、切换、回退 | `POST /api/lanes`，`GET /api/lanes/{名称}` 及其 `/image`，`POST /api/lanes/{名称}/activate` 或 `/rollback` |
+| 垂直拆表来源、演练、对照、封存、下载 | `POST /api/split/example`，`POST /api/split/rehearse`，`POST /api/split/compare`，`POST /api/split/rehearsals/{编号}/seal`，`GET /api/split/rehearsals/{编号}` 及 `/api/split/imprints/{编号}/image` |
 
 上传用 `application/vnd.sqlite3` 原始文件字节，其余写接口用 `application/json`。样例、演练和封存接受 `{}`。创建通道接收 `name` 和 `source`，切换接收 `generation` 和 `imprint`，回退接收 `generation`。通道代数冲突返回 409。演练阻塞也返回已保存的凭证，其 `receipt.status` 为 `blocked`，且 `candidate` 为空。历史、目录列表保留最近 100 条供工作台检索，记录编号及摘要的直接入口仍可访问。
+
+## 垂直拆表演练
+
+原料批次表 `material_batch` 带复合主键 `(plant, lot)`，扩展列 `supplier_note`、`trace_blob`、`extra_ratio` 被垂直拆到 `material_batch_ext`，主键与复合外键都复用同一组键；下游 `batch_intake` 投影为 `batch_intake_ref` 并以复合外键回指主表。样例行同时覆盖三种易混取值：扩展列全为 NULL、扩展列恰为空串 `''` 或空 BLOB `x''`、以及含真实文本/二进制/数值的行。
+
+拆表计划独立于普通 1:1 蓝图（普通蓝图要求每张源表恰好投影或舍弃一次），用 `mode` 选择两种落表策略并通过 `POST /api/split/rehearse` 演练：
+
+- `dense`：保留每个批次键的扩展行，扩展表行数等于主表；
+- `sparse`：仅当至少一个扩展列非 NULL 时才落扩展行。全 NULL 行可省，空串与空 BLOB 不是 NULL，对应行不可省。
+
+两种策略都会把主表 `LEFT JOIN` 扩展表，按每个源键逐值（并区分 SQLite 存储类型）拼回，与来源原值核对：`reconciliation.identical` 为真才通过，并列出 `omittable_keys`（可省的全 NULL 键）与 `required_keys`（缺少即不等价的键及其非空扩展列）。`POST /api/split/compare` 在同一来源上比较两种策略，给出节省的扩展行数与拼回等价性。
+
+构造后还会单独检查孤立扩展行（`split_orphan`）与连接倍增（`split_multiply`），下游引用缺主表键报 `split_dangling_intake`。任一失败只保存 `status=blocked`、`candidate` 为空的凭证；对阻塞凭证调用封存返回 `split_seal_blocked`，即“发现孤立扩展行或连接倍增时禁止封存”。通过的稀疏/稠密候选可经 `POST /api/split/rehearsals/{编号}/seal` 封存并下载，封存重复调用保持同一编号。运行 `python3 -m examples.walkthrough split` 可在临时控制库内重现整条链路。
 
 ## 复现与边界
 
