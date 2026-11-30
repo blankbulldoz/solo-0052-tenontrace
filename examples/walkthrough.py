@@ -13,6 +13,7 @@ from tenontrace.control import Control
 from tenontrace.engine import image_connection
 from tenontrace.http import make_server
 from tenontrace.sample_data import raw_example
+from tenontrace.revival_sample import archived_image, evolved_image, forward_blueprint, revival_draft
 from tenontrace.store import Store
 from tenontrace.wire import digest
 
@@ -240,11 +241,89 @@ def workspace(base):
     after = request(base, "/api/workspace")
     assert {key: len(rows) for key, rows in after.items()} == {
         "cartridges": 1, "blueprints": 2, "rehearsals": 2, "imprints": 1, "lanes": 1,
+        "revivals": 0,
     }
     return {"lists": list(after), "imprint": exported["id"], "lane": lane["name"]}
 
 
-FLOWS = {f.__name__: f for f in (register, catalog, freeze, impact, rehearse, compare, seal, download, activate, rollback, history, workspace)}
+def revival_stage(base):
+    """登记留档旧库、改键前向计划与继续写入的新镜像，返回三个摘要与计划编号。"""
+    archive = request(base, "/api/cartridges", archived_image())
+    current = request(base, "/api/cartridges", evolved_image())
+    frozen = request(base, "/api/blueprints", forward_blueprint(archive["digest"]))
+    return archive["digest"], current["digest"], frozen["id"]
+
+
+def revival_block(base):
+    """不补录缺证必填字段：恢复必须阻塞，且不产出任何旧形状制品。"""
+    archive, current, plan_id = revival_stage(base)
+    registered = request(base, "/api/revivals", revival_draft(current, plan_id))
+    blocked = request(base, f"/api/revivals/{registered['id']}/run", {})
+    receipt = blocked["receipt"]
+    assert receipt["status"] == "blocked" and receipt["image"] is None
+    assert receipt["error"]["code"] == "revival_missing"
+    gap = receipt["error"]["details"]["gaps"][0]
+    assert gap["table"] == "furnace" and gap["column"] == "note" and gap["required"] is True
+    download = request(base, f"/api/revivals/{registered['id']}/image", expected=409)
+    assert download["error"]["code"] == "revival_blocked"
+    return {"revival": registered["id"], "gap": gap["column"], "has_image": False}
+
+
+def revival_restore(base):
+    """补录缺证字段后产出可打开的旧形状库，三类行与逐格来源都可核对。"""
+    archive, current, plan_id = revival_stage(base)
+    draft = revival_draft(current, plan_id, supplied=True)
+    registered = request(base, "/api/revivals", draft)
+    passed = request(base, f"/api/revivals/{registered['id']}/run", {})
+    receipt = passed["receipt"]
+    assert receipt["status"] == "passed" and receipt["row_classes"] == {
+        "matched": 7, "inserted": 3, "deleted": 3}
+    # 同一计划重复执行保持同一凭证（恢复不可变、可重做）。
+    assert request(base, f"/api/revivals/{registered['id']}/run", {}) == passed
+    data = request(base, f"/api/revivals/{registered['id']}/image", raw=True)
+    assert digest(data) == receipt["image"]
+    with image_connection(data) as db:
+        assert db.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
+        assert db.execute("PRAGMA foreign_key_check").fetchall() == []
+        # 改键 501 经键桥接还原为旧键 401，并按留档策略保留旧炉格与批次。
+        assert db.execute("SELECT cell, epoch, batch_ref FROM ingot WHERE serial=401").fetchone() == \
+            ("r04", 3, "slate")
+        # 老删除行 403 整行从留档找回；新插入 601 的 mass_text 由整数逆推。
+        assert db.execute("SELECT mass_text FROM ingot WHERE serial=403").fetchone() == ("990",)
+        assert db.execute("SELECT mass_text FROM ingot WHERE serial=601").fetchone() == ("860",)
+        # 补录值进库，且来源标注为 supplied。
+        assert db.execute("SELECT note FROM furnace WHERE cell='t09'").fetchone() == ("新投产炉格",)
+    provenance = {(t["table"], row["class"], tuple(map(str, row.get("new_key") or []))):
+                  {p["column"]: p["state"] for p in row["provenance"]}
+                  for t in receipt["details"] for row in t["rows"]}
+    states = {p["state"] for t in receipt["details"] for row in t["rows"] for p in row["provenance"]}
+    assert {"recovered", "derived", "supplied", "conflict"} <= states
+    # 漂移冲突保留双方依据，且按 archive 策略选择留档值。
+    conflict = next(c for c in receipt["conflicts"] if c["column"] == "batch_ref")
+    assert conflict["archived"]["value"] == "slate" and conflict["reverse"]["value"] == "basalt"
+    assert conflict["resolved"] == "archive" and conflict["chosen"]["value"] == "slate"
+    return {"revival": registered["id"], "image": receipt["image"],
+            "classes": receipt["row_classes"], "conflicts": len(receipt["conflicts"])}
+
+
+def revival_policy(base):
+    """同一计划改用 current 策略：冲突改选新库值，证明冲突可换依据重做。"""
+    archive, current, plan_id = revival_stage(base)
+    draft = revival_draft(current, plan_id, supplied=True)
+    draft["policy"] = "current"
+    registered = request(base, "/api/revivals", draft)
+    receipt = request(base, f"/api/revivals/{registered['id']}/run", {})["receipt"]
+    data = request(base, f"/api/revivals/{registered['id']}/image", raw=True)
+    with image_connection(data) as db:
+        assert db.execute("SELECT epoch, batch_ref FROM ingot WHERE serial=401").fetchone() == \
+            (4, "basalt")
+    assert all(c["resolved"] == "current" for c in receipt["conflicts"])
+    return {"policy": "current", "conflicts": len(receipt["conflicts"])}
+
+
+FLOWS = {f.__name__: f for f in (register, catalog, freeze, impact, rehearse, compare, seal,
+                                 download, activate, rollback, history, workspace,
+                                 revival_block, revival_restore, revival_policy)}
 
 
 def main():

@@ -17,7 +17,7 @@
     <div class="workspace-title">
       <div><p>数据库工程</p><h1>迁移工作台</h1></div>
       <nav aria-label="工作流程">
-        <a href="#cartridges">源库</a><a href="#blueprints">计划</a><a href="#rehearsals">演练</a><a href="#lanes">切换</a>
+        <a href="#cartridges">源库</a><a href="#blueprints">计划</a><a href="#rehearsals">演练</a><a href="#lanes">切换</a><a href="#revivals">逆向恢复</a>
       </nav>
     </div>
     <p id="feedback" aria-live="polite" hidden></p>
@@ -62,6 +62,18 @@
         <label for="imprint-select">切换到已封存候选</label><select id="imprint-select"></select>
         <div class="actions"><button id="activate">切换</button><button id="rollback" class="secondary">回退前驱</button></div>
         <div id="lane-events"></div>
+      </section>
+      <section id="revivals" class="panel" aria-labelledby="revival-title">
+        <header><h2 id="revival-title">逆向恢复</h2></header>
+        <div class="stack">
+          <p class="hint">绑定前向计划、留档旧库与继续写入的新镜像，回建可打开的旧形状库。</p>
+          <label for="revival-plan">恢复计划（JSON）</label>
+          <textarea id="revival-plan" spellcheck="false" autocomplete="off" placeholder='{"blueprint":1,"current":"<新镜像摘要>","policy":"archive","tables":[]}'></textarea>
+          <div class="actions"><button id="register-revival">登记恢复计划</button></div>
+          <label for="revival-select">恢复记录</label><select id="revival-select"></select>
+          <div class="actions"><button id="run-revival">执行恢复</button><a id="revival-download" hidden>下载旧形状库</a></div>
+          <div id="revival-receipt"></div>
+        </div>
       </section>
     </div>
   </main>

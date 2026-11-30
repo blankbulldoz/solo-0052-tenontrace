@@ -6,6 +6,7 @@ ASSETS = {
     "/static/http.js": "text/javascript",
     "/static/panels.js": "text/javascript",
     "/static/lane.js": "text/javascript",
+    "/static/revival.js": "text/javascript",
 }
 ROOT = Path(__file__).resolve().parent
 

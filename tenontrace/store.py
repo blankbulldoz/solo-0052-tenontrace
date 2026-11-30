@@ -57,6 +57,33 @@ class Store:
                              (blueprint, candidate, encode(receipt)))
             return wanted(db, "SELECT * FROM rehearsal WHERE id=?", (cur.lastrowid,))
 
+    def add_revival(self, plan):
+        with self.control.connection(write=True) as db:
+            cur = db.execute(
+                "INSERT INTO revival(blueprint,archive,current,title,plan) VALUES (?,?,?,?,?)",
+                (plan["blueprint"], plan["archive"], plan["current"], plan["title"], encode(plan)))
+            return wanted(db, "SELECT * FROM revival WHERE id=?", (cur.lastrowid,))
+
+    def revival(self, identity):
+        with self.control.connection() as db:
+            entry = wanted(db, "SELECT * FROM revival WHERE id=?", (identifier(identity),))
+        return {"id": entry["id"], "blueprint": entry["blueprint"], "archive": entry["archive"],
+                "current": entry["current"], "title": entry["title"], "created": entry["created"],
+                "plan": entry["plan"], "receipt": entry["receipt"], "image": entry["image"]}
+
+    def finish_revival(self, identity, receipt, data):
+        image_digest = receipt["image"]
+        with self.control.connection(write=True) as db:
+            put_image(db, image_digest, data)
+            db.execute("UPDATE revival SET receipt=?, image=? WHERE id=?",
+                       (encode(receipt), image_digest, identity))
+        return self.revival(identity)
+
+    def block_revival(self, identity, receipt):
+        with self.control.connection(write=True) as db:
+            db.execute("UPDATE revival SET receipt=? WHERE id=?", (encode(receipt), identity))
+        return self.revival(identity)
+
     def overview(self):
         with self.control.connection() as db:
             return {
@@ -72,4 +99,8 @@ class Store:
                 "imprints": [dict(r) for r in db.execute(
                     "SELECT id,rehearsal,checksum,created FROM imprint ORDER BY id DESC LIMIT ?", (MAX_LIST,))],
                 "lanes": [dict(r) for r in db.execute("SELECT * FROM lane ORDER BY name LIMIT ?", (MAX_LIST,))],
+                "revivals": [dict(r) for r in db.execute(
+                    "SELECT id,blueprint,archive,current,title,created, "
+                    "json_extract(receipt,'$.status') AS status FROM revival ORDER BY id DESC LIMIT ?",
+                    (MAX_LIST,))],
             }

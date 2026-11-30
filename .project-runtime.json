@@ -58,6 +58,18 @@
     {
       "workflow_id": "workspace",
       "command": "python3 -m examples.walkthrough workspace"
+    },
+    {
+      "workflow_id": "revival_block",
+      "command": "python3 -m examples.walkthrough revival_block"
+    },
+    {
+      "workflow_id": "revival_restore",
+      "command": "python3 -m examples.walkthrough revival_restore"
+    },
+    {
+      "workflow_id": "revival_policy",
+      "command": "python3 -m examples.walkthrough revival_policy"
     }
   ]
 }

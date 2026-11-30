@@ -17,7 +17,8 @@ def checksum(value):
 
 
 def record(row):
-    return {key: decode(row[key]) if key in JSON_COLUMNS else row[key] for key in row.keys()}
+    return {key: decode(row[key]) if key in JSON_COLUMNS and row[key] is not None else row[key]
+            for key in row.keys()}
 
 
 def wanted(db, query, values):

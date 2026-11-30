@@ -48,3 +48,14 @@ CREATE TABLE IF NOT EXISTS lane_event (
     created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     UNIQUE (lane, generation)
 );
+CREATE TABLE IF NOT EXISTS revival (
+    id INTEGER PRIMARY KEY,
+    blueprint INTEGER NOT NULL REFERENCES blueprint(id),
+    archive TEXT NOT NULL REFERENCES cartridge(digest),
+    current TEXT NOT NULL REFERENCES cartridge(digest),
+    title TEXT NOT NULL,
+    plan TEXT NOT NULL,
+    receipt TEXT,
+    image TEXT REFERENCES image(digest),
+    created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
