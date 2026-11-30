@@ -41,6 +41,8 @@ h3 { font-size: .97rem; margin: .7rem 0 .45rem; }
 nav { display: flex; gap: .8rem; }
 nav a { padding: .35rem .42rem; color: var(--muted); white-space: nowrap; }
 .workbench { display: grid; grid-template-columns: minmax(16rem, 1fr) minmax(20rem, 1.8fr); gap: 1rem; align-items: start; }
+#spotchecks { grid-column: 1 / -1; }
+#spot-keys { min-height: 6rem; }
 .panel { min-width: 0; border: 1px solid var(--rule); background: var(--paper); border-radius: 8px; padding: 1rem; scroll-margin-top: .6rem; }
 .panel > header { display: flex; align-items: center; justify-content: space-between; gap: .6rem; border-bottom: 1px solid var(--rule); margin-bottom: .95rem; padding-bottom: .7rem; }
 .count { font-size: .83rem; color: var(--muted); font-variant-numeric: tabular-nums; }

@@ -1,4 +1,4 @@
-from . import blueprints, cartridges, imprints, lanes, rehearsal, receipts, sample_data
+from . import blueprints, cartridges, imprints, lanes, rehearsal, receipts, sample_data, spotcheck
 from .errors import DomainError, require
 from .shapes import object_fields
 from .wire import pretty
@@ -56,6 +56,8 @@ def post(store, parts, body, headers):
         case ["rehearsals", item, "seal"]:
             object_fields(body(), ())
             return imprints.seal(store, number(item))
+        case ["imprints", item, "spotcheck"]:
+            return spotcheck.create(store, number(item), body())
         case ["lanes"]:
             return lanes.create(store, body())
         case ["lanes", lane, "activate"]:

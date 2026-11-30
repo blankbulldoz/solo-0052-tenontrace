@@ -63,6 +63,18 @@
         <div class="actions"><button id="activate">切换</button><button id="rollback" class="secondary">回退前驱</button></div>
         <div id="lane-events"></div>
       </section>
+      <section id="spotchecks" class="panel" aria-labelledby="spotcheck-title">
+        <header><h2 id="spotcheck-title">离线抽查</h2></header>
+        <div class="stack">
+          <p class="meta">从封存证据导出可脱离工作台核验的父子行材料，按复合键限定抽查范围。</p>
+          <label for="spot-imprint">封存候选</label><select id="spot-imprint"></select>
+          <label for="spot-table">根表</label><input id="spot-table" value="heat_cell" required pattern="[a-z][a-z0-9_]{0,39}">
+          <label for="spot-keys">根表复合键（JSON 数组，每项为一条复合键）</label>
+          <textarea id="spot-keys" spellcheck="false" autocomplete="off" placeholder='例如 [["r04", 3], ["s12", 4]]'></textarea>
+          <button id="spot-export" type="button">导出抽查包</button>
+          <div id="spot-result"></div>
+        </div>
+      </section>
     </div>
   </main>
 </body>

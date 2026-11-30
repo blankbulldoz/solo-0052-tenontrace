@@ -1,7 +1,22 @@
 import hashlib
 
 from .rows import read_rows
-from .wire import digest, encode, row_key
+from .wire import decode_scalar, digest, encode, row_key, scalar
+
+
+def row_hash(values):
+    """Stable SHA-256 over one row's canonical scalar encoding."""
+    return digest(row_key(values).encode())
+
+
+def wire_row(values):
+    """Encode native SQLite values into the portable [kind, value] wire form."""
+    return [scalar(value) for value in values]
+
+
+def native_row(wire_values):
+    """Inverse of wire_row: rebuild native Python values for hashing."""
+    return [decode_scalar(item) for item in wire_values]
 
 
 class RowEvidence:

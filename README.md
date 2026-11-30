@@ -29,9 +29,32 @@
 | 凭证、对照、封存 | `GET /api/rehearsals/{编号}`，`GET /api/rehearsals/compare?left=1&right=2`，`POST /api/rehearsals/{编号}/seal` |
 | 封存凭证和候选下载 | `GET /api/imprints/{编号}` 及其 `/image` |
 | 通道、切换、回退 | `POST /api/lanes`，`GET /api/lanes/{名称}` 及其 `/image`，`POST /api/lanes/{名称}/activate` 或 `/rollback` |
+| 离线抽查导出 | `POST /api/imprints/{编号}/spotcheck` |
 
 上传用 `application/vnd.sqlite3` 原始文件字节，其余写接口用 `application/json`。样例、演练和封存接受 `{}`。创建通道接收 `name` 和 `source`，切换接收 `generation` 和 `imprint`，回退接收 `generation`。通道代数冲突返回 409。演练阻塞也返回已保存的凭证，其 `receipt.status` 为 `blocked`，且 `candidate` 为空。历史、目录列表保留最近 100 条供工作台检索，记录编号及摘要的直接入口仍可访问。
 
+## 离线抽查
+
+总部在附件受限的情况下，只需要带走指定炉格的父子行材料。抽查从**封存时固定的证据**出发，不依赖工作台或控制库：
+
+1. 对某个封存编号调用 `POST /api/imprints/{编号}/spotcheck`，请求体给出根表 `root_table` 和根表复合键清单 `keys`，例如 `{"root_table":"heat_cell","keys":[["r04",3],["s12",4]]}`。同一份封存可以在不同日子用不同复合键反复抽查，每次得到独立的 JSON 抽查包。
+2. 抽查范围是请求根键沿声明外键可达的全部父子行；外键列为 NULL 的行不可达，因此不会进入范围。包里每张表只携带范围内的完整行（含 BLOB 与部分 NULL 列），但附带该表在封存候选中的**全部行哈希**、范围哈希和表结构定义。
+3. 审核端只收到相关父子行，仍可凭封存凭证中的 `content_sha256`、`rows`、`schema_sha256` 重算并证明：每个收到的行都属于原候选（成员性），且该范围没有漏掉检测行（范围完整性 + 外键闭包）。
+
+离线核验只需标准库，读取抽查包文件本身：
+
+```
+python3 -m tenontrace.spotcheck_cli verify 抽查包.json
+python3 -m tenontrace.spotcheck_cli verify 抽查包.json --json
+```
+
+通过时退出码为 0，失败为 1。两类常见破坏会被区分：
+
+- 删掉范围内的子行：核验报 `scope_missing`（范围声明了该行，但审核端收不到对应封存行）。
+- 把某个子行换成别的炉格的同类型值或改写取值：核验报 `row_unknown`（重算的行哈希不在封存行哈希集合内），若同时破坏外键闭包还会报 `scope_closure`。
+
+`python3 -m examples.walkthrough spotcheck` 用含多个炉格、部分 NULL 外键和 BLOB 的样例候选，演示同一封存的两次抽查、删除子行与替换取值两种失败，并直接调用离线命令行核验。
+
 ## 复现与边界
 
-`python3 -m compileall -q tenontrace examples` 编译检查。运行 `python3 -m examples.walkthrough rehearse` 可观察通过结果、转换错误、目标唯一性冲突和实际外键失败。`python3 -m examples.walkthrough history` 驱动两次并发切换请求、回退并重启服务查看持久化履历。其他演示入口见 `.project-runtime.json`。这些操作都在临时控制库中运行。自动化测试套件延后。
+`python3 -m compileall -q tenontrace examples` 编译检查。运行 `python3 -m examples.walkthrough rehearse` 可观察通过结果、转换错误、目标唯一性冲突和实际外键失败。`python3 -m examples.walkthrough history` 驱动两次并发切换请求、回退并重启服务查看持久化履历。`python3 -m examples.walkthrough spotcheck` 演示同一封存两次离线抽查，以及删除子行与替换取值的两类核验失败。其他演示入口见 `.project-runtime.json`。这些操作都在临时控制库中运行。自动化测试套件延后。

@@ -42,3 +42,24 @@ def scalar(value):
 
 def row_key(row):
     return encode([scalar(value) for value in row])
+
+
+def decode_scalar(item):
+    """Rebuild a native value from the portable [kind, value] wire form."""
+    require(isinstance(item, list) and len(item) == 2, "scalar", "需要 [类型, 值] 形式的字段。")
+    kind, value = item
+    if kind == "null":
+        require(value is None, "scalar", "空值字段的取值须为空。")
+        return None
+    if kind == "integer":
+        require(type(value) is str, "scalar", "整数字段需要文本编码。")
+        return int(value)
+    if kind == "real":
+        require(type(value) is str, "scalar", "实数字段需要十六进制文本编码。")
+        return float.fromhex(value)
+    if kind == "text":
+        require(type(value) is str, "scalar", "文本字段需要字符串值。")
+        return value
+    require(kind == "blob", "scalar", "不支持该字段类型。")
+    require(type(value) is str, "scalar", "二进制字段需要 base64 文本。")
+    return base64.b64decode(value, validate=True)

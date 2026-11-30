@@ -1,6 +1,9 @@
 """Exercise the installed workbench against its synthetic database pair."""
 import argparse
+import copy
 import json
+import subprocess
+import sys
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from pathlib import Path
@@ -13,8 +16,9 @@ from tenontrace.control import Control
 from tenontrace.engine import image_connection
 from tenontrace.http import make_server
 from tenontrace.sample_data import raw_example
+from tenontrace.spotcheck import verify as verify_pack
 from tenontrace.store import Store
-from tenontrace.wire import digest
+from tenontrace.wire import digest, encode
 
 
 @contextmanager
@@ -244,17 +248,90 @@ def workspace(base):
     return {"lists": list(after), "imprint": exported["id"], "lane": lane["name"]}
 
 
+def spotcheck(base, outdir):
+    """离线抽查：同一封存、不同日子抽查不同复合键，并区分两类失败。"""
+    out = Path(outdir)
+    sealed = seal(base)
+    imprint = sealed["id"]
+    endpoint = f"/api/imprints/{imprint}/spotcheck"
+
+    def export(name, keys):
+        pack = request(base, endpoint, {"root_table": "heat_cell", "keys": keys})
+        path = out / name
+        path.write_text(json.dumps(pack, ensure_ascii=False, indent=2), encoding="utf-8")
+        return pack, path
+
+    # 多个炉格、含 NULL 外键与 BLOB 的候选：抽查两个炉格。
+    first, first_path = export("spotcheck-a.json", [["r04", 3], ["s12", 4]])
+    # 同一封存、另一天只抽查另一个复合键。
+    second, second_path = export("spotcheck-b.json", [["r04", 4]])
+    assert first["imprint"] == second["imprint"] == imprint
+    assert first["candidate_sha256"] == sealed["checksum"]
+    scope_a = {t["table"]: t for t in first["tables"]}
+    # 父炉格 2 行；可达锭样 401/403（404 的 NULL 外键不可达，被排除）；化验行全部 3 行。
+    assert {t["table"]: t["scope_count"] for t in first["tables"]} == {
+        "heat_cell": 2, "cast_piece": 2, "assay_log": 3}
+    assert {t["table"]: t["scope_count"] for t in second["tables"]} == {
+        "heat_cell": 1, "cast_piece": 1, "assay_log": 0}
+    # 只交付范围内父子行，但每表附带全表行哈希，证明范围外没有漏掉检测行。
+    piece = scope_a["cast_piece"]
+    assert len(piece["rows"]) == 2 and len(piece["row_hashes"]) == 4
+    assert any(cell[0] == "blob" for row in piece["rows"] for cell in row)
+    assert verify_pack(copy.deepcopy(first))["status"] == "passed"
+    assert verify_pack(copy.deepcopy(second))["status"] == "passed"
+
+    def repack(pack):
+        pack["pack_sha256"] = digest(encode(
+            {k: v for k, v in pack.items() if k != "pack_sha256"}).encode())
+        return pack
+
+    def codes(pack):
+        return sorted({finding["code"] for finding in verify_pack(copy.deepcopy(pack))["findings"]})
+
+    # 失败一：删掉一个子行（化验检测行）。
+    removed = copy.deepcopy(first)
+    assay = next(t for t in removed["tables"] if t["table"] == "assay_log")
+    assay["rows"].pop(0)
+    assert codes(repack(removed)) == ["scope_missing"]
+
+    # 失败二：把同一子行换成别的炉格的同类型值（改化验读数，serial 保持可引用）。
+    swapped = copy.deepcopy(first)
+    target = next(t for t in swapped["tables"] if t["table"] == "assay_log")
+    reading_col = [f["name"] for f in target["definition"]["columns"]].index("reading")
+    target["rows"][0][reading_col] = ["integer", "7"]
+    assert "row_unknown" in codes(repack(swapped))
+
+    # 离线命令行只读取包文件本身，不接触工作台。
+    for path, expect in ((first_path, 0), (second_path, 0)):
+        run = subprocess.run([sys.executable, "-m", "tenontrace.spotcheck_cli", "verify", str(path)],
+                             cwd=Path(__file__).resolve().parents[1], capture_output=True, text=True)
+        assert run.returncode == expect, run.stdout + run.stderr
+    bad_path = out / "spotcheck-tampered.json"
+    bad_path.write_text(json.dumps(swapped, ensure_ascii=False), encoding="utf-8")
+    run = subprocess.run([sys.executable, "-m", "tenontrace.spotcheck_cli", "verify", str(bad_path), "--json"],
+                         cwd=Path(__file__).resolve().parents[1], capture_output=True, text=True)
+    assert run.returncode == 1 and "row_unknown" in run.stdout
+    return {"imprint": imprint, "packs": [first_path.name, second_path.name],
+            "scoped": {t["table"]: t["scope_count"] for t in first["tables"]},
+            "delete_codes": codes(removed), "swap_codes": codes(swapped)}
+
+
 FLOWS = {f.__name__: f for f in (register, catalog, freeze, impact, rehearse, compare, seal, download, activate, rollback, history, workspace)}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("flow", choices=FLOWS)
+    parser.add_argument("flow", choices=list(FLOWS) + ["spotcheck"])
     flow = parser.parse_args().flow
     with TemporaryDirectory(prefix="tenon-walkthrough-") as tmp:
         state = Path(tmp) / "control.sqlite"
         with workbench(state) as base:
-            result = rollback(base) if flow == "history" else FLOWS[flow](base)
+            if flow == "spotcheck":
+                result = spotcheck(base, tmp)
+            elif flow == "history":
+                result = rollback(base)
+            else:
+                result = FLOWS[flow](base)
         if flow == "history":
             with workbench(state) as base:
                 result = history(base)
