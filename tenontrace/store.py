@@ -9,6 +9,27 @@ def put_image(db, expected, data):
     db.execute("INSERT OR IGNORE INTO image VALUES (?, ?)", (expected, data))
 
 
+def blueprint_record(db, identity):
+    return wanted(
+        db,
+        "SELECT b.id,b.source,b.plan,b.impact,b.created,c.title AS source_title,c.created AS source_created "
+        "FROM blueprint b LEFT JOIN cartridge c ON c.digest=b.source WHERE b.id=?",
+        (identity,),
+    )
+
+
+def rehearsal_record(db, identity):
+    return wanted(
+        db,
+        "SELECT r.id,r.blueprint,r.candidate,r.receipt,r.created,"
+        "b.source AS source,json_extract(b.plan,'$.title') AS plan_title,"
+        "c.title AS source_title "
+        "FROM rehearsal r LEFT JOIN blueprint b ON b.id=r.blueprint "
+        "LEFT JOIN cartridge c ON c.digest=b.source WHERE r.id=?",
+        (identity,),
+    )
+
+
 class Store:
     def __init__(self, control):
         self.control = control
@@ -37,16 +58,22 @@ class Store:
 
     def blueprint(self, identity):
         with self.control.connection() as db:
-            return wanted(db, "SELECT * FROM blueprint WHERE id=?", (identifier(identity),))
+            return blueprint_record(db, identifier(identity))
 
     def add_blueprint(self, plan, impact):
         with self.control.connection(write=True) as db:
             cur = db.execute("INSERT INTO blueprint(source,plan,impact) VALUES (?,?,?)", (plan["source"], encode(plan), encode(impact)))
-            return wanted(db, "SELECT * FROM blueprint WHERE id=?", (cur.lastrowid,))
+            return blueprint_record(db, cur.lastrowid)
 
     def rehearsal(self, identity):
         with self.control.connection() as db:
-            return wanted(db, "SELECT * FROM rehearsal WHERE id=?", (identifier(identity),))
+            return rehearsal_record(db, identifier(identity))
+
+    def rehearsals_for(self, blueprint):
+        with self.control.connection() as db:
+            return [rehearsal_record(db, row["id"]) for row in db.execute(
+                "SELECT id FROM rehearsal WHERE blueprint=? ORDER BY id DESC LIMIT ?",
+                (identifier(blueprint), MAX_LIST))]
 
     def add_rehearsal(self, blueprint, receipt, data):
         with self.control.connection(write=True) as db:
@@ -55,7 +82,7 @@ class Store:
                 put_image(db, candidate, data)
             cur = db.execute("INSERT INTO rehearsal(blueprint,candidate,receipt) VALUES (?,?,?)",
                              (blueprint, candidate, encode(receipt)))
-            return wanted(db, "SELECT * FROM rehearsal WHERE id=?", (cur.lastrowid,))
+            return rehearsal_record(db, cur.lastrowid)
 
     def overview(self):
         with self.control.connection() as db:
@@ -64,12 +91,22 @@ class Store:
                     "SELECT digest,title,created,json_extract(catalog,'$.total_rows') AS total_rows "
                     "FROM cartridge ORDER BY rowid DESC LIMIT ?", (MAX_LIST,))],
                 "blueprints": [dict(r) for r in db.execute(
-                    "SELECT id,source,created,json_extract(plan,'$.title') AS title "
-                    "FROM blueprint ORDER BY id DESC LIMIT ?", (MAX_LIST,))],
+                    "SELECT b.id,b.source,b.created,json_extract(b.plan,'$.title') AS title,"
+                    "c.title AS source_title,json_extract(b.impact,'$.rows_copied') AS rows_copied "
+                    "FROM blueprint b LEFT JOIN cartridge c ON c.digest=b.source "
+                    "ORDER BY b.id DESC LIMIT ?", (MAX_LIST,))],
                 "rehearsals": [dict(r) for r in db.execute(
-                    "SELECT id,blueprint,candidate,created,json_extract(receipt,'$.status') AS status "
-                    "FROM rehearsal ORDER BY id DESC LIMIT ?", (MAX_LIST,))],
+                    "SELECT r.id,r.blueprint,r.candidate,r.created,b.source AS source,"
+                    "json_extract(r.receipt,'$.status') AS status,"
+                    "json_extract(b.plan,'$.title') AS plan_title,c.title AS source_title "
+                    "FROM rehearsal r LEFT JOIN blueprint b ON b.id=r.blueprint "
+                    "LEFT JOIN cartridge c ON c.digest=b.source "
+                    "ORDER BY r.id DESC LIMIT ?", (MAX_LIST,))],
                 "imprints": [dict(r) for r in db.execute(
-                    "SELECT id,rehearsal,checksum,created FROM imprint ORDER BY id DESC LIMIT ?", (MAX_LIST,))],
+                    "SELECT i.id,i.rehearsal,i.checksum,i.created,b.source AS source,"
+                    "json_extract(b.plan,'$.title') AS plan_title,c.title AS source_title "
+                    "FROM imprint i JOIN rehearsal r ON r.id=i.rehearsal "
+                    "JOIN blueprint b ON b.id=r.blueprint JOIN cartridge c ON c.digest=b.source "
+                    "ORDER BY i.id DESC LIMIT ?", (MAX_LIST,))],
                 "lanes": [dict(r) for r in db.execute("SELECT * FROM lane ORDER BY name LIMIT ?", (MAX_LIST,))],
             }

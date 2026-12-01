@@ -16,7 +16,6 @@ from tenontrace.sample_data import raw_example
 from tenontrace.store import Store
 from tenontrace.wire import digest
 
-
 @contextmanager
 def workbench(state):
     with make_server("127.0.0.1", 0, Store(Control(state)), quiet=True) as server:
@@ -29,8 +28,8 @@ def workbench(state):
             thread.join()
 
 
-def request(base, path, data=None, *, expected=200, raw=False):
-    headers = {}
+def request(base, path, data=None, *, expected=200, raw=False, headers=None):
+    headers = dict(headers or {})
     if isinstance(data, dict):
         data = json.dumps(data).encode()
         headers["Content-Type"] = "application/json"
@@ -244,7 +243,102 @@ def workspace(base):
     return {"lists": list(after), "imprint": exported["id"], "lane": lane["name"]}
 
 
-FLOWS = {f.__name__: f for f in (register, catalog, freeze, impact, rehearse, compare, seal, download, activate, rollback, history, workspace)}
+def tabs(base):
+    """Review a frozen plan while a colleague registers a new mirror.
+
+    The review tab must keep pointing at the frozen old digest even after the
+    new source lands; drafting against the new digest must bind writes to it,
+    reject the old digest, and cannot mix the two catalogues. Duplicate uploads
+    stay one record, while the true mirror is a second, distinct registration.
+    """
+    old = demo(base)
+    old_digest = old["cartridge"]["digest"]
+    old_plan = plan(base)  # frozen against the old digest
+
+    # Same bytes uploaded again is still the same registration.
+    again = request(base, "/api/cartridges", raw_example())
+    assert again["digest"] == old_digest
+
+    # A genuine mirror: same schema, one re-weighed row, different bytes.
+    mirror = request(base, "/api/example/mirror", {})
+    new_digest = mirror["cartridge"]["digest"]
+    assert new_digest != old_digest
+    assert mirror["blueprint"]["source"] == new_digest
+
+    # Review tab: deep link by frozen plan keeps resolving the old identity.
+    reviewed = request(base, f"/api/blueprints/{old_plan['id']}")
+    assert reviewed["source"] == old_digest and reviewed["source_title"] == "炉位与锭样快照"
+    catalog_old = request(base, f"/api/cartridges/{reviewed['source']}")
+    assert catalog_old["digest"] == old_digest
+    rows_old = request(base, f"/api/cartridges/{old_digest}/rows/ingot")
+    assert rows_old["rows"][0][3] == ["text", "1250"]
+
+    # The two catalogues are kept apart: the mirror changed a row, not a schema.
+    catalog_new = request(base, f"/api/cartridges/{new_digest}")
+    rows_new = request(base, f"/api/cartridges/{new_digest}/rows/ingot")
+    assert rows_new["rows"][0][3] == ["text", "2222"]
+    assert catalog_new["digest"] == new_digest
+    assert [t["name"] for t in catalog_old["catalog"]["tables"]] == [t["name"] for t in catalog_new["catalog"]["tables"]]
+
+    # Interleaved catalogue reads never cross over: each digest's columns come
+    # from that digest's own tables, and the frozen plan keeps its own source.
+    for _ in range(2):
+        assert request(base, f"/api/cartridges/{old_digest}")["digest"] == old_digest
+        assert request(base, f"/api/blueprints/{old_plan['id']}")["source"] == old_digest
+        assert request(base, f"/api/cartridges/{new_digest}")["digest"] == new_digest
+
+    # A draft still carrying the old digest cannot freeze against the new tab.
+    stale = mirror["blueprint"].copy()
+    stale["source"] = old_digest
+    rejected = request(base, "/api/blueprints", stale,
+                       headers={"X-Tenon-Source": new_digest}, expected=409)
+    assert rejected["error"]["code"] == "source_binding"
+
+    # Bound to the new identity, the new plan freezes and rehearses on the mirror.
+    drafted = request(base, "/api/blueprints", mirror["blueprint"],
+                      headers={"X-Tenon-Source": new_digest})
+    assert drafted["source"] == new_digest
+    rehearsal = request(base, f"/api/blueprints/{drafted['id']}/rehearse", {},
+                        headers={"X-Tenon-Source": new_digest})
+    assert rehearsal["receipt"]["status"] == "passed"
+    assert rehearsal["source"] == new_digest
+    assert request(base, f"/api/rehearsals/{rehearsal['id']}")["source_title"] == "锭样快照 · 换镜像"
+
+    # The old plan's rehearsal still belongs to the old digest and cannot be
+    # moved onto the new source by a mislabelled request.
+    old_run = request(base, f"/api/blueprints/{old_plan['id']}/rehearse", {})
+    refused = request(base, f"/api/rehearsals/{old_run['id']}/seal", {},
+                      headers={"X-Tenon-Source": new_digest}, expected=409)
+    assert refused["error"]["code"] == "source_binding"
+    sealed = request(base, f"/api/rehearsals/{old_run['id']}/seal", {},
+                     headers={"X-Tenon-Source": old_digest})
+    assert sealed["certificate"]["source"] == old_digest
+
+    # A review deep link reopened after the new source exists still resolves the
+    # old plan, its old source and only its own rehearsals.
+    reopened = request(base, f"/api/blueprints/{old_plan['id']}")
+    assert reopened["source"] == old_digest
+    assert all(run["source"] == old_digest for run in reopened["rehearsals"])
+    assert reopened["rehearsals"][0]["id"] == old_run["id"]
+    mirror_plan = request(base, f"/api/blueprints/{drafted['id']}")
+    assert mirror_plan["source"] == new_digest
+    assert all(run["source"] == new_digest for run in mirror_plan["rehearsals"])
+
+    # A lane opened from a pinned tab carries the same identity, and a write
+    # claiming the other source is refused before it can change anything.
+    lane = request(base, "/api/lanes", {"name": "mirror_lane", "source": new_digest},
+                   headers={"X-Tenon-Source": new_digest})
+    assert lane["origin"] == new_digest
+    refused_lane = request(base, "/api/lanes", {"name": "other_lane", "source": old_digest},
+                           headers={"X-Tenon-Source": new_digest}, expected=409)
+    assert refused_lane["error"]["code"] == "source_binding"
+    assert request(base, "/api/lanes/other_lane", expected=404)["error"]["code"] == "not_found"
+
+    return {"old": old_digest, "new": new_digest, "review": reopened["id"],
+            "drafted": drafted["id"], "sealed": sealed["id"], "lane": lane["name"]}
+
+
+FLOWS = {f.__name__: f for f in (register, catalog, freeze, impact, rehearse, compare, seal, download, activate, rollback, history, workspace, tabs)}
 
 
 def main():

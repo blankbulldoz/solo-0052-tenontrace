@@ -58,6 +58,14 @@
     {
       "workflow_id": "workspace",
       "command": "python3 -m examples.walkthrough workspace"
+    },
+    {
+      "workflow_id": "tabs",
+      "command": "python3 -m examples.walkthrough tabs"
+    },
+    {
+      "workflow_id": "tabs-ui",
+      "command": "node examples/two_tabs.mjs && node examples/two_tabs_dom.mjs && python3 examples/two_tabs_live.py"
     }
   ]
 }

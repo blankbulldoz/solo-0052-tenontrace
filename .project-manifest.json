@@ -6,11 +6,13 @@
       "id": "http",
       "path": "tenontrace/http.py",
       "source_paths": [
-        "tenontrace/http.py",
         "tenontrace/api.py",
+        "tenontrace/binding.py",
+        "tenontrace/http.py",
         "tenontrace/pages.py",
-        "tenontrace/templates/workbench.html",
-        "tenontrace/static/workspace.js"
+        "tenontrace/static/route.js",
+        "tenontrace/static/workspace.js",
+        "tenontrace/templates/workbench.html"
       ],
       "responsibility": "核对请求数据类型、入口与浏览器读取"
     },
@@ -311,9 +313,11 @@
       "name": "工作区浏览",
       "entry": "GET / 与 GET /api/workspace",
       "steps": [
-        "独立页面访问",
-        "工作区摘要从控制库读取并按类型呈现",
-        "空区和已登记都可读"
+        "按 URL 片段区分复查（#/review/{计划}）与起草（#/draft/{摘要}）",
+        "复查标签页把查询与深链接固定在计划冻结来源",
+        "起草标签页的写操作显式绑定新来源摘要",
+        "工作区摘要从控制库读取并按身份命名",
+        "请求乱序到达时只渲染当前身份"
       ],
       "module_ids": [
         "http",
@@ -322,9 +326,32 @@
         "pointer",
         "control"
       ],
-      "success": "能看到来源、计划、两份演练、封存和通道",
-      "failure": "空控制库返回空集合，保留局部操作入口",
-      "verification": "python3 -m examples.walkthrough workspace"
+      "success": "两个标签页各自复查旧计划、起草新计划，刷新后仍可辨认依赖",
+      "failure": "来源未变而摘不同则拒绝写；跨来源的目录与凭证不混排",
+      "verification": "python3 -m examples.walkthrough tabs"
+    },
+    {
+      "id": "tabs",
+      "name": "两个标签页复查与起草",
+      "entry": "GET /#/review/{计划} 与 GET /#/draft/{摘要}",
+      "steps": [
+        "按字节登记来源并区分重复登记与真正换镜像",
+        "复查标签页按计划冻结来源读取目录、样本与凭证",
+        "起草标签页把冻结、演练、封存与开通通道绑定到新摘要",
+        "写操作携带 X-Tenon-Source 并由服务端核对",
+        "乱序响应按票据丢弃，不混排两个来源"
+      ],
+      "module_ids": [
+        "http",
+        "catalog",
+        "plan",
+        "release",
+        "pointer",
+        "control"
+      ],
+      "success": "旧计划复查与新计划起草各在自己标签页，刷新后依赖不变",
+      "failure": "声明摘要与绑定身份不符返回 409 source_binding",
+      "verification": "python3 -m examples.walkthrough tabs && python3 examples/two_tabs_live.py"
     }
   ],
   "complexity": {

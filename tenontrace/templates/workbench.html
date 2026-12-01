@@ -11,7 +11,8 @@
   <header class="topbar">
     <a class="brand" href="/" aria-label="榫谱首页"><span class="mark" aria-hidden="true">榫</span> 榫谱</a>
     <span class="top-label">SQLite 模式迁移</span>
-    <button id="example" class="quiet" type="button">载入锭样示例</button>
+    <button id="example" class="quiet" type="button">登记锭样示例（旧镜像）</button>
+    <button id="mirror" class="quiet" type="button">登记换镜像样例</button>
   </header>
   <main>
     <div class="workspace-title">
@@ -21,24 +22,55 @@
       </nav>
     </div>
     <p id="feedback" aria-live="polite" hidden></p>
+    <div id="identity" class="identity" hidden>
+      <div class="identity-head">
+        <span id="mode-badge" class="badge">工作区</span>
+        <strong id="identity-title"></strong>
+      </div>
+      <code id="identity-digest" class="code"></code>
+      <div id="identity-links" class="links"></div>
+    </div>
+    <p id="identity-note" class="meta" hidden></p>
+
+    <section id="directory" class="panel" aria-labelledby="directory-title">
+      <header><h2 id="directory-title">工作区目录</h2><span class="count">来源、冻结计划与封存制品</span></header>
+      <div class="directory-grid">
+        <div>
+          <h3>来源登记</h3>
+          <p class="meta">同一字节只登记一次；换镜像会产生新的摘要。</p>
+          <div id="source-list" class="list"></div>
+        </div>
+        <div>
+          <h3>冻结计划</h3>
+          <p class="meta">每个计划永久绑定一个来源摘要。</p>
+          <div id="plan-list" class="list"></div>
+        </div>
+      </div>
+      <form id="upload" class="stack">
+        <label for="snapshot">导入自己的 SQLite 快照</label>
+        <input id="snapshot" type="file" required accept=".sqlite,.sqlite3,.db,application/vnd.sqlite3">
+        <button>登记快照并起草</button>
+      </form>
+    </section>
+
     <div class="workbench">
       <section id="cartridges" class="panel rail" aria-labelledby="cartridge-title">
         <header><h2 id="cartridge-title">来源数据库</h2><span id="source-count" class="count">0</span></header>
-        <form id="upload" class="stack">
-          <label for="snapshot">导入 SQLite 快照</label>
-          <input id="snapshot" type="file" required accept=".sqlite,.sqlite3,.db,application/vnd.sqlite3">
-          <button>登记快照</button>
-        </form>
         <label for="source">当前来源</label><select id="source"></select>
-        <div id="catalog" class="list"></div>
         <div id="cartridge-links" class="links"></div>
+        <div id="catalog" class="list"></div>
       </section>
       <section id="blueprints" class="panel editor" aria-labelledby="blueprint-title">
         <header><h2 id="blueprint-title">迁移计划</h2><span id="plan-state" class="count">待登记</span></header>
+        <p id="plan-binding" class="binding" hidden></p>
         <label for="plan">目标表、键与列投影（JSON）</label>
-        <textarea id="plan" spellcheck="false" autocomplete="off" placeholder="载入锭样示例，或按项目说明填写目标结构。"></textarea>
-        <div class="actions"><button id="register-plan">冻结计划</button><button id="run" class="secondary">运行演练</button></div>
-        <label for="plans">已冻结计划</label><select id="plans"></select>
+        <textarea id="plan" spellcheck="false" autocomplete="off" placeholder="从来源起草，或在目录中复查已冻结计划。"></textarea>
+        <div class="actions" id="plan-actions">
+          <button id="rebind" class="secondary" type="button">绑定到本标签页来源</button>
+          <button id="register-plan">冻结计划</button>
+          <button id="run" class="secondary">运行演练</button>
+        </div>
+        <label for="plans">本标签页可用的已冻结计划</label><select id="plans"></select>
         <div id="impact"></div>
       </section>
       <section id="rehearsals" class="panel" aria-labelledby="rehearsal-title">

@@ -1,5 +1,9 @@
 export const el = id => document.getElementById(id);
 
+export function bound(identity, options = {}) {
+  return identity ? {...options, headers: {...(options.headers || {}), 'X-Tenon-Source': identity}} : options;
+}
+
 export async function request(path, options = {}) {
   const response = await fetch(`/api/${path}`, options);
   const body = await response.json();
@@ -12,8 +16,14 @@ export async function request(path, options = {}) {
   return body;
 }
 
-export function post(path, body = {}) {
-  return request(path, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+export function post(path, body = {}, identity = null) {
+  return request(path, bound(identity, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)}));
+}
+
+export function upload(path, file, identity = null) {
+  return request(path, bound(identity, {
+    method: 'POST', headers: {'Content-Type': 'application/vnd.sqlite3', 'X-Tenon-Title': file.name}, body: file,
+  }));
 }
 
 export function element(tag, text, className) {
@@ -31,7 +41,9 @@ export function feedback(message, error = false) {
 }
 
 export function action(target, event, work) {
-  el(target).addEventListener(event, async e => {
+  const node = typeof target === 'string' ? el(target) : target;
+  if (!node) return;
+  node.addEventListener(event, async e => {
     e.preventDefault();
     const control = e.submitter || e.currentTarget;
     const managesDisabled = 'disabled' in control;
@@ -48,7 +60,7 @@ export function action(target, event, work) {
 }
 
 export function options(id, rows, value, title, empty) {
-  const node = el(id);
+  const node = typeof id === 'string' ? el(id) : id;
   const current = node.value;
   const items = rows.map(row => new Option(title(row), value(row)));
   node.replaceChildren(new Option(empty, ''), ...items);

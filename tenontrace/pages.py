@@ -4,6 +4,7 @@ ASSETS = {
     "/static/workspace.css": "text/css",
     "/static/workspace.js": "text/javascript",
     "/static/http.js": "text/javascript",
+    "/static/route.js": "text/javascript",
     "/static/panels.js": "text/javascript",
     "/static/lane.js": "text/javascript",
 }

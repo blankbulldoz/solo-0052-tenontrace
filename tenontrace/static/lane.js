@@ -1,16 +1,20 @@
 import {action, el, element, feedback, link, post, request} from './http.js';
 import {grid} from './panels.js';
 
-export function wireLane(refresh) {
+export function wireLane(refresh, identityOf = () => null) {
   let state;
+  let turn = 0;
   async function show() {
     const selected = el('lane-select').value;
+    const ticket = ++turn;
     state = undefined;
     el('lane-current').replaceChildren();
     el('lane-events').replaceChildren();
     if (!selected) return;
     const result = await request(`lanes/${selected}`);
-    if (el('lane-select').value !== selected) return;
+    // A late answer for a previously selected lane must not paint over the
+    // current one, and must not become the state the next write is based on.
+    if (ticket !== turn || el('lane-select').value !== selected) return;
     state = result.lane;
     el('lane-current').append(element('p', `第 ${state.generation} 代 · ${state.active}`, 'code'),
       link('下载当前镜像', `/api/lanes/${selected}/image`));
@@ -23,7 +27,7 @@ export function wireLane(refresh) {
   action('add-lane', 'submit', async () => {
     const source = el('source').value;
     if (!source) throw new Error('请先选择来源。');
-    const lane = await post('lanes', {name: el('lane-name').value, source});
+    const lane = await post('lanes', {name: el('lane-name').value, source}, identityOf());
     await refresh();
     el('lane-select').value = lane.name;
     await show();
