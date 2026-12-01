@@ -1,4 +1,4 @@
-from . import blueprints, cartridges, imprints, lanes, rehearsal, receipts, sample_data
+from . import blueprints, cartridges, imprints, lane_compare, lanes, rehearsal, receipts, sample_data
 from .errors import DomainError, require
 from .shapes import object_fields
 from .wire import pretty
@@ -32,6 +32,11 @@ def get(store, parts, query):
             return imprints.view(store, number(item))
         case ["imprints", item, "image"]:
             return download(store, imprints.view(store, number(item))["checksum"])
+        case ["lanes", "compare"] if "left" in query or "right" in query:
+            left = query.get("left", [""])[0]
+            right = query.get("right", [""])[0]
+            require(left and right, "lane_compare_args", "需要同时指定两条通道的 left 与 right。")
+            return lane_compare.compare(store, left, right)
         case ["lanes", lane]:
             return lanes.history(store, lane)
         case ["lanes", lane, "image"]:

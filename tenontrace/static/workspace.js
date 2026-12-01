@@ -15,6 +15,7 @@ async function refresh() {
   options('runs', overview.rehearsals, r => r.id, r => `${r.id} · 计划 ${r.blueprint} · ${statusName(r.status)}`, '选择凭证');
   options('compare-to', overview.rehearsals.filter(r => r.status === 'passed'), r => r.id, r => `凭证 ${r.id}`, '选择对照凭证');
   options('lane-select', overview.lanes, r => r.name, r => r.name, '选择通道');
+  options('lane-compare-to', overview.lanes, r => r.name, r => r.name, '选择另一条通道');
   options('imprint-select', overview.imprints, r => r.id, r => `封存 ${r.id} · ${r.checksum.slice(0, 12)}`, '选择候选');
 }
 

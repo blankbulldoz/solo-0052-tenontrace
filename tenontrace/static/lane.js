@@ -1,5 +1,5 @@
 import {action, el, element, feedback, link, post, request} from './http.js';
-import {grid} from './panels.js';
+import {grid, laneComparison} from './panels.js';
 
 export function wireLane(refresh) {
   let state;
@@ -46,4 +46,11 @@ export function wireLane(refresh) {
     await change('activate', {imprint});
   });
   action('rollback', 'click', () => change('rollback', {}));
+  action('lane-compare', 'click', async () => {
+    const lane = el('lane-select').value;
+    const other = el('lane-compare-to').value;
+    if (!lane || !other) throw new Error('请选择两条通道。');
+    if (lane === other) throw new Error('请选择另一条通道。');
+    laneComparison(await request(`lanes/compare?left=${encodeURIComponent(lane)}&right=${encodeURIComponent(other)}`));
+  });
 }

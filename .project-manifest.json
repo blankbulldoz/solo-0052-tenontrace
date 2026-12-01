@@ -95,6 +95,16 @@
         "tenontrace/static/lane.js"
       ],
       "responsibility": "以代数和来源前置条件维护活动镜像"
+    },
+    {
+      "id": "history_compare",
+      "path": "tenontrace/lane_compare.py",
+      "source_paths": [
+        "tenontrace/lane_compare.py",
+        "tenontrace/static/lane.js",
+        "tenontrace/static/panels.js"
+      ],
+      "responsibility": "在同一读视图内对照两条通道的历史节点并归因差异"
     }
   ],
   "workflows": [
@@ -325,6 +335,26 @@
       "success": "能看到来源、计划、两份演练、封存和通道",
       "failure": "空控制库返回空集合，保留局部操作入口",
       "verification": "python3 -m examples.walkthrough workspace"
+    },
+    {
+      "id": "lane_compare",
+      "name": "对比两条通道的履历",
+      "entry": "GET /api/lanes/compare?left={名称}&right={名称}",
+      "steps": [
+        "同一读视图读取两条通道及事件",
+        "为每个历史节点计算完整路径标识",
+        "区分共同候选、共享节点与分叉",
+        "按代数对齐并把差异归因到方案、来源或通道动作"
+      ],
+      "module_ids": [
+        "http",
+        "pointer",
+        "control",
+        "release"
+      ],
+      "success": "同一封存起步的两条通道能分辨共同候选、真正共享节点、分叉回访和差异来源",
+      "failure": "同名或缺失通道被拒；截断窗口明示而不冒充完整共享历史",
+      "verification": "python3 -m examples.walkthrough lane_compare"
     }
   ],
   "complexity": {

@@ -230,6 +230,60 @@ def history(base):
     return {"generation": result["lane"]["generation"], "steps": len(result["events"])}
 
 
+def variant_plan(draft):
+    draft["title"] = "锭样库变体"
+
+
+def open_second_candidate(base, draft):
+    entry = run(base, draft)
+    return request(base, f"/api/rehearsals/{entry['id']}/seal", {})
+
+
+def lane_compare(base):
+    exported = seal(base)
+    source = exported["certificate"]["source"]
+    alternate = open_second_candidate(base, variant_plan)
+    assert alternate["checksum"] == exported["checksum"]
+    assert alternate["certificate"]["plan_sha256"] != exported["certificate"]["plan_sha256"]
+    request(base, "/api/lanes", {"name": "left", "source": source})
+    request(base, "/api/lanes", {"name": "right", "source": source})
+    request(base, "/api/lanes/left/activate",
+            {"generation": 0, "imprint": exported["id"]})
+    request(base, "/api/lanes/right/activate",
+            {"generation": 0, "imprint": alternate["id"]})
+    request(base, "/api/lanes/right/rollback", {"generation": 1})
+    request(base, "/api/lanes/right/activate",
+            {"generation": 2, "imprint": exported["id"]})
+    value = request(base, "/api/lanes/compare?left=left&right=right")
+    assert value["same_origin"] and not value["window"]["truncated"]
+    assert value["left"]["active"] == value["right"]["active"] == exported["checksum"]
+    assert len(value["shared_nodes"]) == 1 and value["shared_nodes"][0]["action"] == "start"
+    candidates = {entry["candidate"]: entry for entry in value["candidates"]}
+    assert set(candidates) == {source, exported["checksum"]}
+    sealed = candidates[exported["checksum"]]
+    assert sealed["relation"] == "common" and sealed["common_but_forked"]
+    assert not sealed["shared_visit"]
+    assert sealed["forked_generations"] == {"left": [1], "right": [1, 3]}
+    assert sealed["plan_titles"] == ["锭样库变体", "锭样库第二版"]
+    origin = candidates[source]
+    assert origin["relation"] == "common" and origin["returned_after_shared"]
+    assert origin["forked_generations"] == {"left": [], "right": [2]}
+    assert value["forked_common_candidates"] == [exported["checksum"]]
+    causes = {item["generation"]: item["causes"] for item in value["differences"]}
+    assert causes[1] == ["plan"] and causes[2] == ["action"] and causes[3] == ["action"]
+    assert value["causes"] == {"plan": True, "source": False, "action": True}
+    same = request(base, "/api/lanes/compare?left=left&right=left", expected=400)
+    assert same["error"]["code"] == "lane_compare_self"
+    missing = request(base, "/api/lanes/compare?left=left", expected=400)
+    assert missing["error"]["code"] == "lane_compare_args"
+    absent = request(base, "/api/lanes/compare?left=left&right=ghost", expected=404)
+    assert absent["error"]["code"] == "not_found"
+    page = request(base, "/", raw=True).decode()
+    assert 'id="lane-compare"' in page and 'id="lane-comparison"' in page
+    return {"shared_nodes": len(value["shared_nodes"]), "common": len(candidates),
+            "forked_common": len(value["forked_common_candidates"]), "causes": value["causes"]}
+
+
 def workspace(base):
     page = request(base, "/", raw=True).decode()
     js = request(base, "/static/workspace.js", raw=True).decode()
@@ -244,7 +298,8 @@ def workspace(base):
     return {"lists": list(after), "imprint": exported["id"], "lane": lane["name"]}
 
 
-FLOWS = {f.__name__: f for f in (register, catalog, freeze, impact, rehearse, compare, seal, download, activate, rollback, history, workspace)}
+FLOWS = {f.__name__: f for f in (register, catalog, freeze, impact, rehearse, compare, seal, download,
+                                 activate, rollback, history, lane_compare, workspace)}
 
 
 def main():
