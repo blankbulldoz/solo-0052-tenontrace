@@ -1,4 +1,5 @@
 from .bounds import MAX_LIST
+from .documents import supported
 from .errors import DomainError, require
 from .imprints import view
 from .names import name
@@ -38,6 +39,7 @@ def activate(store, lane, payload):
     object_fields(payload, ("generation", "imprint"))
     expected = generation(payload["generation"])
     imprint = view(store, identifier(payload["imprint"]))
+    supported("certificate", imprint["certificate"])
     candidate = imprint["checksum"]
     store.image(candidate)
     with store.control.connection(write=True) as db:

@@ -72,9 +72,10 @@
       "path": "tenontrace/receipts.py",
       "source_paths": [
         "tenontrace/receipts.py",
+        "tenontrace/documents.py",
         "tenontrace/imprints.py"
       ],
-      "responsibility": "解释演练结果并验证封存引用"
+      "responsibility": "解释演练结果、验证封存引用并管理计划/凭证/证书的显式版本"
     },
     {
       "id": "control",
@@ -325,6 +326,27 @@
       "success": "能看到来源、计划、两份演练、封存和通道",
       "failure": "空控制库返回空集合，保留局部操作入口",
       "verification": "python3 -m examples.walkthrough workspace"
+    },
+    {
+      "id": "upgrade",
+      "name": "升级旧控制库",
+      "entry": "GET /api/documents 与 python3 -m examples.upgrade_demo",
+      "steps": [
+        "按显式版本读取旧计划、凭证与证书",
+        "重复开库不改写文档字节",
+        "新旧记录同屏并按版本区分",
+        "未知版本仅保留读取与下载"
+      ],
+      "module_ids": [
+        "control",
+        "release",
+        "plan",
+        "candidate",
+        "pointer"
+      ],
+      "success": "旧凭证可重开、对照与下载，新记录带显式版本 2",
+      "failure": "未知版本明确列出被阻止的动作",
+      "verification": "python3 -m examples.upgrade_demo"
     }
   ],
   "complexity": {

@@ -1,4 +1,5 @@
 from .bounds import COLUMNS, TABLES
+from .documents import freeze_format
 from .errors import require
 from .impact import changes
 from .names import label, name
@@ -29,7 +30,8 @@ def target_for(raw, sources):
 
 
 def prepare(store, payload):
-    object_fields(payload, ("source", "title", "targets"), ("omit",))
+    object_fields(payload, ("source", "title", "targets"), ("omit", "format"))
+    fmt = freeze_format(payload)
     source = store.cartridge(payload["source"])
     by_name = {item["name"]: item for item in source["catalog"]["tables"]}
     omitted = unique_names(payload.get("omit", []), 0, TABLES)
@@ -40,5 +42,6 @@ def prepare(store, payload):
     require(not (set(used) & set(omitted)) and set(used + omitted) == set(by_name),
             "source_coverage", "每张源表须被投影一次或明确舍弃。", tables=sorted(by_name))
     check_target_graph(targets)
-    plan = {"source": source["digest"], "title": label(payload["title"]), "targets": targets, "omit": omitted}
+    plan = {"format": fmt, "source": source["digest"], "title": label(payload["title"]),
+            "targets": targets, "omit": omitted}
     return store.add_blueprint(plan, changes(by_name, plan))

@@ -1,4 +1,4 @@
-from . import blueprints, cartridges, imprints, lanes, rehearsal, receipts, sample_data
+from . import blueprints, cartridges, documents, imprints, lanes, rehearsal, receipts, sample_data
 from .errors import DomainError, require
 from .shapes import object_fields
 from .wire import pretty
@@ -13,6 +13,8 @@ def get(store, parts, query):
     match parts:
         case ["workspace"]:
             return store.overview()
+        case ["documents"]:
+            return documents.capabilities(store)
         case ["cartridges", identity]:
             return store.cartridge(identity)
         case ["cartridges", identity, "rows", table]:

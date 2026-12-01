@@ -1,15 +1,21 @@
+from .documents import CURRENT_FORMAT, fact, supported
+from .errors import require
+from .wire import digest, encode
 from .errors import require
 from .wire import digest, encode
 
 
 def receipt(plan, evidence, *, image=None, error=None):
-    result = {"source": plan["source"], "plan_sha256": digest(encode(plan).encode()), "tables": evidence,
+    result = {"format": CURRENT_FORMAT, "plan_format": plan.get("format", 1),
+              "source": plan["source"], "plan_sha256": digest(encode(plan).encode()), "tables": evidence,
               "status": "blocked" if error is not None else "passed", "error": error,
               "candidate": None if image is None else digest(image)}
     return result
 
 
 def compare(left, right):
+    supported("receipt", left)
+    supported("receipt", right)
     require(left["status"] == right["status"] == "passed", "comparison_blocked", "只能比较两个通过的演练。")
     before = {table["table"]: table for table in left["tables"]}
     after = {table["table"]: table for table in right["tables"]}
@@ -18,7 +24,7 @@ def compare(left, right):
         a, b = before.get(name), after.get(name)
         if a is None or b is None:
             state = "added" if a is None else "removed"
-        elif a == b:
+        elif fact(a) == fact(b):
             state = "equal"
         else:
             state = "changed"

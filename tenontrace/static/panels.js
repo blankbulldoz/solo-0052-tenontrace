@@ -6,6 +6,7 @@ const types = {null: '空值', integer: '整数', real: '实数', text: '文本'
 export const statusName = value => states[value] || value;
 const short = string => string ? string.slice(0, 12) : '—';
 const meta = text => element('p', text, 'meta');
+const version = entry => entry && entry.format ? `版本 ${entry.format}${entry.format_supported === false ? '（不受支持）' : ''}` : '版本 1';
 
 export function grid(headers, rows) {
   const wrap = element('div', null, 'table-wrap');
@@ -71,7 +72,7 @@ export function impact(entry) {
   if (!entry) return;
   const facts = entry.impact;
   el('impact').append(element('h3', '结构与数据影响'),
-    meta(`来源 ${short(entry.source)} · 投影 ${facts.rows_copied} 行 · 舍弃 ${facts.rows_omitted} 行`),
+    meta(`来源 ${short(entry.source)} · 计划${version(entry)} · 投影 ${facts.rows_copied} 行 · 舍弃 ${facts.rows_omitted} 行`),
     grid(['来源 → 目标', '行数', '舍弃列', '键投影', '转换列'], facts.tables.map(t => [
       `${t.source} → ${t.target}`, t.rows, t.dropped_columns.join('、') || '—',
       t.key_changes ? '变化' : '保持', t.casts.map(c => c.target).join('、') || '—',
@@ -88,12 +89,17 @@ export function receipt(entry, sealed) {
   const proof = entry.receipt;
   const passed = proof.status === 'passed';
   area.append(element('strong', passed ? '校验通过' : '演练阻塞', passed ? 'good' : 'bad'));
+  area.append(meta(`凭证${version(entry)} · 来源计划版本 ${proof.plan_format ?? 1}`));
   if (passed) {
-    area.append(meta(`候选 ${short(proof.candidate)}`), grid(['目标表', '行数', '内容指纹'],
-      proof.tables.map(t => [t.table, t.rows, short(t.content_sha256)])));
+    area.append(meta(`候选 ${short(proof.candidate)}`), grid(['目标表', '行数', '内容指纹', '证据类型'],
+      proof.tables.map(t => [t.table, t.rows, short(t.content_sha256), t.evidence?.type ?? 'content'])));
   } else {
     area.append(meta(proof.error.message), element('p', JSON.stringify(proof.error.details), 'code'));
   }
+  if (entry.format_supported === false) {
+    area.append(meta(`版本 ${entry.format} 不受当前工作台识别；可读取、可下载，无法对照或封存。`));
+  }
+  if (sealed) area.append(meta(`封存 ${sealed.id} · 证书${version(sealed)} · 绑定候选 ${short(sealed.checksum)}`));
 }
 
 export function comparison(result) {

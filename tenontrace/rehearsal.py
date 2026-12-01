@@ -2,6 +2,7 @@ import sqlite3
 
 from .copy_rows import copy_table
 from .ddl import create_indexes, create_table
+from .documents import supported, table_evidence
 from .engine import image_connection
 from .errors import DomainError, require
 from .fingerprints import readback, schema_digest
@@ -12,6 +13,7 @@ from .receipts import receipt
 def execute(store, blueprint):
     entry = store.blueprint(blueprint)
     plan = entry["plan"]
+    supported("plan", plan)
     cartridge = store.cartridge(plan["source"])
     origins = {table["name"]: table for table in cartridge["catalog"]["tables"]}
     evidence = []
@@ -44,7 +46,7 @@ def execute(store, blueprint):
                 name = table["name"]
                 actual = readback(verified, table)
                 require(actual == expected[name], "readback", "重读数据与预期投影不符。", table=name)
-                evidence.append({"table": name, **actual, "schema_sha256": schema_digest(table)})
+                evidence.append(table_evidence(name, actual, schema_digest(table)))
     except DomainError as exc:
         return store.add_rehearsal(blueprint, receipt(plan, evidence, error={"stage": stage, **exc.payload()}), None)
     return store.add_rehearsal(blueprint, receipt(plan, evidence, image=data), data)

@@ -1,4 +1,5 @@
 from .bounds import IMAGE_BYTES, MAX_LIST
+from .documents import annotate, annotate_receipt, marker
 from .errors import DomainError, require
 from .records import checksum, identifier, record, wanted
 from .wire import digest, encode
@@ -37,16 +38,18 @@ class Store:
 
     def blueprint(self, identity):
         with self.control.connection() as db:
-            return wanted(db, "SELECT * FROM blueprint WHERE id=?", (identifier(identity),))
+            row = wanted(db, "SELECT * FROM blueprint WHERE id=?", (identifier(identity),))
+        return annotate("plan", row, row["plan"])
 
     def add_blueprint(self, plan, impact):
         with self.control.connection(write=True) as db:
             cur = db.execute("INSERT INTO blueprint(source,plan,impact) VALUES (?,?,?)", (plan["source"], encode(plan), encode(impact)))
-            return wanted(db, "SELECT * FROM blueprint WHERE id=?", (cur.lastrowid,))
+            return annotate("plan", wanted(db, "SELECT * FROM blueprint WHERE id=?", (cur.lastrowid,)), plan)
 
     def rehearsal(self, identity):
         with self.control.connection() as db:
-            return wanted(db, "SELECT * FROM rehearsal WHERE id=?", (identifier(identity),))
+            row = wanted(db, "SELECT * FROM rehearsal WHERE id=?", (identifier(identity),))
+        return annotate_receipt(row)
 
     def add_rehearsal(self, blueprint, receipt, data):
         with self.control.connection(write=True) as db:
@@ -55,7 +58,7 @@ class Store:
                 put_image(db, candidate, data)
             cur = db.execute("INSERT INTO rehearsal(blueprint,candidate,receipt) VALUES (?,?,?)",
                              (blueprint, candidate, encode(receipt)))
-            return wanted(db, "SELECT * FROM rehearsal WHERE id=?", (cur.lastrowid,))
+            return annotate_receipt(wanted(db, "SELECT * FROM rehearsal WHERE id=?", (cur.lastrowid,)))
 
     def overview(self):
         with self.control.connection() as db:
@@ -63,13 +66,24 @@ class Store:
                 "cartridges": [dict(r) for r in db.execute(
                     "SELECT digest,title,created,json_extract(catalog,'$.total_rows') AS total_rows "
                     "FROM cartridge ORDER BY rowid DESC LIMIT ?", (MAX_LIST,))],
-                "blueprints": [dict(r) for r in db.execute(
-                    "SELECT id,source,created,json_extract(plan,'$.title') AS title "
+                "blueprints": [annotate("plan", {"id": r["id"], "source": r["source"], "created": r["created"],
+                                                 "title": r["title"]}, marker(r["format"]))
+                               for r in db.execute(
+                    "SELECT id,source,created,json_extract(plan,'$.title') AS title,"
+                    "json_extract(plan,'$.format') AS format "
                     "FROM blueprint ORDER BY id DESC LIMIT ?", (MAX_LIST,))],
-                "rehearsals": [dict(r) for r in db.execute(
-                    "SELECT id,blueprint,candidate,created,json_extract(receipt,'$.status') AS status "
+                "rehearsals": [annotate("receipt", {"id": r["id"], "blueprint": r["blueprint"],
+                                                    "candidate": r["candidate"], "created": r["created"],
+                                                    "status": r["status"]}, marker(r["format"]))
+                               for r in db.execute(
+                    "SELECT id,blueprint,candidate,created,json_extract(receipt,'$.status') AS status,"
+                    "json_extract(receipt,'$.format') AS format "
                     "FROM rehearsal ORDER BY id DESC LIMIT ?", (MAX_LIST,))],
-                "imprints": [dict(r) for r in db.execute(
-                    "SELECT id,rehearsal,checksum,created FROM imprint ORDER BY id DESC LIMIT ?", (MAX_LIST,))],
+                "imprints": [annotate("certificate", {"id": r["id"], "rehearsal": r["rehearsal"],
+                                                       "checksum": r["checksum"], "created": r["created"]},
+                                      marker(r["format"]))
+                             for r in db.execute(
+                    "SELECT id,rehearsal,checksum,created,json_extract(certificate,'$.format') AS format "
+                    "FROM imprint ORDER BY id DESC LIMIT ?", (MAX_LIST,))],
                 "lanes": [dict(r) for r in db.execute("SELECT * FROM lane ORDER BY name LIMIT ?", (MAX_LIST,))],
             }
