@@ -70,6 +70,7 @@ class Store:
                     "SELECT id,blueprint,candidate,created,json_extract(receipt,'$.status') AS status "
                     "FROM rehearsal ORDER BY id DESC LIMIT ?", (MAX_LIST,))],
                 "imprints": [dict(r) for r in db.execute(
-                    "SELECT id,rehearsal,checksum,created FROM imprint ORDER BY id DESC LIMIT ?", (MAX_LIST,))],
+                    "SELECT i.id,i.rehearsal,i.checksum,i.created,r.blueprint,r.candidate "
+                    "FROM imprint i JOIN rehearsal r ON r.id=i.rehearsal ORDER BY i.id DESC LIMIT ?", (MAX_LIST,))],
                 "lanes": [dict(r) for r in db.execute("SELECT * FROM lane ORDER BY name LIMIT ?", (MAX_LIST,))],
             }

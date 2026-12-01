@@ -15,7 +15,8 @@ async function refresh() {
   options('runs', overview.rehearsals, r => r.id, r => `${r.id} · 计划 ${r.blueprint} · ${statusName(r.status)}`, '选择凭证');
   options('compare-to', overview.rehearsals.filter(r => r.status === 'passed'), r => r.id, r => `凭证 ${r.id}`, '选择对照凭证');
   options('lane-select', overview.lanes, r => r.name, r => r.name, '选择通道');
-  options('imprint-select', overview.imprints, r => r.id, r => `封存 ${r.id} · ${r.checksum.slice(0, 12)}`, '选择候选');
+  options('imprint-select', overview.imprints, r => r.id,
+    r => `封存 ${r.id} · 计划 ${r.blueprint} · ${r.checksum.slice(0, 12)}`, '选择候选');
 }
 
 async function showPlan({copy = false} = {}) {
@@ -52,9 +53,33 @@ action('example', 'click', async () => {
   await refresh();
   await setSource(sample.cartridge.digest);
   el('plan').value = JSON.stringify(sample.blueprint, null, 2);
+  el('example-alias').dataset.draft = JSON.stringify(sample.alias);
+  el('example-review').dataset.draft = JSON.stringify(sample.review);
   el('plans').value = '';
   impact(null);
   feedback('锭样来源与计划草稿已载入。');
+});
+action('example-alias', 'click', async () => {
+  const draft = el('example-alias').dataset.draft;
+  if (!draft) throw new Error('请先载入锭样示例。');
+  const parsed = JSON.parse(draft);
+  el('source').value = parsed.source;
+  await catalog(parsed.source);
+  el('plan').value = JSON.stringify(parsed, null, 2);
+  el('plans').value = '';
+  impact(null);
+  feedback('同字节回填草稿已载入：unit 列改由 unit_label 显式提供。');
+});
+action('example-review', 'click', async () => {
+  const draft = el('example-review').dataset.draft;
+  if (!draft) throw new Error('请先载入锭样示例。');
+  const parsed = JSON.parse(draft);
+  el('source').value = parsed.source;
+  await catalog(parsed.source);
+  el('plan').value = JSON.stringify(parsed, null, 2);
+  el('plans').value = '';
+  impact(null);
+  feedback('复核留档草稿已载入：列规则与原计划一致，仅标题不同。');
 });
 action('upload', 'submit', async () => {
   const file = el('snapshot').files[0];

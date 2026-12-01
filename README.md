@@ -10,8 +10,12 @@
 
 1. 点击「载入锭样示例」。工作台登记 3 张关联源表和 10 行数据，填入迁移计划。展开来源表可查看复合主键、外键和样本行，也可下载原始快照。
 2. 点击「冻结计划」并查看影响，再点「运行演练」。样例把 `mass_text` 转为 `mass_mg`，保留复合外键、部分空引用和二进制涂层值。通过凭证列出 3 张目标表的行数和指纹。
-3. 选择通过凭证并点击「封存此候选」。下载结果为独立 SQLite 数据库，`cast_piece` 表的 `mass_mg` 合计应为 3840。重跑同一计划或修改草稿后冻结另一份计划，可比较两份通过凭证。
-4. 输入 `pilot` 开通通道，选择封存候选并切换。页面从第 0 代更新到第 1 代，当前镜像变为候选。点击「回退前驱」，第 2 代恢复来源，历史保留两条变化。
+3. 选择通过凭证并点击「封存此候选」。下载结果为独立 SQLite 数据库，`cast_piece` 表的 `mass_mg` 合计应为 3840。
+4. 点击「载入同字节回填」得到另一份草稿：`unit` 列由 `unit_label` 显式提供而不是字面常量，其余投影相同。冻结并演练这份草稿，封存后得到第二份封存。两份封存的候选字节摘要相同，但计划编号与封存编号不同，因此是两份可以分别引用的审批依据。
+5. 输入 `pilot` 开通通道，选择封存候选并切换。页面从第 0 代更新到第 1 代，当前镜像变为候选，审核依据记为第一份封存。
+6. 保持当前代数，改选第二份封存再点「切换」：这是证据换绑，页面上第 2 代记录换绑，镜像摘要、下载文件与当前文件都不变，只是审核依据换成了第二份封存。再选一次同一份封存会被拒绝为「无需切换」；用过期代数提交返回 409。
+7. 点击「回退前驱」，第 3 代恢复上一事件之前的镜像与依据，历史依代保留切换、换绑与回退各自的前驱、依据和结果。
+8. 真正的文件换版是另一次普通切换：在样例草稿里删除 `assay` 并把它列入舍弃清单，冻结、演练、封存后得到摘要不同的候选，切换后镜像摘要随代改变。两位值班员同时用同一代确认两份不同的封存时只有一方成功，失败方看到当前代数与当前审核依据，另一份封存保持独立可查。「载入复核留档」用于第三份同字节封存：列规则与原计划相同、仅标题不同，候选摘要不变但计划与封存编号各自独立。
 
 ## 自带 SQLite 快照
 
@@ -30,8 +34,8 @@
 | 封存凭证和候选下载 | `GET /api/imprints/{编号}` 及其 `/image` |
 | 通道、切换、回退 | `POST /api/lanes`，`GET /api/lanes/{名称}` 及其 `/image`，`POST /api/lanes/{名称}/activate` 或 `/rollback` |
 
-上传用 `application/vnd.sqlite3` 原始文件字节，其余写接口用 `application/json`。样例、演练和封存接受 `{}`。创建通道接收 `name` 和 `source`，切换接收 `generation` 和 `imprint`，回退接收 `generation`。通道代数冲突返回 409。演练阻塞也返回已保存的凭证，其 `receipt.status` 为 `blocked`，且 `candidate` 为空。历史、目录列表保留最近 100 条供工作台检索，记录编号及摘要的直接入口仍可访问。
+上传用 `application/vnd.sqlite3` 原始文件字节，其余写接口用 `application/json`。样例、演练和封存接受 `{}`。创建通道接收 `name` 和 `source`，切换接收 `generation` 和 `imprint`，回退接收 `generation`。通道代数冲突返回 409；`stale_generation` 的详情给出当前代数、当前镜像与当前审核依据。镜像与审核依据都未变化时切换返回 `unchanged`（409）；计划来源与通道登记来源不符时返回 `wrong_predecessor`（409）。`GET /api/lanes/{名称}` 的 `lane.evidence` 是当前审核依据的封存编号，事件带 `evidence_before`、`evidence_after` 与 `content_unchanged`（该次是否只换绑）。演练阻塞也返回已保存的凭证，其 `receipt.status` 为 `blocked`，且 `candidate` 为空。历史、目录列表保留最近 100 条供工作台检索，记录编号及摘要的直接入口仍可访问。
 
 ## 复现与边界
 
-`python3 -m compileall -q tenontrace examples` 编译检查。运行 `python3 -m examples.walkthrough rehearse` 可观察通过结果、转换错误、目标唯一性冲突和实际外键失败。`python3 -m examples.walkthrough history` 驱动两次并发切换请求、回退并重启服务查看持久化履历。其他演示入口见 `.project-runtime.json`。这些操作都在临时控制库中运行。自动化测试套件延后。
+`python3 -m compileall -q tenontrace examples` 编译检查。运行 `python3 -m examples.walkthrough rehearse` 可观察通过结果、转换错误、目标唯一性冲突和实际外键失败。`python3 -m examples.walkthrough rebind` 依次完成证据换绑、同一代两名值班员的并发确认，并核对换绑前后下载字节一致；`python3 -m examples.walkthrough swap` 先换绑再换入另一份真实不同的候选文件，然后回退，核对下载始终取到当前指针所指的文件；`python3 -m examples.walkthrough review` 由两份规则不同但候选相同的演练和第三份复核留档封存核对同字节多身份；`python3 -m examples.walkthrough history` 驱动两次并发切换请求、回退并重启服务查看持久化履历。其他演示入口见 `.project-runtime.json`。这些操作都在临时控制库中运行。自动化测试套件延后。

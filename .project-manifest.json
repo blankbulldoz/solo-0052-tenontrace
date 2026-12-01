@@ -255,9 +255,9 @@
       "name": "切换候选",
       "entry": "POST /api/lanes/{lane}/activate",
       "steps": [
-        "验证封存库",
+        "验证封存证书与字节",
         "锁定通道",
-        "比较代数与来源",
+        "比较代数、来源与审核依据",
         "原子写事件"
       ],
       "module_ids": [
@@ -266,9 +266,9 @@
         "release",
         "control"
       ],
-      "success": "两次并发预期同代时仅一方成功",
-      "failure": "来源、代数过时均保留原指针",
-      "verification": "python3 -m examples.walkthrough activate"
+      "success": "同一代并发确认仅一方成功回归，另一方得到当前代数、镜像与依据",
+      "failure": "来源、代数或依据不符均保留原指针；同依据重复切换被拒",
+      "verification": "python3 -m examples.walkthrough rebind"
     },
     {
       "id": "rollback",
@@ -284,7 +284,7 @@
         "release",
         "control"
       ],
-      "success": "原镜像恢复而两代过程都在履历",
+      "success": "恢复前驱镜像与依据，切换、换绑和回退都留在履历",
       "failure": "已在原点或使用过期代数时拒绝",
       "verification": "python3 -m examples.walkthrough rollback"
     },

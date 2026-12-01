@@ -48,6 +48,18 @@
       "command": "python3 -m examples.walkthrough activate"
     },
     {
+      "workflow_id": "rebind",
+      "command": "python3 -m examples.walkthrough rebind"
+    },
+    {
+      "workflow_id": "swap",
+      "command": "python3 -m examples.walkthrough swap"
+    },
+    {
+      "workflow_id": "review",
+      "command": "python3 -m examples.walkthrough review"
+    },
+    {
       "workflow_id": "rollback",
       "command": "python3 -m examples.walkthrough rollback"
     },
