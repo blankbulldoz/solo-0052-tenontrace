@@ -24,6 +24,29 @@ def raw_example():
         return db.serialize()
 
 
+def raw_example_alt():
+    """第二批炉位快照：表结构与锭样示例一致，业务字节不同，用于演示通道换来源。"""
+    with image_connection() as db:
+        db.executescript('''
+            PRAGMA foreign_keys=ON;
+            CREATE TABLE furnace (cell TEXT, epoch INTEGER, note TEXT,
+                                  PRIMARY KEY (cell, epoch)) WITHOUT ROWID;
+            CREATE TABLE ingot (serial INTEGER PRIMARY KEY, cell TEXT, epoch INTEGER,
+                               mass_text TEXT, batch_ref TEXT, coating BLOB,
+                               FOREIGN KEY (cell, epoch) REFERENCES furnace(cell, epoch));
+            CREATE INDEX ingot_furnace ON ingot(cell, epoch);
+            CREATE TABLE assay (serial INTEGER, reading INTEGER, memo TEXT,
+                                PRIMARY KEY (serial, reading), FOREIGN KEY (serial) REFERENCES ingot(serial));
+            INSERT INTO furnace VALUES ('r04', 3, '返烧'), ('r04', 5, NULL), ('t21', 2, '新批次');
+            INSERT INTO ingot VALUES (501, 'r04', 3, '1300', 'slate', x'00F3'),
+                                     (502, 'r04', 5, '1600', 'jade', NULL),
+                                     (503, 't21', 2, '1040', 'opal', x'22'),
+                                     (504, NULL, 2, '200', NULL, NULL);
+            INSERT INTO assay VALUES (501, 1, '二批留痕'), (503, 1, '复测'), (503, 2, NULL);
+        ''')
+        return db.serialize()
+
+
 def field(name, kind, column=None, **extra):
     return {"name": name, "kind": kind, "from": {"column": column or name, **extra}}
 

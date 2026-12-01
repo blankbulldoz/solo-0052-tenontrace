@@ -55,12 +55,33 @@
         <header><h2 id="lanes-title">通道切换</h2></header>
         <form id="add-lane" class="actions align-end">
           <div><label for="lane-name">从当前来源开通通道</label><input id="lane-name" required pattern="[a-z][a-z0-9_]{0,39}" placeholder="例如：acceptance"></div>
+          <div><label for="lane-window-depth">恢复窗口代数</label><input id="lane-window-depth" type="number" min="1" max="100" value="4"></div>
+          <div><label for="lane-window-policy">候选口径</label>
+            <select id="lane-window-policy"><option value="lineage">已批准同源范围</option><option value="history">曾经生效顺序</option></select>
+          </div>
           <button>开通</button>
         </form>
         <label for="lane-select">通道</label><select id="lane-select"></select>
         <div id="lane-current"></div>
         <label for="imprint-select">切换到已封存候选</label><select id="imprint-select"></select>
         <div class="actions"><button id="activate">切换</button><button id="rollback" class="secondary">回退前驱</button></div>
+        <form id="rebase-lane" class="actions align-end">
+          <div><label for="rebase-source">回到原始镜像后更换来源批次</label><select id="rebase-source"></select></div>
+          <button class="secondary">换来源</button>
+        </form>
+        <form id="window-config" class="actions align-end">
+          <div><label for="window-depth">恢复窗口代数</label><input id="window-depth" type="number" min="1" max="100"></div>
+          <div><label for="window-policy">候选口径</label>
+            <select id="window-policy"><option value="lineage">已批准同源范围</option><option value="history">曾经生效顺序</option></select>
+          </div>
+          <button class="secondary">更新窗口</button>
+        </form>
+        <h3>跨代恢复预览</h3>
+        <div id="recovery-window"></div>
+        <form id="restore-lane" class="actions align-end">
+          <div><label for="restore-target">选择窗口内目标代</label><select id="restore-target"></select></div>
+          <button>执行跨代恢复</button>
+        </form>
         <div id="lane-events"></div>
       </section>
     </div>

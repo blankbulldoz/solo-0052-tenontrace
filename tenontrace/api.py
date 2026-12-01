@@ -62,6 +62,12 @@ def post(store, parts, body, headers):
             return lanes.activate(store, lane, body())
         case ["lanes", lane, "rollback"]:
             return lanes.rollback(store, lane, body())
+        case ["lanes", lane, "rebase"]:
+            return lanes.rebase(store, lane, body())
+        case ["lanes", lane, "restore"]:
+            return lanes.restore(store, lane, body())
+        case ["lanes", lane, "window"]:
+            return lanes.configure(store, lane, body())
         case _:
             raise DomainError("endpoint", "此写入入口不存在。", status=404)
 

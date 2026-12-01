@@ -12,7 +12,7 @@ from urllib.request import Request, urlopen
 from tenontrace.control import Control
 from tenontrace.engine import image_connection
 from tenontrace.http import make_server
-from tenontrace.sample_data import raw_example
+from tenontrace.sample_data import example_blueprint, raw_example, raw_example_alt
 from tenontrace.store import Store
 from tenontrace.wire import digest
 
@@ -244,7 +244,138 @@ def workspace(base):
     return {"lists": list(after), "imprint": exported["id"], "lane": lane["name"]}
 
 
-FLOWS = {f.__name__: f for f in (register, catalog, freeze, impact, rehearse, compare, seal, download, activate, rollback, history, workspace)}
+def sealed_imprint(base, source_digest, mutate=None):
+    """从一份来源冻结计划、演练并封存，返回封存凭证。"""
+    draft = example_blueprint(source_digest)
+    if mutate:
+        mutate(draft)
+    blueprint = request(base, "/api/blueprints", draft)
+    run = request(base, f"/api/blueprints/{blueprint['id']}/rehearse", {})
+    assert run["receipt"]["status"] == "passed"
+    return request(base, f"/api/rehearsals/{run['id']}/seal", {})
+
+
+def recovery(base):
+    # 两批来源：第一批锭样快照与第二批炉位快照，结构相同、字节不同。
+    first = request(base, "/api/cartridges", raw_example())
+    second = request(base, "/api/cartridges", raw_example_alt())
+    source_a, source_b = first["digest"], second["digest"]
+    assert source_a != source_b
+
+    imprint_a1 = sealed_imprint(base, source_a)
+    imprint_a2 = sealed_imprint(base, source_a, drop_assay)
+    imprint_b1 = sealed_imprint(base, source_b)
+
+    lane = request(base, "/api/lanes", {"name": "pilot", "source": source_a,
+                                        "window_depth": 4, "window_policy": "lineage"})
+    assert lane["generation"] == 0 and lane["window_depth"] == 4 and lane["window_policy"] == "lineage"
+    lane_name = lane["name"]
+
+    def act(operation, payload, *, expected=200):
+        return request(base, f"/api/lanes/{lane_name}/{operation}", payload, expected=expected)
+
+    # 第一代：切换到同源候选 A1。
+    lane = act("activate", {"generation": 0, "imprint": imprint_a1["id"]})
+    assert lane["generation"] == 1 and lane["active"] == imprint_a1["checksum"]
+    # 第二代：回退到来源 A，才能切换另一候选。
+    lane = act("rollback", {"generation": 1})
+    assert lane["generation"] == 2 and lane["active"] == source_a
+    # 第三代：切换到同源候选 A2（窗口内更早的同源旧候选）。
+    lane = act("activate", {"generation": 2, "imprint": imprint_a2["id"]})
+    assert lane["generation"] == 3 and lane["active"] == imprint_a2["checksum"]
+    # 第四代：回退前驱，回到 A 原始镜像。
+    lane = act("rollback", {"generation": 3})
+    assert lane["generation"] == 4 and lane["active"] == source_a
+
+    preview = request(base, f"/api/lanes/{lane_name}")["window"]
+    assert preview["policy"] == "lineage" and preview["generations"] == [4, 3, 2, 1]
+    assert [target["generation"] for target in preview["targets"]] == [4, 3, 2, 1]
+    assert all(target["same_lineage"] for target in preview["targets"])
+    assert preview["rejected"] == []
+
+    # 第五代：跨代恢复到第 1 代（A1），跨越第 4、3、2 代的历史视图。
+    lane = act("restore", {"generation": 4, "target_generation": 1})
+    assert lane["generation"] == 5 and lane["active"] == imprint_a1["checksum"]
+    log = request(base, f"/api/lanes/{lane_name}")
+    restore_event = log["events"][0]
+    assert restore_event["action"] == "restore"
+    assert restore_event["note"] == {"policy": "lineage", "target_generation": 1,
+                                     "crossed_generations": [4, 3, 2], "lineage": source_a}
+
+    # 回到原始镜像后改挂第二批来源。
+    lane = act("rollback", {"generation": 5})
+    assert lane["active"] == source_a and lane["head"] is None
+    lane = act("rebase", {"generation": 6, "source": source_b})
+    assert lane["generation"] == 7 and lane["origin"] == source_b and lane["active"] == source_b
+    rebase_event = request(base, f"/api/lanes/{lane_name}")["events"][0]
+    assert rebase_event["action"] == "rebase" and rebase_event["lineage"] == source_b
+    assert rebase_event["origin_snapshot"] == source_a
+    # 换来源后仍在原始镜像时不能再次换来源到自身。
+    assert act("rebase", {"generation": 7, "source": source_b}, expected=409)["error"]["code"] == "unchanged"
+
+    # 第八代：在新来源上切换 B1。
+    lane = act("activate", {"generation": 7, "imprint": imprint_b1["id"]})
+    assert lane["generation"] == 8 and lane["active"] == imprint_b1["checksum"]
+
+    view = request(base, f"/api/lanes/{lane_name}")
+    window = view["window"]
+    # 窗口最近四代 = 8、7、6、5；其中第 6、5 代来自旧批次 A。
+    assert window["generations"] == [8, 7, 6, 5]
+    lineage_targets = {target["generation"]: target for target in window["targets"]}
+    assert set(lineage_targets) == {8, 7}
+    assert all(target["lineage"] == source_b for target in window["targets"])
+    assert {row["generation"]: row["reason"] for row in window["rejected"]} == {
+        6: "outside_lineage", 5: "outside_lineage"}
+
+    # 同源口径下，旧批次候选即使曾在本通道生效也不得越权恢复。
+    denied = act("restore", {"generation": 8, "target_generation": 5}, expected=409)
+    assert denied["error"]["code"] == "outside_lineage"
+    assert denied["error"]["details"]["lineage"] == source_a
+
+    # 切换为“曾经生效顺序”口径后，旧批次候选重新可用。
+    lane = request(base, f"/api/lanes/{lane_name}/window", {"window_policy": "history"})
+    assert lane["window_policy"] == "history"
+    window = request(base, f"/api/lanes/{lane_name}")["window"]
+    assert [target["generation"] for target in window["targets"]] == [8, 7, 6, 5]
+    assert window["rejected"] == []
+
+    # 第九代：跨代恢复到旧批次的第 6 代（原始镜像 A）。
+    lane = act("restore", {"generation": 8, "target_generation": 6})
+    assert lane["generation"] == 9 and lane["active"] == source_a
+    restore_event = request(base, f"/api/lanes/{lane_name}")["events"][0]
+    assert restore_event["note"]["crossed_generations"] == [8, 7]
+    assert restore_event["note"]["policy"] == "history"
+
+    # 交错防护：拿着过期代数恢复必须被拒，刷新后窗口视图重新计算。
+    stale = act("restore", {"generation": 8, "target_generation": 7}, expected=409)
+    assert stale["error"]["code"] == "stale_generation"
+    # 把窗口缩到 3 代，第 5 代落到窗口外，旧视图里的目标不再可恢复。
+    request(base, f"/api/lanes/{lane_name}/window", {"window_depth": 3})
+    outside = act("restore", {"generation": 9, "target_generation": 5}, expected=409)
+    assert outside["error"]["code"] == "outside_window"
+    assert outside["error"]["details"]["window_generations"] == [9, 8, 7]
+
+    # 跨代恢复后仍可回退前驱，并保留换来源前的原始来源事实。
+    lane = act("rollback", {"generation": 9})
+    assert lane["generation"] == 10 and lane["active"] == imprint_b1["checksum"]
+    lane = act("rollback", {"generation": 10})
+    assert lane["active"] == source_b and lane["head"] is not None
+
+    page = request(base, "/", raw=True).decode()
+    js = request(base, "/static/lane.js", raw=True).decode()
+    assert 'id="restore-lane"' in page and 'id="window-config"' in page and 'id="rebase-lane"' in page
+    assert "recovery-window" in js and "crossed_generations" in js
+
+    history = request(base, f"/api/lanes/{lane_name}")
+    actions = [event["action"] for event in history["events"]]
+    assert actions[0] == "rollback" and "restore" in actions and "rebase" in actions
+    return {"generation": history["lane"]["generation"], "events": len(actions),
+            "lineages": sorted({source_a, source_b})}
+
+
+FLOWS = {f.__name__: f for f in (
+    register, catalog, freeze, impact, rehearse, compare, seal, download,
+    activate, rollback, recovery, history, workspace)}
 
 
 def main():

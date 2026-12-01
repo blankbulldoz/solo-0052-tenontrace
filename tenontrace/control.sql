@@ -34,17 +34,25 @@ CREATE TABLE IF NOT EXISTS lane (
     origin TEXT NOT NULL REFERENCES cartridge(digest),
     active TEXT NOT NULL REFERENCES image(digest),
     generation INTEGER NOT NULL DEFAULT 0 CHECK(generation >= 0),
+    window_depth INTEGER NOT NULL DEFAULT 4 CHECK(window_depth BETWEEN 1 AND 100),
+    window_policy TEXT NOT NULL DEFAULT 'lineage' CHECK(window_policy IN ('lineage','history')),
     head INTEGER REFERENCES lane_event(id)
 );
 CREATE TABLE IF NOT EXISTS lane_event (
     id INTEGER PRIMARY KEY,
     lane TEXT NOT NULL REFERENCES lane(name),
     generation INTEGER NOT NULL,
-    action TEXT NOT NULL CHECK(action IN ('activate','rollback')),
+    action TEXT NOT NULL CHECK(action IN ('activate','rollback','rebase','restore')),
     before TEXT NOT NULL REFERENCES image(digest),
     after TEXT NOT NULL REFERENCES image(digest),
-    imprint INTEGER NOT NULL REFERENCES imprint(id),
+    imprint INTEGER REFERENCES imprint(id),
+    lineage TEXT REFERENCES cartridge(digest),
+    origin_snapshot TEXT REFERENCES cartridge(digest),
+    note TEXT,
     previous_head INTEGER REFERENCES lane_event(id),
     created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    UNIQUE (lane, generation)
+    UNIQUE (lane, generation),
+    CHECK(action <> 'activate' OR imprint IS NOT NULL),
+    CHECK(action <> 'rebase' OR (lineage IS NOT NULL AND origin_snapshot IS NOT NULL)),
+    CHECK(action <> 'restore' OR (lineage IS NOT NULL AND note IS NOT NULL))
 );

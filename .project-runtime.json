@@ -52,6 +52,10 @@
       "command": "python3 -m examples.walkthrough rollback"
     },
     {
+      "workflow_id": "recovery",
+      "command": "python3 -m examples.walkthrough recovery"
+    },
+    {
       "workflow_id": "history",
       "command": "python3 -m examples.walkthrough history"
     },
