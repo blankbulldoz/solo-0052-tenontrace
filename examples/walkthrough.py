@@ -230,6 +230,80 @@ def history(base):
     return {"generation": result["lane"]["generation"], "steps": len(result["events"])}
 
 
+def backfill(base):
+    blocked_source = request(base, "/api/example/backfill", {})
+    blocked_plan = request(base, "/api/blueprints", blocked_source["blueprint"])
+    blocked = request(base, f"/api/blueprints/{blocked_plan['id']}/rehearse", {})
+    receipt = blocked["receipt"]
+    assert receipt["status"] == "blocked" and receipt["candidate"] is None
+    assert receipt["error"]["code"] == "fill_missing" and receipt["error"]["stage"] == "copy"
+    assert receipt["error"]["details"]["key"] == [["text", "t02"], ["integer", "1"]]
+    refusal = request(base, f"/api/rehearsals/{blocked['id']}/seal", {}, expected=400)
+    assert refusal["error"]["code"] == "seal_blocked"
+
+    draft = request(base, "/api/example/backfill", {"unresolved": "blank"})
+    entry = request(base, "/api/blueprints", draft["blueprint"])
+    report = entry["impact"]["tables"]
+    assert report[0]["backfills"][0]["reference"] == "old_scale"
+    assert entry["impact"]["references"] == [{"name": "old_scale", "key": ["cell", "epoch"], "entries": 3,
+                                              "markers": 3}]
+    passed = request(base, f"/api/blueprints/{entry['id']}/rehearse", {})
+    proof = passed["receipt"]
+    assert proof["status"] == "passed"
+    fills = request(base, f"/api/rehearsals/{passed['id']}/fills")["fills"]
+    by_target = {(fill["table"], fill["column"]): fill for fill in fills}
+    reading = by_target[("reading_copy", "mass_mg")]
+    assert (reading["kept"], reading["filled"], reading["blank"]) == (2, 3, 1)
+    assert [point["key"][0][1] for point in reading["basis"]] == ["r04", "r04", "s12"]
+    assert reading["accepted_blank"] == [{"key": [["text", "t02"], ["integer", "1"]], "rows": 1}]
+    marker = next(point for point in reading["basis"] if point["key"][1][1] == "4" and point["value"][1] == "1500")
+    assert marker["marker_rows"] == 1
+    parent = by_target[("heat_cell", "tare_mg")]
+    child = by_target[("check_copy", "mass_mg")]
+    parent_values = {json.dumps(point["key"]): point["value"] for point in parent["basis"]}
+    child_values = {json.dumps(point["key"]): point["value"] for point in child["basis"]}
+    assert child_values and all(parent_values[key] == value for key, value in child_values.items())
+    assert json.dumps([["text", "t02"], ["integer", "1"]]) not in child_values
+
+    sealed = request(base, f"/api/rehearsals/{passed['id']}/seal", {})
+    certificate = sealed["certificate"]
+    image = request(base, f"/api/imprints/{sealed['id']}/image", raw=True)
+    assert digest(image) == certificate["candidate"] == proof["candidate"]
+    with image_connection(image) as db:
+        assert db.execute("SELECT mass_mg FROM reading_copy WHERE serial=502").fetchone() == (0,)
+        assert db.execute("SELECT mass_mg FROM reading_copy WHERE serial=503").fetchone() == (1500,)
+        assert db.execute("SELECT mass_mg FROM reading_copy WHERE serial=506").fetchone() == (None,)
+        assert db.execute("SELECT tare_mg FROM heat_cell WHERE cell='t02'").fetchone() == (None,)
+        assert db.execute(
+            "SELECT count(*) FROM check_copy JOIN reading_copy USING (serial) "
+            "WHERE check_copy.mass_mg IS NOT reading_copy.mass_mg").fetchone() == (0,)
+        assert db.execute("PRAGMA foreign_key_check").fetchall() == []
+
+    again = request(base, f"/api/blueprints/{entry['id']}/rehearse", {})
+    assert again["receipt"] == proof
+
+    edited = json.loads(json.dumps(draft["blueprint"]))
+    edited["references"]["old_scale"]["entries"][1]["value"] = 9999
+    revised = request(base, "/api/blueprints", edited)
+    changed = request(base, f"/api/blueprints/{revised['id']}/rehearse", {})
+    assert changed["receipt"]["status"] == "passed"
+    assert changed["receipt"]["candidate"] != proof["candidate"]
+    frozen = request(base, f"/api/blueprints/{entry['id']}")
+    assert frozen["plan"]["references"]["old_scale"]["entries"][1]["value"] == 1500
+    assert frozen["plan"]["references"] == entry["plan"]["references"]
+    assert certificate["plan"]["references"]["old_scale"]["entries"][1]["value"] == 1500
+    assert certificate["rehearsal"] == passed["id"]
+    replay = request(base, f"/api/blueprints/{entry['id']}/rehearse", {})
+    assert replay["receipt"]["candidate"] == proof["candidate"]
+    assert request(base, f"/api/rehearsals/{passed['id']}/fills")["fills"] == fills
+    comparison = request(base, f"/api/rehearsals/compare?left={passed['id']}&right={passed['id']}")
+    assert {table["provenance"] for table in comparison["tables"]} == {"equal"}
+    moved = request(base, f"/api/rehearsals/compare?left={passed['id']}&right={changed['id']}")
+    assert next(t for t in moved["tables"] if t["table"] == "reading_copy")["provenance"] == "different"
+    return {"blocked": receipt["error"]["code"], "filled": reading["filled"], "kept": reading["kept"],
+            "blank": reading["blank"], "marker_rows": marker["marker_rows"], "sealed": certificate["rehearsal"]}
+
+
 def workspace(base):
     page = request(base, "/", raw=True).decode()
     js = request(base, "/static/workspace.js", raw=True).decode()
@@ -244,7 +318,8 @@ def workspace(base):
     return {"lists": list(after), "imprint": exported["id"], "lane": lane["name"]}
 
 
-FLOWS = {f.__name__: f for f in (register, catalog, freeze, impact, rehearse, compare, seal, download, activate, rollback, history, workspace)}
+FLOWS = {f.__name__: f for f in (register, catalog, freeze, impact, rehearse, compare, seal, download, activate,
+                                  rollback, history, workspace, backfill)}
 
 
 def main():

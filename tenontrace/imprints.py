@@ -10,7 +10,9 @@ def seal(store, rehearsal):
             "seal_blocked", "只有通过的演练可以封存。")
     candidate = receipt["candidate"]
     store.image(candidate)
-    certificate = {"format": 1, "rehearsal": rehearsal, "blueprint": entry["blueprint"], **receipt}
+    plan = store.blueprint(entry["blueprint"])["plan"]
+    certificate = {"format": 2, "rehearsal": rehearsal, "blueprint": entry["blueprint"],
+                   "plan": plan, **receipt}
     certificate["certificate_sha256"] = digest(encode(certificate).encode())
     with store.control.connection(write=True) as db:
         db.execute("INSERT OR IGNORE INTO imprint(rehearsal,checksum,certificate) VALUES (?,?,?)",

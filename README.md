@@ -17,16 +17,35 @@
 
 使用已经独立导出的回滚日志格式文件，单份至多 8 MiB、24 张表、每表 32 列和总计 30,000 行。表与列使用小写 ASCII 标识符，每张表有显式且无空值的主键。允许普通索引、表达式索引和部分索引作为源目录事实。工作台拒绝视图、触发器、虚拟表、生成列和带 WAL 文件头的快照。单个参与投影或样本展示的文本或二进制值限 256 KiB。目标候选限 8 MiB。数据库操作有 SQLite 指令预算。
 
-计划 JSON 的 `source` 是当前来源摘要，`title` 是标题，`targets` 列出要重建的表，`omit` 显式列出要舍弃的源表。每个目标指定 `name`、`source`、`columns`、有序 `key`，可选 `indexes` 和 `foreign`。目标列指定 `name`、`kind`、`from` 和可选的 `required`。`kind` 支持 `INTEGER`、`REAL`、`TEXT`、`BLOB` 和 `ANY`。投影接受 `{"column":"源列","cast":"规则"}` 或 `{"literal":值}`。规则为 `keep`、`integer_text`、`text_integer`、`integer_real`。`text_integer` 只接受规范十进制写法，`integer_real` 要求可精确表示。键和必填列分别检查空值。外键按列顺序匹配目标主键或声明的唯一索引。目标表使用 STRICT 和 WITHOUT ROWID，缺省排序为 BINARY，缺省引用动作为 NO ACTION。计划只采用显式声明的目标约束。应用依赖的旧默认值、触发行为或引用动作需在外部另行评估。
+计划 JSON 的 `source` 是当前来源摘要，`title` 是标题，`targets` 列出要重建的表，`omit` 显式列出要舍弃的源表。每个目标指定 `name`、`source`、`columns`、有序 `key`，可选 `indexes` 和 `foreign`。目标列指定 `name`、`kind`、`from` 和可选的 `required`。`kind` 支持 `INTEGER`、`REAL`、`TEXT`、`BLOB` 和 `ANY`。投影接受 `{"column":"源列","cast":"规则"}`、`{"column":"源列","cast":"规则","fill":{...}}` 或 `{"literal":值}`。规则为 `keep`、`integer_text`、`text_integer`、`integer_real`。`text_integer` 只接受规范十进制写法，`integer_real` 要求可精确表示。键和必填列分别检查空值。外键按列顺序匹配目标主键或声明的唯一索引。目标表使用 STRICT 和 WITHOUT ROWID，缺省排序为 BINARY，缺省引用动作为 NO ACTION。计划只采用显式声明的目标约束。应用依赖的旧默认值、触发行为或引用动作需在外部另行评估。
+
+### 按炉格回填
+
+计划顶层可带 `references`，把一组参考值按名称登记：
+
+```json
+"references": {"old_scale": {"key": ["cell", "epoch"], "entries": [
+  {"cell": "r04", "epoch": 4, "value": 1500, "markers": ["   "]}
+]}}
+```
+
+`key` 是参考值键的源列，`entries` 每项给出该键的 `value` 和可选 `markers`（该炉格旧秤的空读数标记）。同一组内键不得重复，`value` 与键必须是与目标列存储类型相容的非空标量。列的 `fill` 写成 `{"reference":"old_scale","unresolved":"block"}`，可选 `when`：
+
+- `when` 为缺省的 `null_or_marker` 时，源值为 `NULL` 或文本正好等于该炉格某个标记才触发回填；合法零值 `0` 或 `"0"` 照常走 `cast`，不会被当作缺测。
+- `when` 为 `null` 时只把 `NULL` 视作缺测，标记文本仍交给 `cast` 判定（通常是阻塞）。
+- 命中的炉格采用该键的 `value`，值仍经过存储类型检查。
+- 未命中时，`unresolved` 为 `block` 使该行阻塞演练（`fill_missing`，带炉格键）；为 `blank` 则按业务接受留空，写入 `NULL`，并要求该列非 `required`、非键。
+
+演练凭证的每张目标表在存在回填时多出 `fills`：按目标列记录 `kept`（保持原值）、`filled`（按炉格补值）、`blank`（接受留空）的行数，以及按炉格汇总的 `basis`（键、采用的 `value`、补值行数和其中由空读数标记触发的行数）与 `accepted_blank`（缺依据而留空的键）。`GET /api/rehearsals/{编号}/fills` 逐条列出。父子表可引用同一组 `references`，交叉核对时两侧采用同一批补值。回填规则随计划冻结进控制库，重跑与改稿另存新计划后，原冻结方案的候选和封存凭证仍可复查；封存凭证 `certificate.plan` 内嵌冻结时的完整计划。
 
 ## 接口
 
 | 操作 | HTTP |
 | --- | --- |
-| 工作区、样例 | `GET /api/workspace`，`POST /api/example` |
+| 工作区、样例 | `GET /api/workspace`，`POST /api/example`，`POST /api/example/backfill`（可选 `unresolved`） |
 | 上传、目录、样本、原始镜像 | `POST /api/cartridges`，`GET /api/cartridges/{摘要}` 及其 `/rows/{表名}` 和 `/image` |
 | 冻结、查询、演练 | `POST /api/blueprints`，`GET /api/blueprints/{编号}`，`POST /api/blueprints/{编号}/rehearse` |
-| 凭证、对照、封存 | `GET /api/rehearsals/{编号}`，`GET /api/rehearsals/compare?left=1&right=2`，`POST /api/rehearsals/{编号}/seal` |
+| 凭证、回填依据、对照、封存 | `GET /api/rehearsals/{编号}`，其 `/fills`，`GET /api/rehearsals/compare?left=1&right=2`，`POST /api/rehearsals/{编号}/seal` |
 | 封存凭证和候选下载 | `GET /api/imprints/{编号}` 及其 `/image` |
 | 通道、切换、回退 | `POST /api/lanes`，`GET /api/lanes/{名称}` 及其 `/image`，`POST /api/lanes/{名称}/activate` 或 `/rollback` |
 
@@ -34,4 +53,4 @@
 
 ## 复现与边界
 
-`python3 -m compileall -q tenontrace examples` 编译检查。运行 `python3 -m examples.walkthrough rehearse` 可观察通过结果、转换错误、目标唯一性冲突和实际外键失败。`python3 -m examples.walkthrough history` 驱动两次并发切换请求、回退并重启服务查看持久化履历。其他演示入口见 `.project-runtime.json`。这些操作都在临时控制库中运行。自动化测试套件延后。
+`python3 -m compileall -q tenontrace examples` 编译检查。运行 `python3 -m examples.walkthrough rehearse` 可观察通过结果、转换错误、目标唯一性冲突和实际外键失败。`python3 -m examples.walkthrough backfill` 用旧铸样库演练回填：明确缺测按炉格补值、合法零值保持不变、旧秤空读数按标记补值、缺少炉格补值的行按 `block` 阻塞或按 `blank` 留空，并核对父子表采用同一批补值、重跑一致、改稿另存新计划后原冻结方案与封存凭证仍可复查。`python3 -m examples.walkthrough history` 驱动两次并发切换请求、回退并重启服务查看持久化履历。其他演示入口见 `.project-runtime.json`。这些操作都在临时控制库中运行。自动化测试套件延后。

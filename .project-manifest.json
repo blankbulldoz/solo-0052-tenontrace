@@ -54,7 +54,7 @@
         "tenontrace/copy_rows.py",
         "tenontrace/wire.py"
       ],
-      "responsibility": "按类型标记构造和检查单行目标值"
+      "responsibility": "按类型标记构造和检查单行目标值，并按炉格补值"
     },
     {
       "id": "candidate",

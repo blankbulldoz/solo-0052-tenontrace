@@ -56,6 +56,15 @@ action('example', 'click', async () => {
   impact(null);
   feedback('锭样来源与计划草稿已载入。');
 });
+action('example-backfill', 'click', async () => {
+  const sample = await post('example/backfill', {unresolved: 'blank'});
+  await refresh();
+  await setSource(sample.cartridge.digest);
+  el('plan').value = JSON.stringify(sample.blueprint, null, 2);
+  el('plans').value = '';
+  impact(null);
+  feedback('旧铸样来源已载入：缺测与空读数按炉格补值，缺少依据的炉格接受留空。');
+});
 action('upload', 'submit', async () => {
   const file = el('snapshot').files[0];
   if (!file) throw new Error('请选择 SQLite 文件。');

@@ -9,6 +9,23 @@ def receipt(plan, evidence, *, image=None, error=None):
     return result
 
 
+def fill_summary(receipt):
+    return [{"table": table["table"], **fill} for table in receipt.get("tables", []) for fill in table.get("fills", [])]
+
+
+CONTENT = ("rows", "content_sha256", "schema_sha256")
+
+
+def content(table):
+    return None if table is None else {key: table.get(key) for key in CONTENT}
+
+
+def provenance(left, right):
+    if left is None or right is None:
+        return "unavailable"
+    return "equal" if left.get("fills") == right.get("fills") else "different"
+
+
 def compare(left, right):
     require(left["status"] == right["status"] == "passed", "comparison_blocked", "只能比较两个通过的演练。")
     before = {table["table"]: table for table in left["tables"]}
@@ -18,10 +35,11 @@ def compare(left, right):
         a, b = before.get(name), after.get(name)
         if a is None or b is None:
             state = "added" if a is None else "removed"
-        elif a == b:
-            state = "equal"
-        else:
+        elif content(a) != content(b):
             state = "changed"
-        changes.append({"table": name, "state": state, "left": a, "right": b})
+        else:
+            state = "equal"
+        changes.append({"table": name, "state": state, "left": a, "right": b,
+                        "provenance": provenance(a, b)})
     return {"same_source": left["source"] == right["source"], "same_bytes": left["candidate"] == right["candidate"],
             "tables": changes}
