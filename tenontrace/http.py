@@ -4,12 +4,20 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, unquote, urlsplit
 
 from . import api, pages
-from .bounds import IMAGE_BYTES, JSON_BYTES
+from .bounds import IMAGE_BYTES, JSON_BYTES, QUEUE, WORKERS
 from .errors import DomainError, require
+from .scheduler import Scheduler
 from .wire import encode
 
 
-def make_server(host, port, store, *, quiet=False):
+class Server(ThreadingHTTPServer):
+    def server_close(self):
+        self.scheduler.close()
+        super().server_close()
+
+
+def make_server(host, port, store, *, quiet=False, workers=WORKERS, queue_limit=QUEUE):
+    scheduler = Scheduler(store, workers=workers, limit=queue_limit)
     class Handler(BaseHTTPRequestHandler):
         def setup(self):
             self.request.settimeout(15)
@@ -78,7 +86,7 @@ def make_server(host, port, store, *, quiet=False):
                     origin = self.headers.get("Origin")
                     if origin is not None and origin != "http://" + self.headers.get("Host", ""):
                         raise DomainError("origin", "工作台只接收同源浏览器请求。", status=403)
-                    result = api.post(store, parts, self.read_body, self.headers)
+                    result = api.post(store, parts, self.read_body, self.headers, scheduler)
                 else:
                     result = api.get(store, parts, parse_qs(path.query, max_num_fields=24))
                 if isinstance(result, tuple):
@@ -99,7 +107,9 @@ def make_server(host, port, store, *, quiet=False):
                 logging.exception("Unhandled request")
                 self.send_json(500, {"error": {"code": "internal", "message": "工作台发生内部错误。"}})
 
-    return ThreadingHTTPServer((host, port), Handler)
+    server = Server((host, port), Handler)
+    server.scheduler = scheduler
+    return server
 
 
 def unique_pairs(pairs):

@@ -4,7 +4,7 @@
 
 ## 启动
 
-在项目根目录运行 `python3 -m tenontrace`，浏览器访问 `http://127.0.0.1:8736`。需要 Python 3.11 以上、SQLite 3.37 以上和 Python `sqlite3` 的序列化接口。运行使用标准库，零外部服务。`--port` 指定本机端口，`--state /绝对路径/control.sqlite` 指定控制库路径，默认位置为 `.tenon-state/control.sqlite`。控制库使用 SQLite WAL，保存目录、计划、制品和通道履历。备份运行中的控制库请使用 SQLite 备份接口，停机时先完成检查点。
+在项目根目录运行 `python3 -m tenontrace`，浏览器访问 `http://127.0.0.1:8736`。需要 Python 3.11 以上、SQLite 3.37 以上和 Python `sqlite3` 的序列化接口。运行使用标准库，零外部服务。`--port` 指定本机端口，`--state /绝对路径/control.sqlite` 指定控制库路径，默认位置为 `.tenon-state/control.sqlite`。`--workers` 指定并行执行的演练工作数（默认 2），`--queue` 指定排队中与执行中演练的总数上限（默认 16），超出上限的演练请求返回 429。控制库使用 SQLite WAL，保存目录、计划、制品和通道履历。备份运行中的控制库请使用 SQLite 备份接口，停机时先完成检查点。
 
 ## 从样例完成一次切换
 
@@ -26,12 +26,16 @@
 | 工作区、样例 | `GET /api/workspace`，`POST /api/example` |
 | 上传、目录、样本、原始镜像 | `POST /api/cartridges`，`GET /api/cartridges/{摘要}` 及其 `/rows/{表名}` 和 `/image` |
 | 冻结、查询、演练 | `POST /api/blueprints`，`GET /api/blueprints/{编号}`，`POST /api/blueprints/{编号}/rehearse` |
-| 凭证、对照、封存 | `GET /api/rehearsals/{编号}`，`GET /api/rehearsals/compare?left=1&right=2`，`POST /api/rehearsals/{编号}/seal` |
+| 凭证、取消、对照、封存 | `GET /api/rehearsals/{编号}`，`POST /api/rehearsals/{编号}/cancel`，`GET /api/rehearsals/compare?left=1&right=2`，`POST /api/rehearsals/{编号}/seal` |
 | 封存凭证和候选下载 | `GET /api/imprints/{编号}` 及其 `/image` |
 | 通道、切换、回退 | `POST /api/lanes`，`GET /api/lanes/{名称}` 及其 `/image`，`POST /api/lanes/{名称}/activate` 或 `/rollback` |
 
 上传用 `application/vnd.sqlite3` 原始文件字节，其余写接口用 `application/json`。样例、演练和封存接受 `{}`。创建通道接收 `name` 和 `source`，切换接收 `generation` 和 `imprint`，回退接收 `generation`。通道代数冲突返回 409。演练阻塞也返回已保存的凭证，其 `receipt.status` 为 `blocked`，且 `candidate` 为空。历史、目录列表保留最近 100 条供工作台检索，记录编号及摘要的直接入口仍可访问。
 
+## 演练队列
+
+演练请求不再同步执行：`POST /api/blueprints/{编号}/rehearse` 把演练登记进先进先出队列，立即返回 `state` 为 `queued` 的记录和一张绑定计划的回执（`receipt.status` 同为 `queued`）。有限数量的工作线程按提交先后取任务，小演练最多等待先于它登记的工作，不会被后来的大库一直推迟。演练记录随执行推进依次呈现 `queued`（排队中）、`running`（执行中）、`done`（已有结论）；结论凭证的 `receipt.status` 为 `passed` 或 `blocked`。排队中的演练可用 `POST /api/rehearsals/{编号}/cancel` 取消，记录变为 `cancelled`；执行中的演练不可取消。服务重启时仍未完成的演练在下次启动时标记为 `interrupted`，与已完成的工作区分开。取消、阻塞或中断的演练没有候选，`candidate` 为空且不能封存。同一计划的每次请求各自独立执行、各自登记凭证，互不复用结果。工作台页面的演练面板会轮询排队与执行进展并显示结论。
+
 ## 复现与边界
 
-`python3 -m compileall -q tenontrace examples` 编译检查。运行 `python3 -m examples.walkthrough rehearse` 可观察通过结果、转换错误、目标唯一性冲突和实际外键失败。`python3 -m examples.walkthrough history` 驱动两次并发切换请求、回退并重启服务查看持久化履历。其他演示入口见 `.project-runtime.json`。这些操作都在临时控制库中运行。自动化测试套件延后。
+`python3 -m compileall -q tenontrace examples` 编译检查。运行 `python3 -m examples.walkthrough rehearse` 可观察通过结果、转换错误、目标唯一性冲突和实际外键失败。`python3 -m examples.walkthrough history` 驱动两次并发切换请求、回退并重启服务查看持久化履历。`python3 -m examples.walkthrough queue` 把一个长时间构建、一个最终外键失败的演练和几个小演练一起提交，观察排队、公平执行、队列上限（429）、排队取消与独立凭证，并重启服务区分中断与完成。其他演示入口见 `.project-runtime.json`。这些操作都在临时控制库中运行。自动化测试套件延后。

@@ -2,11 +2,17 @@ from .errors import require
 from .wire import digest, encode
 
 
-def receipt(plan, evidence, *, image=None, error=None):
+def receipt(plan, evidence, *, image=None, error=None, status=None):
+    if status is None:
+        status = "blocked" if error is not None else "passed"
     result = {"source": plan["source"], "plan_sha256": digest(encode(plan).encode()), "tables": evidence,
-              "status": "blocked" if error is not None else "passed", "error": error,
+              "status": status, "error": error,
               "candidate": None if image is None else digest(image)}
     return result
+
+
+def acknowledge(plan, status):
+    return receipt(plan, [], status=status)
 
 
 def compare(left, right):

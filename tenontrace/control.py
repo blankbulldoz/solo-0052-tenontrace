@@ -12,6 +12,10 @@ class Control:
         with self.connection(initialize=True) as db:
             db.execute("PRAGMA journal_mode=WAL")
             db.executescript(Path(__file__).with_suffix(".sql").read_text())
+            columns = {row[1] for row in db.execute("PRAGMA table_info(rehearsal)")}
+            if "state" not in columns:
+                db.execute("ALTER TABLE rehearsal ADD COLUMN state TEXT NOT NULL DEFAULT 'done' "
+                           "CHECK(state IN ('queued','running','done','cancelled','interrupted'))")
 
     @contextmanager
     def connection(self, *, write=False, initialize=False):

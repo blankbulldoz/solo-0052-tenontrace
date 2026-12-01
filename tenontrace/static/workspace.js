@@ -4,6 +4,7 @@ import {wireLane} from './lane.js';
 
 let overview;
 let refreshNumber = 0;
+let trackNumber = 0;
 async function refresh() {
   const turn = ++refreshNumber;
   const result = await request('workspace');
@@ -36,6 +37,26 @@ async function showReceipt() {
   if (el('runs').value === id) receipt(current, current && overview.imprints.find(r => r.rehearsal === current.id));
 }
 
+function track(id) {
+  const turn = ++trackNumber;
+  const follow = async () => {
+    for (;;) {
+      await new Promise(resolve => setTimeout(resolve, 700));
+      const current = await request(`rehearsals/${id}`);
+      if (turn !== trackNumber) return;
+      await refresh();
+      if (el('runs').value === String(id)) await showReceipt();
+      if (current.state !== 'queued' && current.state !== 'running') {
+        const messages = {passed: '演练完成。', blocked: '演练已阻塞，详情见凭证。',
+          cancelled: '演练已取消。', interrupted: '演练已中断。'};
+        feedback(messages[current.receipt.status] || '演练已结束。', current.receipt.status !== 'passed');
+        return;
+      }
+    }
+  };
+  follow().catch(error => feedback(error.message, true));
+}
+
 async function setSource(identity) {
   el('source').value = identity;
   await catalog(identity);
@@ -46,6 +67,9 @@ action('plans', 'change', () => showPlan({copy: true}));
 action('runs', 'change', async () => {
   el('comparison').replaceChildren();
   await showReceipt();
+  const id = el('runs').value;
+  const row = id && overview.rehearsals.find(r => String(r.id) === id);
+  if (row && (row.state === 'queued' || row.state === 'running')) track(Number(id));
 });
 action('example', 'click', async () => {
   const sample = await post('example');
@@ -87,7 +111,16 @@ action('run', 'click', async () => {
   el('runs').value = String(run.id);
   el('comparison').replaceChildren();
   await showReceipt();
-  feedback(run.receipt.status === 'passed' ? '演练完成。' : '演练已阻塞，详情见凭证。', run.receipt.status !== 'passed');
+  feedback('演练已排队，等待执行。');
+  track(run.id);
+});
+action('cancel-run', 'click', async () => {
+  const id = el('runs').value;
+  if (!id) throw new Error('请选择排队中的演练。');
+  await post(`rehearsals/${id}/cancel`);
+  await refresh();
+  await showReceipt();
+  feedback('排队中的演练已取消。');
 });
 action('seal', 'click', async () => {
   const id = el('runs').value;

@@ -19,6 +19,7 @@ CREATE TABLE IF NOT EXISTS rehearsal (
     id INTEGER PRIMARY KEY,
     blueprint INTEGER NOT NULL REFERENCES blueprint(id),
     candidate TEXT REFERENCES image(digest),
+    state TEXT NOT NULL CHECK(state IN ('queued','running','done','cancelled','interrupted')),
     receipt TEXT NOT NULL,
     created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );

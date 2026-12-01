@@ -9,7 +9,20 @@ from .integrity import verify_integrity
 from .receipts import receipt
 
 
-def execute(store, blueprint):
+def enqueue(store, blueprint, limit):
+    entry = store.blueprint(blueprint)
+    return store.add_queued_rehearsal(entry["id"], entry["plan"], limit)
+
+
+def perform(store, identity):
+    claimed = store.claim_rehearsal(identity)
+    if claimed is None:
+        return None
+    final, data = build(store, claimed["blueprint"])
+    return store.finish_rehearsal(identity, final, data)
+
+
+def build(store, blueprint):
     entry = store.blueprint(blueprint)
     plan = entry["plan"]
     cartridge = store.cartridge(plan["source"])
@@ -46,5 +59,5 @@ def execute(store, blueprint):
                 require(actual == expected[name], "readback", "重读数据与预期投影不符。", table=name)
                 evidence.append({"table": name, **actual, "schema_sha256": schema_digest(table)})
     except DomainError as exc:
-        return store.add_rehearsal(blueprint, receipt(plan, evidence, error={"stage": stage, **exc.payload()}), None)
-    return store.add_rehearsal(blueprint, receipt(plan, evidence, image=data), data)
+        return receipt(plan, evidence, error={"stage": stage, **exc.payload()}), None
+    return receipt(plan, evidence, image=data), data

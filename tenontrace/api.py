@@ -1,4 +1,4 @@
-from . import blueprints, cartridges, imprints, lanes, rehearsal, receipts, sample_data
+from . import blueprints, cartridges, imprints, lanes, receipts, sample_data
 from .errors import DomainError, require
 from .shapes import object_fields
 from .wire import pretty
@@ -40,7 +40,7 @@ def get(store, parts, query):
             raise DomainError("endpoint", "此读取入口不存在。", status=404)
 
 
-def post(store, parts, body, headers):
+def post(store, parts, body, headers, scheduler):
     match parts:
         case ["example"]:
             object_fields(body(), ())
@@ -52,7 +52,10 @@ def post(store, parts, body, headers):
             return blueprints.prepare(store, body())
         case ["blueprints", item, "rehearse"]:
             object_fields(body(), ())
-            return rehearsal.execute(store, number(item))
+            return scheduler.submit(number(item))
+        case ["rehearsals", item, "cancel"]:
+            object_fields(body(), ())
+            return scheduler.cancel(number(item))
         case ["rehearsals", item, "seal"]:
             object_fields(body(), ())
             return imprints.seal(store, number(item))

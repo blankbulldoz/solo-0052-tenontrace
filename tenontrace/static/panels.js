@@ -1,6 +1,7 @@
 import {el, element, feedback, link, request} from './http.js';
 
-const states = {passed: '通过', blocked: '阻塞', added: '新增', removed: '移除', equal: '相同', changed: '有差异'};
+const states = {passed: '通过', blocked: '阻塞', queued: '排队中', running: '执行中', cancelled: '已取消', interrupted: '已中断',
+  added: '新增', removed: '移除', equal: '相同', changed: '有差异'};
 const types = {null: '空值', integer: '整数', real: '实数', text: '文本', blob: '二进制'};
 
 export const statusName = value => states[value] || value;
@@ -84,7 +85,15 @@ export function receipt(entry, sealed) {
   area.replaceChildren();
   el('sealed-download').hidden = !sealed;
   if (sealed) el('sealed-download').href = `/api/imprints/${sealed.id}/image`;
+  el('cancel-run').hidden = !entry || entry.state !== 'queued';
   if (!entry) return;
+  if (entry.state !== 'done') {
+    const hints = {queued: '演练已登记，正在队列中等待执行。', running: '演练正在执行，结论尚未登记。',
+      cancelled: '演练已在排队时取消，未产生候选。', interrupted: '演练在服务重启前未完成，未产生候选。'};
+    area.append(element('strong', statusName(entry.state), entry.state === 'queued' || entry.state === 'running' ? 'meta' : 'bad'),
+      meta(hints[entry.state] || ''));
+    return;
+  }
   const proof = entry.receipt;
   const passed = proof.status === 'passed';
   area.append(element('strong', passed ? '校验通过' : '演练阻塞', passed ? 'good' : 'bad'));
