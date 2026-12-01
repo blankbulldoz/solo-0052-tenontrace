@@ -1,25 +1,26 @@
 from .bounds import COLUMNS, TABLES
 from .errors import require
+from .keysets import aligned, present, same_order, target_key
 from .names import name
-from .shapes import array, boolean, object_fields, unique_names
+from .shapes import array, boolean, object_fields
 
 
 def keys_for(table, columns):
-    primary = unique_names(table["key"], 1, COLUMNS)
+    primary = target_key(table["key"], 1, COLUMNS)
     indexes = []
     for index in array(table.get("indexes", []), 0, COLUMNS):
         object_fields(index, ("name", "columns"), ("unique",))
-        indexes.append({"name": name(index["name"]), "columns": unique_names(index["columns"], 1, COLUMNS),
+        indexes.append({"name": name(index["name"]), "columns": target_key(index["columns"], 1, COLUMNS),
                         "unique": boolean(index.get("unique", False))})
     foreign = []
     for ref in array(table.get("foreign", []), 0, TABLES):
         object_fields(ref, ("columns", "table", "references"))
-        local = unique_names(ref["columns"], 1, COLUMNS)
-        remote = unique_names(ref["references"], 1, COLUMNS)
-        require(len(local) == len(remote), "reference_arity", "外键两侧列数不同。")
+        local = target_key(ref["columns"], 1, COLUMNS)
+        remote = target_key(ref["references"], 1, COLUMNS)
+        aligned(local, remote)
         foreign.append({"columns": local, "table": name(ref["table"]), "references": remote})
     for keyset in [primary] + [index["columns"] for index in indexes] + [ref["columns"] for ref in foreign]:
-        require(set(keyset) <= columns, "target_column", "键定义引用不存在的目标列。")
+        present(keyset, columns)
     return primary, indexes, foreign
 
 
@@ -34,4 +35,5 @@ def check_target_graph(targets):
             parent = tables.get(ref["table"])
             require(parent is not None, "parent_table", "外键引用不存在的目标表。", table=ref["table"])
             keys = [parent["key"]] + [i["columns"] for i in parent["indexes"] if i["unique"]]
-            require(ref["references"] in keys, "parent_key", "外键引用需要按同顺序声明唯一键。", table=ref["table"])
+            require(same_order(ref["references"], keys), "parent_key", "外键引用需要按同顺序声明唯一键。",
+                    table=ref["table"])

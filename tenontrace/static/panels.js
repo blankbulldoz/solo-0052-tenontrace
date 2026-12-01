@@ -55,7 +55,7 @@ export async function catalog(identity) {
     });
     item.append(element('summary', `${table.name} · ${table.row_count} 行`),
       meta(`主键 ${table.primary_key.join(' / ')}`),
-      grid(['列', '声明类型', '必填'], table.columns.map(c => [c.name, c.declared || '未声明', c.not_null ? '是' : '否'])),
+      grid(['列', '声明类型', '亲和性', '必填'], table.columns.map(c => [c.name, c.declared || '未声明', c.affinity, c.not_null ? '是' : '否'])),
       meta(`索引 ${table.indexes.length} 个 · 外键 ${table.foreign_keys.length} 个`),
       ...table.foreign_keys.map(ref => meta(`${ref.columns.join(' / ')} → ${ref.parent}（${ref.references.map(v => v || '主键').join(' / ')}）`)),
       inspect, rows);

@@ -72,7 +72,9 @@ def catalog(base):
     assert tables["ingot"]["foreign_keys"][0]["references"] == ["cell", "epoch"]
     assert preview["rows"][0][-1] == ["blob", "APM="] and preview["rows"][-1][1] == ["null", None]
     assert missing["error"]["code"] == "unknown_table"
-    return {"tables": list(tables), "ingot_rows": preview["total"]}
+    affinities = {c["name"]: (c["declared"], c["affinity"]) for c in tables["furnace"]["columns"]}
+    assert affinities == {"cell": ("TEXT", "TEXT"), "epoch": ("INTEGER", "INTEGER"), "note": ("TEXT", "TEXT")}
+    return {"tables": list(tables), "ingot_rows": preview["total"], "affinities": affinities}
 
 
 def plan(base, mutate=None):

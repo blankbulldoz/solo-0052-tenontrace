@@ -1,8 +1,9 @@
 from .bounds import COLUMNS, TABLES
 from .errors import require
 from .impact import changes
+from .kinds import KINDS
 from .names import label, name
-from .projection import KINDS, mapping_for, projected
+from .projection import mapping_for, projected
 from .shapes import array, boolean, choice, object_fields, unique_names
 from .target_keys import check_target_graph, keys_for
 

@@ -3,11 +3,11 @@ import re
 
 from .bounds import MAX_INTEGER, MIN_INTEGER
 from .errors import require
+from .kinds import KINDS
 from .names import name
 from .shapes import choice, object_fields
 from .wire import scalar
 
-KINDS = {"INTEGER": int, "REAL": float, "TEXT": str, "BLOB": bytes, "ANY": object}
 CASTS = {"keep", "integer_text", "text_integer", "integer_real"}
 CANONICAL_INTEGER = re.compile(r"0|-?[1-9][0-9]{0,18}")
 

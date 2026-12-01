@@ -17,7 +17,7 @@ def catalog(db):
     for _, identifier, kind, _, without_rowid, strict in sorted(visible_tables):
         require(kind == "table", "table_kind", "仅支持常规数据表。", table=identifier)
         name(identifier)
-        columns, pk = columns_for(db, identifier)
+        columns, pk = columns_for(db, identifier, strict=bool(strict))
         check_primary_rows(db, identifier, pk)
         count = db.execute(f"SELECT count(*) FROM {quote(identifier)}").fetchone()[0]
         total += count

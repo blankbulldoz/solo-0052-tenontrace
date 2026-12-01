@@ -17,6 +17,8 @@
 
 使用已经独立导出的回滚日志格式文件，单份至多 8 MiB、24 张表、每表 32 列和总计 30,000 行。表与列使用小写 ASCII 标识符，每张表有显式且无空值的主键。允许普通索引、表达式索引和部分索引作为源目录事实。工作台拒绝视图、触发器、虚拟表、生成列和带 WAL 文件头的快照。单个参与投影或样本展示的文本或二进制值限 256 KiB。目标候选限 8 MiB。数据库操作有 SQLite 指令预算。
 
+源目录同时记录两件不同的事。`declared` 是 `PRAGMA table_xinfo` 给出的声明类型原文，可能为空。`affinity` 是 SQLite 从该原文推导的存储亲和性，取 `INTEGER`、`REAL`、`TEXT`、`BLOB` 或 `NUMERIC`；STRICT 源表声明为 `ANY` 的列保留 `ANY`，因为它接受全部存储类别。`affinity` 只描述来源现状，不是目标承诺。目标侧另有独立词汇：计划中每个目标列显式声明 `kind`，只有 `INTEGER`、`REAL`、`TEXT`、`BLOB` 和 `ANY` 会写进 STRICT 计划，`DECIMAL`、`VARCHAR(20)`、`ANY`（在非 STRICT 源里）等声明原文不会自动成为目标类型。源复合主键按 `pk_position` 排序，目标复合键按计划中 `key` 与 `references` 的书写顺序比较；外键只在两侧同序时匹配。两种顺序都不从对侧推导。
+
 计划 JSON 的 `source` 是当前来源摘要，`title` 是标题，`targets` 列出要重建的表，`omit` 显式列出要舍弃的源表。每个目标指定 `name`、`source`、`columns`、有序 `key`，可选 `indexes` 和 `foreign`。目标列指定 `name`、`kind`、`from` 和可选的 `required`。`kind` 支持 `INTEGER`、`REAL`、`TEXT`、`BLOB` 和 `ANY`。投影接受 `{"column":"源列","cast":"规则"}` 或 `{"literal":值}`。规则为 `keep`、`integer_text`、`text_integer`、`integer_real`。`text_integer` 只接受规范十进制写法，`integer_real` 要求可精确表示。键和必填列分别检查空值。外键按列顺序匹配目标主键或声明的唯一索引。目标表使用 STRICT 和 WITHOUT ROWID，缺省排序为 BINARY，缺省引用动作为 NO ACTION。计划只采用显式声明的目标约束。应用依赖的旧默认值、触发行为或引用动作需在外部另行评估。
 
 ## 接口
@@ -34,4 +36,4 @@
 
 ## 复现与边界
 
-`python3 -m compileall -q tenontrace examples` 编译检查。运行 `python3 -m examples.walkthrough rehearse` 可观察通过结果、转换错误、目标唯一性冲突和实际外键失败。`python3 -m examples.walkthrough history` 驱动两次并发切换请求、回退并重启服务查看持久化履历。其他演示入口见 `.project-runtime.json`。这些操作都在临时控制库中运行。自动化测试套件延后。
+`python3 -m compileall -q tenontrace examples` 编译检查。运行 `python3 -m examples.walkthrough rehearse` 可观察通过结果、转换错误、目标唯一性冲突和实际外键失败。`python3 -m examples.walkthrough catalog` 会展示每列的声明类型与源亲和性，以及按 `pk_position` 恢复的复合主键顺序。`python3 -m examples.walkthrough history` 驱动两次并发切换请求、回退并重启服务查看持久化履历。其他演示入口见 `.project-runtime.json`。这些操作都在临时控制库中运行。自动化测试套件延后。

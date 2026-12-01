@@ -31,6 +31,7 @@
         "tenontrace/catalog.py",
         "tenontrace/catalog_columns.py",
         "tenontrace/catalog_constraints.py",
+        "tenontrace/affinity.py",
         "tenontrace/rows.py"
       ],
       "responsibility": "观察源表、列、外键、索引及样本的 SQLite 事实"
@@ -42,6 +43,7 @@
         "tenontrace/blueprints.py",
         "tenontrace/shapes.py",
         "tenontrace/target_keys.py",
+        "tenontrace/keysets.py",
         "tenontrace/impact.py"
       ],
       "responsibility": "冻结列投影、覆盖范围和目标引用图"
@@ -51,6 +53,7 @@
       "path": "tenontrace/projection.py",
       "source_paths": [
         "tenontrace/projection.py",
+        "tenontrace/kinds.py",
         "tenontrace/copy_rows.py",
         "tenontrace/wire.py"
       ],
@@ -131,7 +134,7 @@
         "catalog",
         "control"
       ],
-      "success": "看到复合外键、部分空值和二进制值",
+      "success": "看到复合外键、部分空值、二进制值，以及每列的声明类型与源亲和性",
       "failure": "不存在的表返回明确错误",
       "verification": "python3 -m examples.walkthrough catalog"
     },
