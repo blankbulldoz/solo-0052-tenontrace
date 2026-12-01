@@ -1,5 +1,5 @@
 import {action, el, feedback, options, post, request} from './http.js';
-import {catalog, comparison, impact, receipt, statusName} from './panels.js';
+import {catalog, comparison, impact, receipt, riskReport, statusName} from './panels.js';
 import {wireLane} from './lane.js';
 
 let overview;
@@ -23,6 +23,7 @@ async function showPlan({copy = false} = {}) {
   const plan = id ? await request(`blueprints/${id}`) : null;
   if (el('plans').value !== id) return;
   impact(plan);
+  el('risk-report').replaceChildren();
   if (copy && plan) {
     el('plan').value = plan.plan_text;
     el('source').value = plan.source;
@@ -88,6 +89,17 @@ action('run', 'click', async () => {
   el('comparison').replaceChildren();
   await showReceipt();
   feedback(run.receipt.status === 'passed' ? '演练完成。' : '演练已阻塞，详情见凭证。', run.receipt.status !== 'passed');
+});
+action('estimate-risk', 'click', async () => {
+  const id = el('plans').value;
+  if (!id) throw new Error('请选择已冻结计划。');
+  const budget = Number(el('risk-budget').value);
+  if (!Number.isInteger(budget) || budget < 0) throw new Error('读取预算须为非负整数。');
+  const report = await post(`blueprints/${id}/risk`, {budget});
+  riskReport(report);
+  feedback(report.status === 'exhausted'
+    ? '预算已用完：请区分已证实下界与仍有可能的上界，未读尾部不是确定结论。'
+    : '预算内完成：各表下界与上界已收敛。', report.status === 'exhausted');
 });
 action('seal', 'click', async () => {
   const id = el('runs').value;

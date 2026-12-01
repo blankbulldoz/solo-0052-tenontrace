@@ -48,3 +48,66 @@ def example_blueprint(source):
 def load_example(store):
     origin = register(store, "炉位与锭样快照", raw_example())
     return {"cartridge": origin, "blueprint": example_blueprint(origin["digest"])}
+
+
+def raw_risk_example():
+    """前 6 行正常、后 4 行集中异常：尾部分布用于演示读取预算耗尽时的下界/上界。
+
+    来源表不带外键，因此复合引用风险完全由计划新引入；来源登记的完整性校验不会拒绝它。
+    """
+    with image_connection() as db:
+        db.executescript('''
+            CREATE TABLE zone (zone_code TEXT, zone_name TEXT, label TEXT,
+                               PRIMARY KEY (zone_code)) STRICT, WITHOUT ROWID;
+            CREATE UNIQUE INDEX zone_label_uq ON zone(label);
+            CREATE TABLE asset (sku TEXT, zone_code TEXT, spec TEXT,
+                                PRIMARY KEY (sku, zone_code)) STRICT, WITHOUT ROWID;
+            CREATE UNIQUE INDEX asset_rev_uq ON asset(zone_code, sku);
+            CREATE TABLE meter (meter_id TEXT, mark TEXT, reading TEXT, zone_code TEXT,
+                                sku TEXT, area TEXT, seq INTEGER, note TEXT,
+                                PRIMARY KEY (meter_id)) STRICT, WITHOUT ROWID;
+            INSERT INTO zone VALUES ('z1', '北线', 'lab-north'), ('z2', '南线', 'lab-south'),
+                                    ('z3', '备用', 'lab-spare');
+            INSERT INTO asset VALUES ('a1', 'z1', '厚板'), ('a2', 'z1', '薄板'),
+                                     ('a3', 'z2', '型材');
+            INSERT INTO meter VALUES
+                ('m1', '11', '101', 'z1', 'a1', '北线', 1, '正常'),
+                ('m2', '12', '102', 'z1', 'a1', '北线', 2, NULL),
+                ('m3', '13', '103', 'z1', 'a2', '北线', 3, '正常'),
+                ('m4', '14', '104', 'z2', 'a3', '南线', 4, '正常'),
+                ('m5', '15', '105', 'z2', 'a3', '南线', 5, NULL),
+                ('m6', '16', '106', 'z1', 'a2', '北线', 6, '正常'),
+                ('m7', '17', 'bad', 'z1', 'a1', '北线', 7, '文本无法转整数'),
+                ('m8', '18x', '108', 'z1', 'a2', '北线', 8, '标记不是整数'),
+                ('m9', '19', '109', 'z9', 'a9', '未知区', 9, '复合引用与区域均不存在'),
+                ('m10', '20', '110', 'z2', 'a1', '废区', 10, '同区无此资产且区域名无效');
+        ''')
+        return db.serialize()
+
+
+def risk_blueprint(source):
+    return {"source": source, "title": "表计库风险预算版", "targets": [
+        {"name": "zone_t", "source": "zone", "key": ["zone_code"], "columns": [
+            field("zone_code", "TEXT"), field("zone_name", "TEXT"), field("label", "TEXT")],
+         "indexes": [
+             {"name": "zone_label_t_uq", "columns": ["label"], "unique": True},
+             {"name": "zone_name_t_uq", "columns": ["zone_name"], "unique": True}]},
+        {"name": "asset_t", "source": "asset", "key": ["sku", "zone_code"], "columns": [
+            field("sku", "TEXT"), field("zone_code", "TEXT"), field("spec", "TEXT")],
+         "indexes": [
+             {"name": "asset_rev_t_uq", "columns": ["zone_code", "sku"], "unique": True},
+             {"name": "asset_pair_t_uq", "columns": ["sku", "zone_code"], "unique": True}]},
+        {"name": "meter_t", "source": "meter", "key": ["meter_id"], "columns": [
+            field("meter_id", "TEXT"),
+            {"name": "mark", "kind": "INTEGER", "from": {"column": "mark", "cast": "text_integer"}},
+            {"name": "reading", "kind": "INTEGER", "from": {"column": "reading", "cast": "text_integer"}},
+            field("zone_code", "TEXT"), field("sku", "TEXT"), field("area", "TEXT"),
+            field("note", "TEXT"),
+            {"name": "seq_text", "kind": "TEXT", "from": {"column": "seq", "cast": "integer_text"}},
+            {"name": "raw_note", "kind": "ANY", "from": {"column": "note", "cast": "keep"}},
+            {"name": "tag", "kind": "TEXT", "from": {"literal": "v2"}}],
+         "foreign": [
+             {"columns": ["zone_code", "sku"], "table": "asset_t", "references": ["zone_code", "sku"]},
+             {"columns": ["zone_code"], "table": "zone_t", "references": ["zone_code"]},
+             {"columns": ["area"], "table": "zone_t", "references": ["zone_name"]}]},
+    ]}

@@ -79,6 +79,66 @@ export function impact(entry) {
   if (facts.omitted.length) el('impact').append(meta(`舍弃表 ${facts.omitted.map(t => `${t.name}（${t.rows} 行）`).join('、')}`));
 }
 
+const riskStatus = {
+  observed: '已全部读取，下界=上界',
+  open: '预算内未读完，上界仍含未读尾部',
+  zero_structural: '零风险由约束推导，未读取任何行',
+};
+const riskStrategy = {inherited: '继承源外键', prescan: '预扫描父键集合'};
+const proofName = {
+  literal_validated: '字面值已验证', source_notnull: '来源 NOT NULL', strict_integer: 'STRICT 整数',
+  any_storage: 'ANY 接受任意类型', reference_inherited: '继承来源引用', reference_scanned: '父键已读完',
+};
+
+function riskRefNode(ref) {
+  const head = `${ref.columns.join(' / ')} → ${ref.table}（${ref.references.join(' / ')}）`;
+  const strategy = riskStrategy[ref.strategy] || `唯一索引定位 · ${ref.strategy.slice(6)}`;
+  const node = element('div', null, 'risk-ref');
+  node.append(meta(`${head} · ${strategy} · ${riskStatus[ref.status]}`),
+    element('p', `受影响行下界 ${ref.lower} / 上界 ${ref.upper}` +
+      (ref.unread_rows ? ` · ${ref.unread_rows} 行尚未读取` : ''), 'code'));
+  if (ref.zero_proofs.length) {
+    node.append(meta('零风险依据：' + ref.zero_proofs.map(p => proofName[p.reason] || p.reason).join('、')));
+  }
+  if (ref.examples.length) {
+    node.append(grid(['错误', '列', '来源主键'], ref.examples.map(e => [
+      e.code, (e.columns || [e.column]).join(' / '), JSON.stringify(e.source_key),
+    ])));
+  }
+  return node;
+}
+
+export function riskReport(report) {
+  const area = el('risk-report');
+  area.replaceChildren();
+  const banner = report.status === 'exhausted'
+    ? `读取预算 ${report.budget} 已用完（实际计费 ${report.spent} 次）：已证实下界 ${report.lower} 行，仍有可能的上界 ${report.upper} 行。上界不是确定结论。`
+    : `读取预算 ${report.budget} 内完成（计费 ${report.spent} 次）：受影响行下界 ${report.lower} / 上界 ${report.upper}，两者一致即风险已收敛。`;
+  area.append(element('h3', '有界行级风险估计'), element('p', banner, report.status === 'exhausted' ? 'bad' : 'good'),
+    meta(report.note));
+  for (const table of report.tables) {
+    const block = element('details', null, 'risk-table');
+    block.append(element('summary',
+      `${table.source} → ${table.target} · ${table.rows} 行 · 已读 ${table.rows_read} · 下界 ${table.lower} / 上界 ${table.upper}`));
+    block.append(meta(`目标类型风险：${riskStatus[table.type.status]} · 下界 ${table.type.lower} / 上界 ${table.type.upper}` +
+      (table.type.unread_rows ? ` · 未读 ${table.type.unread_rows} 行` : '')));
+    if (table.type.zero_proofs.length) {
+      block.append(meta('类型零风险依据：' + table.type.zero_proofs.map(p =>
+        `${p.column}（${proofName[p.reason] || p.reason}）`).join('、')));
+    }
+    if (table.type.examples.length) {
+      block.append(grid(['错误', '目标列', '来源主键'], table.type.examples.map(e => [
+        e.code, e.column, JSON.stringify(e.source_key),
+      ])));
+    }
+    if (table.references.length) {
+      block.append(element('h4', '复合引用风险'));
+      table.references.forEach(ref => block.append(riskRefNode(ref)));
+    }
+    area.append(block);
+  }
+}
+
 export function receipt(entry, sealed) {
   const area = el('receipt');
   area.replaceChildren();

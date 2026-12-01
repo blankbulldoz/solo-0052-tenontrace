@@ -64,6 +64,11 @@ code, .code { font-family: ui-monospace, monospace; overflow-wrap: anywhere; }
 #feedback.error { color: var(--error); background: #f4e7e1; border-color: var(--error); }
 .good { color: var(--accent); font-weight: 750; }
 .bad { color: var(--error); font-weight: 750; }
+.risk-box { border-top: 1px solid var(--rule); margin-top: 1rem; padding-top: .8rem; }
+.risk-box h4 { font-size: .88rem; margin: .6rem 0 .3rem; color: var(--accent-dark); }
+.risk-table { border: 1px solid var(--rule); border-radius: 6px; padding: .45rem .6rem; margin: .5rem 0; background: #f7f9f4; }
+.risk-ref { border-left: 3px solid #b4cbbb; padding-left: .55rem; margin: .4rem 0; }
+.risk-box input { width: 9rem; }
 [hidden] { display: none !important; }
 @media (max-width: 740px) {
   main { padding: 1rem .8rem 2rem; }

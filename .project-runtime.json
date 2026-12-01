@@ -28,6 +28,10 @@
       "command": "python3 -m examples.walkthrough impact"
     },
     {
+      "workflow_id": "risk",
+      "command": "python3 -m examples.walkthrough risk"
+    },
+    {
       "workflow_id": "rehearse",
       "command": "python3 -m examples.walkthrough rehearse"
     },

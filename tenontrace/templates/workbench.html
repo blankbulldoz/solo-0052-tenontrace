@@ -40,6 +40,15 @@
         <div class="actions"><button id="register-plan">冻结计划</button><button id="run" class="secondary">运行演练</button></div>
         <label for="plans">已冻结计划</label><select id="plans"></select>
         <div id="impact"></div>
+        <div class="risk-box">
+          <h3>有界行级风险估计</h3>
+          <p class="meta">给出读取预算，估计各目标表中可能受目标类型或复合引用影响的行数；预算用完时只报已证实下界与仍有可能的上界。</p>
+          <div class="actions align-end">
+            <div><label for="risk-budget">读取预算（行次）</label><input id="risk-budget" type="number" min="0" value="20"></div>
+            <button id="estimate-risk" class="secondary" type="button">估计风险边界</button>
+          </div>
+          <div id="risk-report"></div>
+        </div>
       </section>
       <section id="rehearsals" class="panel" aria-labelledby="rehearsal-title">
         <header><h2 id="rehearsal-title">演练与封存</h2></header>

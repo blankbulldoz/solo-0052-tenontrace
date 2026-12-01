@@ -12,7 +12,7 @@ from urllib.request import Request, urlopen
 from tenontrace.control import Control
 from tenontrace.engine import image_connection
 from tenontrace.http import make_server
-from tenontrace.sample_data import raw_example
+from tenontrace.sample_data import raw_example, raw_risk_example, risk_blueprint
 from tenontrace.store import Store
 from tenontrace.wire import digest
 
@@ -230,6 +230,63 @@ def history(base):
     return {"generation": result["lane"]["generation"], "steps": len(result["events"])}
 
 
+def risk_case(base, budget):
+    item = request(base, "/api/cartridges", raw_risk_example())
+    entry = request(base, "/api/blueprints", risk_blueprint(item["digest"]))
+    return request(base, f"/api/blueprints/{entry['id']}/risk", {"budget": budget})
+
+
+def risk(base):
+    # 零预算：一次行读取都无法完成，只能给结构性零结论；未读风险一律保留为上界而非确定值。
+    zero = risk_case(base, 0)
+    assert zero["status"] == "exhausted" and zero["spent"] > 0 and all(t["rows_read"] == 0 for t in zero["tables"])
+    meter_zero = next(t for t in zero["tables"] if t["target"] == "meter_t")
+    assert meter_zero["status"] == "open" and meter_zero["lower"] == 0 and meter_zero["upper"] == 10
+    assert meter_zero["type"]["lower"] == 0 and meter_zero["type"]["upper"] == 10
+    assert {p["reason"] for t in zero["tables"] for p in t["type"]["zero_proofs"]} >= {
+        "literal_validated", "source_notnull", "strict_integer", "any_storage"}
+    for table in zero["tables"]:
+        if table["target"] != "meter_t":
+            assert table["type"]["status"] == "open"
+            assert all(p["reason"] in {"source_notnull", "strict_integer", "any_storage"}
+                       for p in table["type"]["zero_proofs"])
+
+    # 小预算：前两张表各花 3 次后，meter 只能读到 7 行（前 6 行正常 + 首个异常行未触及），
+    # 预算在尾部异常之前耗尽，下界为 0 而尾部 3 行仍计为可能上界。
+    small = risk_case(base, 13)
+    meter_small = next(t for t in small["tables"] if t["target"] == "meter_t")
+    assert small["status"] == "exhausted"
+    assert meter_small["rows_read"] == 7 and meter_small["type"]["lower"] == 0
+    assert meter_small["type"]["upper"] == 3 and meter_small["upper"] == 10
+
+    # 充足预算：全部读完，下界收敛到实际受影响行数，并区分唯一索引定位与预扫描。
+    full = risk_case(base, 60)
+    assert full["status"] == "complete" and full["spent"] == 49
+    meter = next(t for t in full["tables"] if t["target"] == "meter_t")
+    assert meter["lower"] == meter["upper"] == 4
+    assert meter["type"]["lower"] == meter["type"]["upper"] == 2
+    strategies = {r["columns"][0]: r["strategy"] for r in meter["references"]}
+    assert strategies["zone_code"].startswith("probe:")
+    assert strategies["area"] == "prescan"
+    assert all(r["lower"] == r["upper"] for r in meter["references"])
+    composite = next(r for r in meter["references"] if len(r["columns"]) == 2)
+    assert composite["lower"] == composite["upper"] == 2
+    area_ref = next(r for r in meter["references"] if r["columns"] == ["area"])
+    assert area_ref["lower"] == area_ref["upper"] == 2
+    assert any(p["reason"] == "reference_scanned" for p in area_ref["zero_proofs"])
+
+    # 对照随后的完整演练：首个阻塞点必须落在已证实的下界行集合内，且估计从不把未读风险说成确定结论。
+    item = request(base, "/api/cartridges", raw_risk_example())
+    plan = request(base, "/api/blueprints", risk_blueprint(item["digest"]))
+    receipt = request(base, f"/api/blueprints/{plan['id']}/rehearse", {})["receipt"]
+    assert receipt["status"] == "blocked"
+    assert receipt["error"]["details"]["source_key"] == [["text", "m7"]]
+    assert meter["lower"] <= 4 <= meter["upper"]
+    return {"zero_budget": zero["spent"], "exhausted": small["status"],
+            "bounds": [meter_small["lower"], meter_small["upper"]],
+            "confirmed": meter["lower"], "strategies": strategies}
+
+
 def workspace(base):
     page = request(base, "/", raw=True).decode()
     js = request(base, "/static/workspace.js", raw=True).decode()
@@ -244,7 +301,7 @@ def workspace(base):
     return {"lists": list(after), "imprint": exported["id"], "lane": lane["name"]}
 
 
-FLOWS = {f.__name__: f for f in (register, catalog, freeze, impact, rehearse, compare, seal, download, activate, rollback, history, workspace)}
+FLOWS = {f.__name__: f for f in (register, catalog, freeze, impact, risk, rehearse, compare, seal, download, activate, rollback, history, workspace)}
 
 
 def main():

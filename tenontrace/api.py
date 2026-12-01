@@ -1,4 +1,4 @@
-from . import blueprints, cartridges, imprints, lanes, rehearsal, receipts, sample_data
+from . import blueprints, cartridges, imprints, lanes, rehearsal, receipts, risk, sample_data
 from .errors import DomainError, require
 from .shapes import object_fields
 from .wire import pretty
@@ -53,6 +53,10 @@ def post(store, parts, body, headers):
         case ["blueprints", item, "rehearse"]:
             object_fields(body(), ())
             return rehearsal.execute(store, number(item))
+        case ["blueprints", item, "risk"]:
+            payload = body()
+            object_fields(payload, ("budget",))
+            return risk.estimate(store, store.blueprint(number(item)), payload["budget"])
         case ["rehearsals", item, "seal"]:
             object_fields(body(), ())
             return imprints.seal(store, number(item))
