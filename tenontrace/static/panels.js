@@ -2,6 +2,13 @@ import {el, element, feedback, link, request} from './http.js';
 
 const states = {passed: '通过', blocked: '阻塞', added: '新增', removed: '移除', equal: '相同', changed: '有差异'};
 const types = {null: '空值', integer: '整数', real: '实数', text: '文本', blob: '二进制'};
+const rowStates = {
+  identical: '身份延续·未变', key_changed: '身份延续·仅换键', content_changed: '身份延续·原值变化',
+  replaced: '行被替换', merged: '汇入合并组',
+};
+
+const keyText = key => key.map(([kind, value]) => `${types[kind]}:${value ?? '∅'}`).join(' / ');
+const originText = origins => origins.map(o => `${o.source_table}(${o.source_key.map(([, v]) => v).join(',')})`).join('、');
 
 export const statusName = value => states[value] || value;
 const short = string => string ? string.slice(0, 12) : '—';
@@ -97,8 +104,42 @@ export function receipt(entry, sealed) {
 }
 
 export function comparison(result) {
-  el('comparison').replaceChildren(meta(`来源${result.same_source ? '相同' : '不同'} · 文件字节${result.same_bytes ? '相同' : '不同'}`),
-    grid(['目标表', '结论', '左 / 右行数'], result.tables.map(t => [
-      t.table, statusName(t.state), `${t.left?.rows ?? '—'} / ${t.right?.rows ?? '—'}`,
+  const area = el('comparison');
+  area.replaceChildren(meta(`来源${result.same_source ? '相同' : '不同'} · 文件字节${result.same_bytes ? '相同' : '不同'}`),
+    grid(['目标表（左 → 右）', '结论', '左 / 右行数'], result.tables.map(t => [
+      `${t.left?.table ?? '—'} → ${t.right?.table ?? '—'}`, statusName(t.state),
+      `${t.left?.rows ?? '—'} / ${t.right?.rows ?? '—'}`,
     ])));
+  for (const table of result.tables) {
+    const rows = table.rows;
+    if (!rows) continue;
+    const detail = element('details');
+    const counts = rows.counts;
+    detail.append(element('summary',
+      `逐行身份对照 · ${table.left.table} → ${table.right.table}`),
+      meta(`延续：未变 ${counts.identical} · 换键 ${counts.key_changed} · 原值变化 ${counts.content_changed} · `
+        + `替换 ${counts.replaced} · 合并 ${counts.merged} ｜ 无法配对：左 ${counts.unpaired_left} · 右 ${counts.unpaired_right}`));
+    if (rows.identities.length) {
+      detail.append(meta('可确定的身份延续（按冻结的来源主键配对）'),
+        grid(['来源身份', '结论', '左键 → 右键', '共有非键内容'], rows.identities.map(item => [
+          `${item.source_table}(${item.source_key.map(([, v]) => v).join(',')})`,
+          rowStates[item.state] || item.state,
+          `${keyText(item.left_key)} → ${keyText(item.right_key)}`,
+          item.body_equal ? '一致' : '已变化',
+        ])));
+    }
+    if (rows.merge_groups.length) {
+      detail.append(meta('合并组：多个旧键汇成一个新方案行'),
+        grid(['新目标键', '汇入的旧键', '内容指纹'], rows.merge_groups.map(group => [
+          keyText(group.target_key), originText(group.origins), group.content_sha256.slice(0, 12),
+        ])));
+    }
+    const leftOnly = rows.unpaired_left.map(item => [`${item.source_table}(${item.source_key.map(([, v]) => v).join(',')})`,
+      keyText(item.target_key), item.content_sha256.slice(0, 12)]);
+    const rightOnly = rows.unpaired_right.map(item => [originText(item.origins), keyText(item.target_key),
+      item.content_sha256.slice(0, 12)]);
+    if (leftOnly.length) detail.append(meta('无法配对的旧行（仅左侧）'), grid(['来源身份', '左键', '内容指纹'], leftOnly));
+    if (rightOnly.length) detail.append(meta('无法配对的新行（仅右侧）'), grid(['来源身份', '右键', '内容指纹'], rightOnly));
+    area.append(detail);
+  }
 }

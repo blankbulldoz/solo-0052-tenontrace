@@ -25,7 +25,8 @@ def get(store, parts, query):
         case ["rehearsals", "compare"]:
             left = store.rehearsal(number(query.get("left", [""])[0]))
             right = store.rehearsal(number(query.get("right", [""])[0]))
-            return receipts.compare(left["receipt"], right["receipt"])
+            pairs = [tuple(pair.split(":", 1)) for pair in query.get("pair", []) if ":" in pair]
+            return receipts.compare(left["receipt"], right["receipt"], pairs)
         case ["rehearsals", item]:
             return store.rehearsal(number(item))
         case ["imprints", item]:
