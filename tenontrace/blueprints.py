@@ -1,4 +1,5 @@
 from .bounds import COLUMNS, TABLES
+from .ddl import parse_check
 from .errors import require
 from .impact import changes
 from .names import label, name
@@ -14,16 +15,21 @@ def target_for(raw, sources):
     available = {c["name"] for c in sources[source]["columns"]}
     fields = []
     for raw_field in array(raw["columns"], 1, COLUMNS):
-        object_fields(raw_field, ("name", "kind", "from"), ("required",))
+        object_fields(raw_field, ("name", "kind", "from"), ("required", "check"))
         fields.append({"name": name(raw_field["name"]), "kind": choice(raw_field["kind"], KINDS),
                        "required": boolean(raw_field.get("required", False)),
                        "from": mapping_for(raw_field["from"], available)})
     columns = {f["name"] for f in fields}
     require(len(columns) == len(fields), "target_duplicate_column", "目标列名称重复。", table=target)
+    for raw_field, field in zip(raw["columns"], fields):
+        if "check" in raw_field:
+            field["check"] = parse_check(raw_field["check"])
     key, indexes, foreign = keys_for(raw, columns)
     for f in fields:
         if "literal" in f["from"]:
             projected(f, {}, key=f["name"] in key)
+        require(not ("generated" in f["from"] and f["name"] in key), "target_generated",
+                "生成列不能作为目标主键。", table=target, column=f["name"])
     return {"name": target, "source": source, "columns": fields, "key": key,
             "indexes": indexes, "foreign": foreign}
 

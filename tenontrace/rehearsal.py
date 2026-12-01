@@ -1,5 +1,7 @@
 import sqlite3
 
+from .capability_gate import missing as missing_capabilities
+from .capabilities import runtime
 from .copy_rows import copy_table
 from .ddl import create_indexes, create_table
 from .engine import image_connection
@@ -16,6 +18,8 @@ def execute(store, blueprint):
     origins = {table["name"]: table for table in cartridge["catalog"]["tables"]}
     evidence = []
     stage = "open"
+    engine = runtime()
+    gate = missing_capabilities(plan, engine)
     try:
         with image_connection(store.image(plan["source"])) as source, image_connection() as target:
             target.execute("BEGIN")
@@ -46,5 +50,12 @@ def execute(store, blueprint):
                 require(actual == expected[name], "readback", "重读数据与预期投影不符。", table=name)
                 evidence.append({"table": name, **actual, "schema_sha256": schema_digest(table)})
     except DomainError as exc:
-        return store.add_rehearsal(blueprint, receipt(plan, evidence, error={"stage": stage, **exc.payload()}), None)
+        error = {"stage": stage, **exc.payload()}
+        if gate["required"]["build"] or gate["required"]["semantic"]:
+            error["capabilities"] = {"required": gate["required"], "absent": gate["absent"],
+                                     "semantic_absent": gate["semantic_absent"],
+                                     "runtime": engine.as_json()}
+        if exc.code in {"runtime_feature", "sqlite_image", "sqlite_budget"}:
+            error["kind"] = "runtime"
+        return store.add_rehearsal(blueprint, receipt(plan, evidence, error=error), None)
     return store.add_rehearsal(blueprint, receipt(plan, evidence, image=data), data)

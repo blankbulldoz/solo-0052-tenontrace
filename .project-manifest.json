@@ -325,6 +325,29 @@
       "success": "能看到来源、计划、两份演练、封存和通道",
       "failure": "空控制库返回空集合，保留局部操作入口",
       "verification": "python3 -m examples.walkthrough workspace"
+    },
+    {
+      "id": "matrix",
+      "name": "跨运行时演练矩阵",
+      "entry": "python3 -m examples.matrix",
+      "steps": [
+        "按样本生成来源字节",
+        "在目标解释器内冻结并演练",
+        "按目标表比较内容指纹",
+        "写出逐格证据"
+      ],
+      "module_ids": [
+        "http",
+        "image",
+        "catalog",
+        "plan",
+        "project",
+        "candidate",
+        "release"
+      ],
+      "success": "同一合同在样本 × 运行时网格上分别得到 passed、sample_blocked、runtime_blocked 与 divergent",
+      "failure": "与样本期望不符的格子使命令返回非零并列出原因",
+      "verification": "python3 -m examples.matrix matrix --out .tenon-matrix"
     }
   ],
   "complexity": {

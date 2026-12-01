@@ -2,9 +2,10 @@ import math
 import re
 
 from .bounds import MAX_INTEGER, MIN_INTEGER
+from .ddl import parse_generated
 from .errors import require
 from .names import name
-from .shapes import choice, object_fields
+from .shapes import boolean, choice, object_fields
 from .wire import scalar
 
 KINDS = {"INTEGER": int, "REAL": float, "TEXT": str, "BLOB": bytes, "ANY": object}
@@ -13,7 +14,16 @@ CANONICAL_INTEGER = re.compile(r"0|-?[1-9][0-9]{0,18}")
 
 
 def mapping_for(value, source_columns):
+    """目标列取值规则：``column``（可带 cast）、``literal`` 或 ``generated``。
+
+    ``generated`` 不来自来源，由 SQLite 在建好的目标表里求值，用于表达只在
+    某个运行时语义下成立的派生列；这类列不参与 INSERT。
+    """
     require(isinstance(value, dict), "projection", "每个目标列需要一个投影对象。")
+    if "generated" in value:
+        object_fields(value, ("generated",), ("stored",))
+        stored = boolean(value.get("stored", True))
+        return {"generated": parse_generated(value["generated"]), "stored": stored}
     if "literal" in value:
         object_fields(value, ("literal",))
         require(type(value["literal"]) in {type(None), str, int, float}, "literal", "字面值仅支持字符串、数值和空值。")
@@ -42,8 +52,14 @@ def converted(value, cast):
     return real
 
 
+def generated(field):
+    return "generated" in field["from"]
+
+
 def projected(field, values, key=False):
     rule = field["from"]
+    require("generated" not in rule, "target_generated", "生成列由 SQLite 求值，不参与逐行投影。",
+            column=field["name"])
     value = rule["literal"] if "literal" in rule else converted(values[rule["column"]], rule["cast"])
     scalar(value)
     if value is None:

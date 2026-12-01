@@ -1,4 +1,5 @@
 from .bounds import COLUMNS, TABLES
+from .ddl import parse_expression
 from .errors import require
 from .names import name
 from .shapes import array, boolean, object_fields, unique_names
@@ -8,9 +9,14 @@ def keys_for(table, columns):
     primary = unique_names(table["key"], 1, COLUMNS)
     indexes = []
     for index in array(table.get("indexes", []), 0, COLUMNS):
-        object_fields(index, ("name", "columns"), ("unique",))
-        indexes.append({"name": name(index["name"]), "columns": unique_names(index["columns"], 1, COLUMNS),
-                        "unique": boolean(index.get("unique", False))})
+        object_fields(index, ("name", "columns"), ("unique", "expression"))
+        columns_names = unique_names(index["columns"], 1, COLUMNS)
+        expression = None
+        if "expression" in index:
+            expression = parse_expression(index["expression"])
+            require(set(columns_names) <= columns, "target_column", "表达式索引引用了不存在的目标列。")
+        indexes.append({"name": name(index["name"]), "columns": columns_names,
+                        "unique": boolean(index.get("unique", False)), "expression": expression})
     foreign = []
     for ref in array(table.get("foreign", []), 0, TABLES):
         object_fields(ref, ("columns", "table", "references"))
@@ -18,7 +24,7 @@ def keys_for(table, columns):
         remote = unique_names(ref["references"], 1, COLUMNS)
         require(len(local) == len(remote), "reference_arity", "外键两侧列数不同。")
         foreign.append({"columns": local, "table": name(ref["table"]), "references": remote})
-    for keyset in [primary] + [index["columns"] for index in indexes] + [ref["columns"] for ref in foreign]:
+    for keyset in [primary] + [i["columns"] for i in indexes] + [ref["columns"] for ref in foreign]:
         require(set(keyset) <= columns, "target_column", "键定义引用不存在的目标列。")
     return primary, indexes, foreign
 

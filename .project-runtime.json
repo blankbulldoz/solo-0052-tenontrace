@@ -58,6 +58,10 @@
     {
       "workflow_id": "workspace",
       "command": "python3 -m examples.walkthrough workspace"
+    },
+    {
+      "workflow_id": "matrix",
+      "command": "python3 -m examples.matrix matrix --out .tenon-matrix"
     }
   ]
 }
