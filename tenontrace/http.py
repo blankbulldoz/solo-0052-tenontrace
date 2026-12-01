@@ -3,7 +3,7 @@ import logging
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, unquote, urlsplit
 
-from . import api, pages
+from . import api, delivery, pages
 from .bounds import IMAGE_BYTES, JSON_BYTES
 from .errors import DomainError, require
 from .wire import encode
@@ -31,8 +31,8 @@ def make_server(host, port, store, *, quiet=False):
             self.end_headers()
             self.wfile.write(data)
 
-        def send_json(self, status, body):
-            self.send_bytes(status, encode(body).encode(), "application/json; charset=utf-8")
+        def send_json(self, status, body, extra=None):
+            self.send_bytes(status, encode(body).encode(), "application/json; charset=utf-8", extra)
 
         def read_body(self, *, binary=False):
             limit = IMAGE_BYTES if binary else JSON_BYTES
@@ -83,14 +83,20 @@ def make_server(host, port, store, *, quiet=False):
                     result = api.get(store, parts, parse_qs(path.query, max_num_fields=24))
                 if isinstance(result, tuple):
                     identity, data = result
-                    self.send_bytes(200, data, "application/vnd.sqlite3", {
-                        "Content-Disposition": f'attachment; filename="tenon-{identity[:16]}.sqlite"',
-                        "ETag": f'"{identity}"',
-                    })
+                    delivery.send_image(
+                        self,
+                        identity,
+                        data,
+                        range_header=self.headers.get("Range"),
+                        if_range=self.headers.get("If-Range"),
+                    )
                 else:
                     self.send_json(200, result)
             except DomainError as exc:
-                self.send_json(exc.status, {"error": exc.payload()})
+                if exc.status == 416:
+                    delivery.send_range_error(self, exc)
+                else:
+                    self.send_json(exc.status, {"error": exc.payload()})
             except (BrokenPipeError, ConnectionResetError, TimeoutError):
                 return
             except ValueError:

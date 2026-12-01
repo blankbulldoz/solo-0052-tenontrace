@@ -30,8 +30,10 @@
 | 封存凭证和候选下载 | `GET /api/imprints/{编号}` 及其 `/image` |
 | 通道、切换、回退 | `POST /api/lanes`，`GET /api/lanes/{名称}` 及其 `/image`，`POST /api/lanes/{名称}/activate` 或 `/rollback` |
 
+三个镜像下载入口（来源快照、封存候选、通道当前镜像）都支持 HTTP 区间续传。镜像以自己的 SHA-256 摘要作为强 `ETag`，并在响应里给出 `Accept-Ranges: bytes`。`Range: bytes=起点-` 或 `bytes=-后缀长度` 返回 `206 Partial Content`、`Content-Range: bytes 起点-终点/总长` 和对应字节；无法解析或多区间的 `Range` 头按规范回退完整 `200`，越界区间返回 `416 Range Not Satisfiable` 与 `Content-Range: bytes */总长`。续传请求用 `If-Range: "<摘要>"` 声明本地残段身份：身份一致才给余段，通道在此期间换到另一个候选时服务端完整重下（`200`），由客户端决定清空重下而不是拼接。来源和封存入口是不可变的固定地址，通道切换后仍可凭旧地址续传同一个镜像；`/api/lanes/{名称}/image` 始终解析为当前代数的活动镜像。
+
 上传用 `application/vnd.sqlite3` 原始文件字节，其余写接口用 `application/json`。样例、演练和封存接受 `{}`。创建通道接收 `name` 和 `source`，切换接收 `generation` 和 `imprint`，回退接收 `generation`。通道代数冲突返回 409。演练阻塞也返回已保存的凭证，其 `receipt.status` 为 `blocked`，且 `candidate` 为空。历史、目录列表保留最近 100 条供工作台检索，记录编号及摘要的直接入口仍可访问。
 
 ## 复现与边界
 
-`python3 -m compileall -q tenontrace examples` 编译检查。运行 `python3 -m examples.walkthrough rehearse` 可观察通过结果、转换错误、目标唯一性冲突和实际外键失败。`python3 -m examples.walkthrough history` 驱动两次并发切换请求、回退并重启服务查看持久化履历。其他演示入口见 `.project-runtime.json`。这些操作都在临时控制库中运行。自动化测试套件延后。
+`python3 -m compileall -q tenontrace examples` 编译检查。运行 `python3 -m examples.walkthrough rehearse` 可观察通过结果、转换错误、目标唯一性冲突和实际外键失败。`python3 -m examples.walkthrough history` 驱动两次并发切换请求、回退并重启服务查看持久化履历。`python3 -m examples.resume_check` 用独立的 urllib 客户端（`examples/resume_client.py`，侧车记录残段长度与镜像 ETag）验收区间续传：区间与后缀、断连重试、通道切换后 `If-Range` 身份不一致必须重新开始、越界 `416`、旧版本固定地址继续续传，以及最终字节的 SHA-256 对账。其他演示入口见 `.project-runtime.json`。这些操作都在临时控制库中运行。自动化测试套件延后。
