@@ -63,7 +63,8 @@
         "tenontrace/rehearsal.py",
         "tenontrace/ddl.py",
         "tenontrace/integrity.py",
-        "tenontrace/fingerprints.py"
+        "tenontrace/fingerprints.py",
+        "tenontrace/audits.py"
       ],
       "responsibility": "生成实际 STRICT 表、索引、检验和重读证据"
     },
@@ -72,9 +73,10 @@
       "path": "tenontrace/receipts.py",
       "source_paths": [
         "tenontrace/receipts.py",
-        "tenontrace/imprints.py"
+        "tenontrace/imprints.py",
+        "tenontrace/recovery.py"
       ],
-      "responsibility": "解释演练结果并验证封存引用"
+      "responsibility": "解释演练结果、验证封存引用并处置损坏制品"
     },
     {
       "id": "control",
@@ -238,7 +240,8 @@
       "entry": "GET /api/imprints/{id}/image",
       "steps": [
         "按封存编号解析摘要",
-        "核对实际字节并下载"
+        "核对字节、结构与重读指纹",
+        "隔离损坏件并记录审计事件"
       ],
       "module_ids": [
         "http",
@@ -247,8 +250,27 @@
         "image"
       ],
       "success": "合计 3840，文件与凭证摘要一致",
-      "failure": "镜像缺失或摘要不匹配时拒绝下载",
+      "failure": "镜像截短或内容被替换时隔离并返回处置意见",
       "verification": "python3 -m examples.walkthrough download"
+    },
+    {
+      "id": "audit",
+      "name": "审计与重建",
+      "entry": "POST /api/imprints/{id}/repair",
+      "steps": [
+        "在隔离控制库副本中核对封存字节",
+        "从冻结计划重建候选并对照凭证指纹",
+        "按字节差异判定旧引用与通道处置"
+      ],
+      "module_ids": [
+        "http",
+        "release",
+        "candidate",
+        "control"
+      ],
+      "success": "重建字节相同则还原，语义相同字节不同则作废旧引用",
+      "failure": "来源或计划损坏时重建失败并保留证据",
+      "verification": "python3 -m examples.audit"
     },
     {
       "id": "activate",

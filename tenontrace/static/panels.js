@@ -96,6 +96,30 @@ export function receipt(entry, sealed) {
   }
 }
 
+export function audit(report) {
+  const area = el('audit-report');
+  area.replaceChildren();
+  el('repair-download').hidden = !(report && report.artifact);
+  if (report && report.artifact) {
+    const digest = report.artifact.digest;
+    el('repair-download').href = `/api/imprints/${report.imprint}/repair/image`;
+    el('repair-download').textContent = `下载修复库 · ${digest.slice(0, 12)}`;
+  }
+  if (!report) return;
+  const outcome = {restored: '字节还原', repaired: '语义一致、字节不同', failed: '重建失败', quarantined: '已隔离'}[report.status];
+  area.append(element('strong', outcome || report.status, report.status === 'failed' || report.status === 'quarantined' ? 'bad' : 'good'));
+  const settlement = report.disposition;
+  if (settlement) {
+    area.append(meta(settlement.reference.action));
+    for (const item of settlement.findings || []) {
+      area.append(element('p', `${item.code}${item.table ? ` · ${item.table}` : ''}：${item.explanation || item.detail || ''}`, 'code'));
+    }
+    for (const item of settlement.lanes || []) {
+      area.append(meta(`通道 ${item.lane} 第 ${item.generation} 代 · ${item.state}：${item.action}`));
+    }
+  }
+}
+
 export function comparison(result) {
   el('comparison').replaceChildren(meta(`来源${result.same_source ? '相同' : '不同'} · 文件字节${result.same_bytes ? '相同' : '不同'}`),
     grid(['目标表', '结论', '左 / 右行数'], result.tables.map(t => [

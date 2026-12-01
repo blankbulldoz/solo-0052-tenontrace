@@ -11,7 +11,7 @@ def check_engine():
 
 
 @contextmanager
-def image_connection(data=None):
+def image_connection(data=None, *, page_size=None):
     check_engine()
     db = sqlite3.connect(":memory:", isolation_level=None)
     remaining = SQL_STEPS
@@ -33,6 +33,8 @@ def image_connection(data=None):
             db.execute("PRAGMA query_only=ON")
         else:
             db.execute(f"PRAGMA max_page_count={IMAGE_BYTES // 4096}")
+            if page_size is not None:
+                db.execute(f"PRAGMA page_size={int(page_size)}")
         yield db
     except sqlite3.DatabaseError as exc:
         text = str(exc)

@@ -48,3 +48,16 @@ CREATE TABLE IF NOT EXISTS lane_event (
     created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     UNIQUE (lane, generation)
 );
+CREATE TABLE IF NOT EXISTS audit_event (
+    id INTEGER PRIMARY KEY,
+    imprint INTEGER NOT NULL REFERENCES imprint(id),
+    action TEXT NOT NULL CHECK(action IN ('quarantine','rebuild','repair','verify','dispose')),
+    scope TEXT NOT NULL,
+    expected TEXT,
+    observed TEXT,
+    bytes INTEGER NOT NULL DEFAULT 0,
+    findings TEXT NOT NULL,
+    disposition TEXT,
+    created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS audit_event_imprint ON audit_event(imprint, id);

@@ -1,5 +1,5 @@
 import {action, el, feedback, options, post, request} from './http.js';
-import {catalog, comparison, impact, receipt, statusName} from './panels.js';
+import {audit, catalog, comparison, impact, receipt, statusName} from './panels.js';
 import {wireLane} from './lane.js';
 
 let overview;
@@ -34,6 +34,8 @@ async function showReceipt() {
   const id = el('runs').value;
   const current = id ? await request(`rehearsals/${id}`) : null;
   if (el('runs').value === id) receipt(current, current && overview.imprints.find(r => r.rehearsal === current.id));
+  el('audit-report').replaceChildren();
+  el('repair-download').hidden = true;
 }
 
 async function setSource(identity) {
@@ -96,6 +98,35 @@ action('seal', 'click', async () => {
   await refresh();
   await showReceipt();
   feedback('候选已封存。');
+});
+function sealedId() {
+  const run = el('runs').value;
+  const sealed = run && overview.imprints.find(r => r.rehearsal === Number(run));
+  if (!sealed) throw new Error('请先选择并封存一份通过凭证。');
+  return sealed.id;
+}
+action('audit', 'click', async () => {
+  const id = sealedId();
+  const response = await fetch(`/api/imprints/${id}/image`);
+  if (!response.ok) {
+    const body = await response.json();
+    const error = new Error(body.error?.message || '下载核对失败。');
+    error.details = body.error?.details;
+    error.code = body.error?.code;
+    throw error;
+  }
+  audit({imprint: id, status: 'intact', disposition: {reference: {action: '字节与凭证一致，可交付。'}, findings: [], lanes: []}});
+  feedback('下载核对通过。');
+});
+action('repair', 'click', async () => {
+  const id = sealedId();
+  try {
+    audit(await post(`imprints/${id}/repair`));
+    feedback('已从冻结计划重建并核对。');
+  } catch (error) {
+    if (error.details && error.details.disposition) audit({...error.details, imprint: id});
+    throw error;
+  }
 });
 action('compare', 'click', async () => {
   const left = el('runs').value;

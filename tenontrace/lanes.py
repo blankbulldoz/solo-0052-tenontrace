@@ -1,4 +1,5 @@
 from .bounds import MAX_LIST
+from .audits import inspect
 from .errors import DomainError, require
 from .imprints import view
 from .names import name
@@ -39,7 +40,11 @@ def activate(store, lane, payload):
     expected = generation(payload["generation"])
     imprint = view(store, identifier(payload["imprint"]))
     candidate = imprint["checksum"]
-    store.image(candidate)
+    data = store.raw_image(candidate)
+    findings, _ = inspect(data, expected=candidate, plan=None)
+    if findings:
+        raise DomainError("candidate_corrupt", "候选镜像与封存摘要不符，拒绝切换。", status=409,
+                          details={"imprint": imprint["id"], "checksum": candidate, "findings": findings})
     with store.control.connection(write=True) as db:
         current = lane_record(db, name(lane))
         check_generation(current, expected)

@@ -44,6 +44,10 @@
       "command": "python3 -m examples.walkthrough download"
     },
     {
+      "workflow_id": "audit",
+      "command": "python3 -m examples.audit"
+    },
+    {
       "workflow_id": "activate",
       "command": "python3 -m examples.walkthrough activate"
     },

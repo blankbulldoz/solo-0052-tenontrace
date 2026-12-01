@@ -1,7 +1,7 @@
 from .bounds import IMAGE_BYTES, MAX_LIST
 from .errors import DomainError, require
 from .records import checksum, identifier, record, wanted
-from .wire import digest, encode
+from .wire import decode, digest, encode
 
 
 def put_image(db, expected, data):
@@ -19,6 +19,18 @@ class Store:
         if digest(result) != identity:
             raise DomainError("image_integrity", "控制库中的制品摘要不匹配。", status=409)
         return result
+
+    def raw_image(self, identity):
+        with self.control.connection() as db:
+            row = db.execute("SELECT bytes FROM image WHERE digest=?", (checksum(identity),)).fetchone()
+        return None if row is None else row["bytes"]
+
+    def restore_image(self, identity, data):
+        """Rewrite bytes for a known digest, replacing a corrupted row with verified content."""
+        require(digest(data) == checksum(identity), "image_identity", "修复字节与摘要不符。")
+        with self.control.connection(write=True) as db:
+            db.execute("INSERT OR IGNORE INTO image VALUES (?, ?)", (checksum(identity), data))
+            db.execute("UPDATE image SET bytes=? WHERE digest=?", (data, checksum(identity)))
 
     def maybe_cartridge(self, identity):
         with self.control.connection() as db:
@@ -47,6 +59,34 @@ class Store:
     def rehearsal(self, identity):
         with self.control.connection() as db:
             return wanted(db, "SELECT * FROM rehearsal WHERE id=?", (identifier(identity),))
+
+    def rehearsal_plan(self, identity):
+        with self.control.connection() as db:
+            entry = wanted(db, "SELECT * FROM rehearsal WHERE id=?", (identifier(identity),))
+            plan = wanted(db, "SELECT * FROM blueprint WHERE id=?", (entry["blueprint"],))
+        return entry, plan
+
+    def audit(self, identity):
+        with self.control.connection() as db:
+            rows = db.execute(
+                "SELECT * FROM audit_event WHERE imprint=? ORDER BY id DESC LIMIT ?",
+                (identifier(identity), MAX_LIST)).fetchall()
+        events = []
+        for row in rows:
+            event = dict(row)
+            event["findings"] = decode(event["findings"])
+            if event["disposition"] is not None:
+                event["disposition"] = decode(event["disposition"])
+            events.append(event)
+        return events
+
+    def add_audit(self, imprint, action, *, scope, findings, expected=None, observed=None, bytes_=0, disposition=None):
+        with self.control.connection(write=True) as db:
+            cur = db.execute(
+                "INSERT INTO audit_event(imprint,action,scope,expected,observed,bytes,findings,disposition) "
+                "VALUES (?,?,?,?,?,?,?,?)",
+                (identifier(imprint), action, scope, expected, observed, bytes_, encode(findings), disposition))
+            return record(db.execute("SELECT * FROM audit_event WHERE id=?", (cur.lastrowid,)).fetchone())
 
     def add_rehearsal(self, blueprint, receipt, data):
         with self.control.connection(write=True) as db:
