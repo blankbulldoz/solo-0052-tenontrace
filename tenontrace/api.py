@@ -9,6 +9,22 @@ def number(part):
     return int(part)
 
 
+def single(query, key):
+    values = query.get(key, [])
+    require(len(values) <= 1, "query", "同一查询参数只能出现一次。", parameter=key)
+    return values[0] if values else None
+
+
+def paging(query):
+    size = single(query, "size")
+    if size is not None and not (size.isascii() and size.isdecimal() and len(size) <= 4):
+        raise DomainError("page_size", "每页行数需要 1–64 的整数。")
+    return {
+        "size": None if size is None else int(size),
+        "cursor": single(query, "cursor"),
+    }
+
+
 def get(store, parts, query):
     match parts:
         case ["workspace"]:
@@ -16,7 +32,7 @@ def get(store, parts, query):
         case ["cartridges", identity]:
             return store.cartridge(identity)
         case ["cartridges", identity, "rows", table]:
-            return cartridges.preview(store, identity, table)
+            return cartridges.preview(store, identity, table, **paging(query))
         case ["cartridges", identity, "image"]:
             return download(store, store.cartridge(identity)["digest"])
         case ["blueprints", item]:

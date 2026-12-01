@@ -26,6 +26,7 @@ async function showPlan({copy = false} = {}) {
   if (copy && plan) {
     el('plan').value = plan.plan_text;
     el('source').value = plan.source;
+    clearLocation();
     await catalog(el('source').value);
   }
 }
@@ -41,7 +42,55 @@ async function setSource(identity) {
   await catalog(identity);
 }
 
-action('source', 'change', () => catalog(el('source').value));
+// 样本链接里同时带着来源摘要和表名，因此打开它不依赖页面当前选中了哪份来源。
+export function parseSample(hash = location.hash) {
+  const params = new URLSearchParams(hash.replace(/^#/, ''));
+  const cartridge = params.get('cartridge');
+  const table = params.get('table');
+  if (!cartridge || !table) return null;
+  const size = Number(params.get('size'));
+  return {
+    cartridge,
+    table,
+    size: Number.isInteger(size) && size > 0 ? size : undefined,
+    cursor: params.get('cursor') || null,
+  };
+}
+
+function clearLocation() {
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+}
+
+async function ensureSource(identity) {
+  const select = el('source');
+  const known = overview?.cartridges.some(entry => entry.digest === identity);
+  if (!known) {
+    const record = await request(`cartridges/${identity}`);
+    if (!Array.from(select.options).some(option => option.value === identity)) {
+      select.append(new Option(`${record.title} · ${record.catalog.total_rows} 行`, identity));
+    }
+  }
+  select.value = identity;
+}
+
+async function openSample(sample) {
+  if (!sample) return;
+  try {
+    await ensureSource(sample.cartridge);
+  } catch (error) {
+    throw new Error(`链接指向的来源不在当前控制库中（${sample.cartridge.slice(0, 12)}）；没有改用页面当前选中的来源：${error.message}`);
+  }
+  const opened = await catalog(sample.cartridge, {table: sample.table, cursor: sample.cursor, size: sample.size});
+  if (!opened) return;
+  if (!opened.viewers.has(sample.table)) {
+    feedback(`链接里的表 ${sample.table} 不属于来源 ${sample.cartridge.slice(0, 12)}；目录已按链接来源展开。`, true);
+  }
+}
+
+action('source', 'change', async () => {
+  clearLocation();
+  await catalog(el('source').value);
+});
 action('plans', 'change', () => showPlan({copy: true}));
 action('runs', 'change', async () => {
   el('comparison').replaceChildren();
@@ -103,5 +152,15 @@ action('compare', 'click', async () => {
   if (!left || !right || left === right) throw new Error('请选择两份不同的通过凭证。');
   comparison(await request(`rehearsals/compare?left=${left}&right=${right}`));
 });
+
+window.addEventListener('hashchange', () => {
+  const sample = parseSample();
+  if (sample) openSample(sample).catch(error => feedback(error.message, true));
+});
+
 wireLane(refresh);
-refresh().catch(error => feedback(error.message, true));
+(async () => {
+  await refresh();
+  const sample = parseSample();
+  if (sample) await openSample(sample);
+})().catch(error => feedback(error.message, true));

@@ -58,6 +58,10 @@
     {
       "workflow_id": "workspace",
       "command": "python3 -m examples.walkthrough workspace"
+    },
+    {
+      "workflow_id": "browse",
+      "command": "python3 -m examples.walkthrough browse_flow"
     }
   ]
 }

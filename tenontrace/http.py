@@ -80,7 +80,7 @@ def make_server(host, port, store, *, quiet=False):
                         raise DomainError("origin", "工作台只接收同源浏览器请求。", status=403)
                     result = api.post(store, parts, self.read_body, self.headers)
                 else:
-                    result = api.get(store, parts, parse_qs(path.query, max_num_fields=24))
+                    result = api.get(store, parts, parse_qs(path.query, max_num_fields=24, keep_blank_values=True))
                 if isinstance(result, tuple):
                     identity, data = result
                     self.send_bytes(200, data, "application/vnd.sqlite3", {

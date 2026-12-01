@@ -35,3 +35,11 @@ def boolean(value):
 def generation(value):
     require(type(value) is int and 0 <= value < (1 << 63) - 1, "generation", "代数须为有效的非负整数。")
     return value
+
+
+def page_size(value, default, high):
+    if value is None:
+        return default
+    require(type(value) is int and 1 <= value <= high, "page_size", "每页行数超出允许范围。",
+            minimum=1, maximum=high)
+    return value

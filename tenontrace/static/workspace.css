@@ -54,6 +54,11 @@ textarea { min-height: 15rem; resize: vertical; font: .84rem/1.5 ui-monospace, m
 .list details { border-bottom: 1px solid var(--rule); padding: .4rem 0; }
 summary { cursor: pointer; font-weight: 650; }
 .links { display: flex; gap: .65rem; flex-wrap: wrap; margin-top: .45rem; }
+.sample { border: 1px dashed var(--rule); border-radius: 6px; padding: .5rem .6rem; margin: .35rem 0 .8rem; background: #f7f8f3; }
+.sample-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; margin: .4rem 0; }
+.sample-controls select { width: auto; }
+.sample-link { font: .76rem/1.4 ui-monospace, monospace; background: #fff; }
+.notice { color: #74511f; font-weight: 650; }
 .table-wrap { overflow: auto; margin: .4rem 0 .75rem; }
 table { width: 100%; border-collapse: collapse; font-size: .83rem; }
 th, td { padding: .35rem .5rem; text-align: left; border-bottom: 1px solid var(--rule); overflow-wrap: anywhere; }
