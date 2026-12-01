@@ -45,6 +45,9 @@ def post(store, parts, body, headers):
         case ["example"]:
             object_fields(body(), ())
             return sample_data.load_example(store)
+        case ["feedback-example"]:
+            object_fields(body(), ())
+            return sample_data.load_feedback(store)
         case ["cartridges"]:
             data = body(binary=True)
             return cartridges.register(store, headers.get("X-Tenon-Title", "SQLite 快照"), data)

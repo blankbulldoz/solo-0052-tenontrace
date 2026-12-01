@@ -56,6 +56,15 @@ action('example', 'click', async () => {
   impact(null);
   feedback('锭样来源与计划草稿已载入。');
 });
+action('feedback-example', 'click', async () => {
+  const sample = await post('feedback-example');
+  await refresh();
+  await setSource(sample.cartridge.digest);
+  el('plan').value = JSON.stringify(sample.blueprint, null, 2);
+  el('plans').value = '';
+  impact(null);
+  feedback('反馈库已载入：包含坏整数、唯一键碰撞、随父行缺失的疑似孤立与真实孤行。', true);
+});
 action('upload', 'submit', async () => {
   const file = el('snapshot').files[0];
   if (!file) throw new Error('请选择 SQLite 文件。');

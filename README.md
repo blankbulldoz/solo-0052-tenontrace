@@ -23,7 +23,7 @@
 
 | 操作 | HTTP |
 | --- | --- |
-| 工作区、样例 | `GET /api/workspace`，`POST /api/example` |
+| 工作区、样例 | `GET /api/workspace`，`POST /api/example`，`POST /api/feedback-example` |
 | 上传、目录、样本、原始镜像 | `POST /api/cartridges`，`GET /api/cartridges/{摘要}` 及其 `/rows/{表名}` 和 `/image` |
 | 冻结、查询、演练 | `POST /api/blueprints`，`GET /api/blueprints/{编号}`，`POST /api/blueprints/{编号}/rehearse` |
 | 凭证、对照、封存 | `GET /api/rehearsals/{编号}`，`GET /api/rehearsals/compare?left=1&right=2`，`POST /api/rehearsals/{编号}/seal` |
@@ -34,4 +34,13 @@
 
 ## 复现与边界
 
-`python3 -m compileall -q tenontrace examples` 编译检查。运行 `python3 -m examples.walkthrough rehearse` 可观察通过结果、转换错误、目标唯一性冲突和实际外键失败。`python3 -m examples.walkthrough history` 驱动两次并发切换请求、回退并重启服务查看持久化履历。其他演示入口见 `.project-runtime.json`。这些操作都在临时控制库中运行。自动化测试套件延后。
+`python3 -m compileall -q tenontrace examples` 编译检查。运行 `python3 -m examples.walkthrough rehearse` 可观察通过结果、转换错误、目标唯一性冲突和实际外键失败。`python3 -m examples.walkthrough feedback` 在同一份库里同时制造坏整数、唯一键碰撞、随坏父行出现的疑似孤行以及与坏父行无关的真实孤行，验证凭证的问题分类、稳定摘要与可追溯主键。`python3 -m examples.walkthrough history` 驱动两次并发切换请求、回退并重启服务查看持久化履历。其他演示入口见 `.project-runtime.json`。这些操作都在临时控制库中运行。自动化测试套件延后。
+
+## 阻塞凭证与问题分类
+
+演练不再遇到第一个坏行就中止，而是跑完复制、索引和引用检查后统一登记阻塞凭证（`status` 为 `blocked`、`candidate` 为空、候选不可封存或比较）。凭证的 `findings` 给出每条问题的原表名、目标表名、原主键值与细节，并按两级结论区分：
+
+- `fault`（可独立确认）：坏整数等转换失败、目标主键或行约束冲突、唯一索引碰撞，以及引用键在冻结来源中根本不存在的真实孤行（`reason=parent_absent_in_source`）。
+- `contingent`（随父行缺失出现）：父行在来源里存在、但它本身在复制阶段被拒收，子行因此看起来孤立（`reason=parent_row_rejected`）。这类问题不是来源数据本身的故障，修复父行后应随之消失，报告不把它计为真实数据故障。
+
+`findings` 按规范编码排序，并附 `findings_sha256` 摘要；同一输入重跑得到逐条一致的报告和相同摘要。每条问题都带原表与原主键，可经 `GET /api/cartridges/{摘要}/rows/{表名}` 回到来源镜像核对。来源登记仍执行结构与外键检查，因此反馈样例的来源表刻意不声明外键，引用关系只由目标计划施加。

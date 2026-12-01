@@ -32,6 +32,10 @@
       "command": "python3 -m examples.walkthrough rehearse"
     },
     {
+      "workflow_id": "feedback",
+      "command": "python3 -m examples.walkthrough feedback"
+    },
+    {
       "workflow_id": "compare",
       "command": "python3 -m examples.walkthrough compare"
     },

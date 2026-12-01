@@ -12,7 +12,7 @@ from urllib.request import Request, urlopen
 from tenontrace.control import Control
 from tenontrace.engine import image_connection
 from tenontrace.http import make_server
-from tenontrace.sample_data import raw_example
+from tenontrace.sample_data import raw_example, raw_feedback
 from tenontrace.store import Store
 from tenontrace.wire import digest
 
@@ -129,15 +129,74 @@ def rehearse(base):
     got = request(base, f"/api/rehearsals/{passed['id']}")
     assert got == passed and passed["receipt"]["status"] == "passed"
     assert [t["rows"] for t in passed["receipt"]["tables"]] == [3, 4, 3]
+    assert passed["receipt"]["findings"] is not None
+    assert passed["receipt"]["findings"]["counts"] == {"fault": 0, "contingent": 0}
+    assert passed["receipt"]["findings"]["items"] == []
     codes = []
-    for mutate, code, stage in ((invalid_values, "cast_text", "copy"),
-                                (collision, "target_unique", "index"),
-                                (broken_reference, "foreign_key", "integrity")):
-        error = run(base, mutate)["receipt"]
-        assert error["status"] == "blocked" and error["candidate"] is None
-        assert error["error"]["code"] == code and error["error"]["stage"] == stage, error
+    for mutate, code in ((invalid_values, "cast_text"),
+                         (collision, "target_unique"),
+                         (broken_reference, "foreign_key")):
+        receipt = run(base, mutate)["receipt"]
+        assert receipt["status"] == "blocked" and receipt["candidate"] is None
+        assert receipt["error"]["code"] == code
+        findings = receipt["findings"]
+        assert findings["items"]
+        assert all(item["source"] and item["source_key"] for item in findings["items"])
+        assert any(item["kind"] == code for item in findings["items"])
         codes.append(code)
     return {"rows": 10, "candidate": passed["candidate"], "blocked": codes}
+
+
+def feedback(base):
+    """One blocked rehearsal separating real faults from contingent orphans."""
+    item = request(base, "/api/feedback-example", {})
+    source = item["cartridge"]["digest"]
+    first = request(base, "/api/blueprints", item["blueprint"])
+    rerun = request(base, f"/api/blueprints/{first['id']}/rehearse", {})
+    again = request(base, f"/api/blueprints/{first['id']}/rehearse", {})
+    left, right = rerun["receipt"], again["receipt"]
+    assert left["status"] == right["status"] == "blocked"
+    assert left["candidate"] is None and right["candidate"] is None
+    # Same input reruns produce byte-identical findings and the same digest.
+    assert left["findings"] == right["findings"]
+    assert left["error"]["details"]["findings_sha256"] == left["findings"]["findings_sha256"]
+    items = left["findings"]["items"]
+    by_kind = {}
+    for item in items:
+        by_kind.setdefault(item["kind"], []).append(item)
+    # Four independent problems: one bad integer, two unique collisions, one true orphan.
+    bad_integer = by_kind["cast_text"]
+    assert len(bad_integer) == 1
+    assert bad_integer[0]["source"] == "heat_cell_src" and bad_integer[0]["source_key"] == ["k09"]
+    assert bad_integer[0]["severity"] == "fault"
+    unique = by_kind["target_unique"]
+    assert {tuple(f["source_key"]) for f in unique} == {(5101,), (5102,)}
+    assert all(f["details"]["index"] == "piece_batch_uq" for f in unique)
+    orphans = by_kind["foreign_key"]
+    contingent = [f for f in orphans if f["severity"] == "contingent"]
+    real = [f for f in orphans if f["severity"] == "fault"]
+    assert len(contingent) == 1 and contingent[0]["source_key"] == [5103]
+    assert contingent[0]["details"]["reason"] == "parent_row_rejected"
+    assert contingent[0]["details"]["parent_source"] == "heat_cell_src"
+    assert len(real) == 1 and real[0]["source_key"] == [5104]
+    assert real[0]["details"]["reason"] == "parent_absent_in_source"
+    assert real[0]["details"]["referenced_key"] == ["z77"]
+    assert left["findings"]["counts"] == {"fault": 4, "contingent": 1}
+    # Every finding points back at an original source table and primary key.
+    assert all(f["source"] and f["source_key"] for f in items)
+    # The source row itself is still reachable through the original image API.
+    rows = request(base, f"/api/cartridges/{source}/rows/piece_src")
+    keys = {int(row[0][1]) for row in rows["rows"]}
+    assert {5103, 5104} <= keys
+    # A blocked rehearsal cannot be sealed or compared.
+    seal_reject = request(base, f"/api/rehearsals/{rerun['id']}/seal", {}, expected=400)
+    assert seal_reject["error"]["code"] == "seal_blocked"
+    compare_reject = request(
+        base, f"/api/rehearsals/compare?left={rerun['id']}&right={again['id']}", expected=400)
+    assert compare_reject["error"]["code"] == "comparison_blocked"
+    return {"findings_sha256": left["findings"]["findings_sha256"],
+            "faults": left["findings"]["counts"]["fault"],
+            "contingent": left["findings"]["counts"]["contingent"]}
 
 
 def compare(base):
@@ -244,7 +303,9 @@ def workspace(base):
     return {"lists": list(after), "imprint": exported["id"], "lane": lane["name"]}
 
 
-FLOWS = {f.__name__: f for f in (register, catalog, freeze, impact, rehearse, compare, seal, download, activate, rollback, history, workspace)}
+FLOWS = {f.__name__: f for f in (
+    register, catalog, freeze, impact, rehearse, feedback, compare, seal,
+    download, activate, rollback, history, workspace)}
 
 
 def main():

@@ -91,9 +91,16 @@ export function receipt(entry, sealed) {
   if (passed) {
     area.append(meta(`候选 ${short(proof.candidate)}`), grid(['目标表', '行数', '内容指纹'],
       proof.tables.map(t => [t.table, t.rows, short(t.content_sha256)])));
-  } else {
-    area.append(meta(proof.error.message), element('p', JSON.stringify(proof.error.details), 'code'));
+    return;
   }
+  const findings = proof.findings || {counts: {fault: 0, contingent: 0}, items: []};
+  area.append(meta(`${proof.error.message} · 报告摘要 ${short(proof.error.details?.findings_sha256)}`),
+    meta(`可独立确认 ${findings.counts.fault} 项 · 随父行缺失出现 ${findings.counts.contingent} 项 · 候选不可发布`),
+    grid(['结论', '问题', '原表 → 目标表', '原主键', '细节'], findings.items.map(item => [
+      item.severity_label, item.kind_label, `${item.source} → ${item.table}`,
+      item.source_key.map(value => value == null ? '空值' : value).join(' / ') || '—',
+      JSON.stringify(item.details),
+    ])));
 }
 
 export function comparison(result) {

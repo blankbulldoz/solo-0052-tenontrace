@@ -5,8 +5,15 @@ from .wire import digest, encode, row_key
 
 
 class RowEvidence:
-    def __init__(self):
-        self.entries = []
+    def __init__(self, entries=()):
+        self.entries = list(entries)
+
+    @classmethod
+    def from_rows(cls, rows):
+        evidence = cls()
+        for values in rows:
+            evidence.add(values)
+        return evidence
 
     def add(self, values):
         self.entries.append(hashlib.sha256(row_key(values).encode()).digest())

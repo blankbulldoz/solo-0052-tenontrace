@@ -1,11 +1,42 @@
 from .errors import require
 from .wire import digest, encode
 
+# Ordered stages reported on blocked rehearsals; the first stage with findings wins.
+STAGE_ORDER = ("copy", "index", "integrity")
+COPY_KINDS = {"cast", "cast_text", "cast_integer", "cast_real", "cast_range", "cast_precision",
+              "required", "storage_class", "target_key", "scalar", "source_rows"}
+STAGE_KINDS = {"copy": COPY_KINDS, "index": {"target_unique"},
+               "integrity": {"foreign_key", "integrity"}}
 
-def receipt(plan, evidence, *, image=None, error=None):
+
+def _stage(findings):
+    for stage in STAGE_ORDER:
+        if any(item["kind"] in STAGE_KINDS[stage] for item in findings["items"]):
+            return stage
+    return "copy"
+
+
+def _summary_error(findings):
+    if not findings["items"]:
+        return None
+    stage = _stage(findings)
+    staged = [item for item in findings["items"] if item["kind"] in STAGE_KINDS[stage]]
+    first = staged[0] if staged else findings["items"][0]
+    return {"stage": stage, "code": first["kind"],
+            "message": f'演练在 {stage} 阶段发现 {findings["counts"]["fault"]} 项可独立确认问题、'
+                       f'{findings["counts"]["contingent"]} 项随父行缺失出现的疑似孤立。',
+            "details": {"finding": {"table": first["table"], "source": first["source"],
+                                    "source_key": first["source_key"], "kind": first["kind"]},
+                        "findings_sha256": findings["findings_sha256"]}}
+
+
+def receipt(plan, evidence, *, image=None, findings=None):
+    blocked = bool(findings and findings["items"])
     result = {"source": plan["source"], "plan_sha256": digest(encode(plan).encode()), "tables": evidence,
-              "status": "blocked" if error is not None else "passed", "error": error,
-              "candidate": None if image is None else digest(image)}
+              "status": "blocked" if blocked else "passed",
+              "error": _summary_error(findings) if blocked else None,
+              "findings": findings,
+              "candidate": None if blocked else digest(image)}
     return result
 
 

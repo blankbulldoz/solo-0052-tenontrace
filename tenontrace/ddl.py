@@ -17,8 +17,10 @@ def create_table(db, table):
     db.execute(f'CREATE TABLE {quote(table["name"])} ({", ".join(fields)}) STRICT, WITHOUT ROWID')
 
 
-def create_indexes(db, table):
+def create_indexes(db, table, only=None):
     for index in table["indexes"]:
+        if only is not None and index["name"] != only:
+            continue
         unique = "UNIQUE " if index["unique"] else ""
         db.execute(f'CREATE {unique}INDEX {quote(index["name"])} ON {quote(table["name"])} '
                    f'({column_list(index["columns"])})')
