@@ -12,7 +12,7 @@ from urllib.request import Request, urlopen
 from tenontrace.control import Control
 from tenontrace.engine import image_connection
 from tenontrace.http import make_server
-from tenontrace.sample_data import raw_example
+from tenontrace.sample_data import raw_alias_example, raw_example
 from tenontrace.store import Store
 from tenontrace.wire import digest
 
@@ -230,6 +230,70 @@ def history(base):
     return {"generation": result["lane"]["generation"], "steps": len(result["events"])}
 
 
+def alias_blueprint(base):
+    return request(base, "/api/example/aliases", {})["blueprint"]
+
+
+def aliases(base):
+    draft = alias_blueprint(base)
+    entry = request(base, "/api/blueprints", draft)
+    verify = request(base, f"/api/blueprints/{entry['id']}/aliases")
+    assert verify["generation"] == 0 and len(verify["entries"]) == 3
+    facts = entry["impact"]["aliases"]
+    assert facts["alias_count"] == 2 and facts["distinct_count"] == 1
+    run = request(base, f"/api/blueprints/{entry['id']}/rehearse", {})
+    proof = run["receipt"]
+    assert proof["status"] == "passed", proof["error"]
+    assert proof["aliases"]["generation"] == 0
+    rows = {table["table"]: table for table in proof["tables"]}
+    assert rows["heat_cell"]["rows"] == 4 and rows["heat_cell"]["folded"] == {"cell,epoch": 2}
+    assert rows["cast_piece"]["converged"] == {"cell,epoch": 2}
+    assert rows["assay_log"]["converged"] == {"cell,epoch": 2}
+    old = request(base, f"/api/blueprints/{entry['id']}/aliases/resolve?target=heat_cell&fields=cell,epoch&value=old-r04,3")
+    assert old["equivalent"] and old["canonical"] == ["r04", 3] and old["status"] == "alias"
+    assert old["basis"][0]["generation"] == 0 and old["evidence"]["references"] == {"assay_log": 1, "cast_piece": 1}
+    apart = request(base, f"/api/blueprints/{entry['id']}/aliases/resolve?target=heat_cell&fields=cell,epoch&value=old-r04,9")
+    assert not apart["equivalent"] and apart["status"] == "distinct" and apart["canonical"] == ["old-r04", 9]
+    keep = request(base, f"/api/blueprints/{entry['id']}/aliases/resolve?target=heat_cell&fields=cell,epoch&value=r04,3")
+    assert keep["status"] == "canonical" and keep["canonical"] == ["r04", 3]
+    unknown = request(base, f"/api/blueprints/{entry['id']}/aliases/resolve?target=heat_cell&fields=cell,epoch&value=r04,4")
+    assert unknown["status"] == "unknown" and not unknown["equivalent"] and unknown["canonical"] == ["r04", 4]
+    return {"blueprint": entry["id"], "generation": 0, "alias": old["canonical"], "distinct": apart["canonical"]}
+
+
+def alias_retire(base):
+    draft = alias_blueprint(base)
+    entry = request(base, "/api/blueprints", draft)
+    first = request(base, f"/api/blueprints/{entry['id']}/rehearse", {})
+    sealed = request(base, f"/api/rehearsals/{first['id']}/seal", {})
+    assert sealed["certificate"]["aliases"]["generation"] == 0
+    retired = request(base, f"/api/blueprints/{entry['id']}/aliases/retire",
+                      {"target": "heat_cell", "fields": ["cell", "epoch"], "value": ["R04", 3],
+                       "reason": "现场更正：R04 实际仍是独立炉格"})
+    assert retired["aliases"]["generation"] == 1
+    verify = request(base, f"/api/blueprints/{entry['id']}/aliases")
+    assert verify["generations"][-1]["retired"] == 1
+    second = request(base, f"/api/blueprints/{entry['id']}/rehearse", {})
+    assert second["receipt"]["status"] == "passed" and second["receipt"]["aliases"]["generation"] == 1
+    tables = {table["table"]: table for table in second["receipt"]["tables"]}
+    assert tables["heat_cell"]["rows"] == 5 and tables["heat_cell"]["folded"] == {"cell,epoch": 1}
+    # 旧封存候选仍回答它当时采用的第 0 代别名。
+    old_view = request(base, f"/api/imprints/{sealed['id']}/aliases")
+    assert old_view["generation"] == 0 and old_view["record"] == sealed["id"]
+    got = request(base, f"/api/aliases/resolve?imprint={sealed['id']}&target=heat_cell&fields=cell,epoch&value=R04,3")
+    assert got["status"] == "alias" and got["equivalent"] and got["canonical"] == ["r04", 3]
+    assert got["as_of"]["generation"] == 0 and got["current"]["generation"] == 1
+    assert got["current"]["status"] == "retired" and not got["current"]["equivalent"]
+    now = request(base, f"/api/aliases/resolve?rehearsal={second['id']}&target=heat_cell&fields=cell,epoch&value=R04,3")
+    assert now["status"] == "retired" and not now["equivalent"] and now["canonical"] == ["R04", 3]
+    rejected = request(base, f"/api/blueprints/{entry['id']}/aliases/retire",
+                       {"target": "heat_cell", "fields": ["cell", "epoch"], "value": ["R04", 3],
+                        "reason": "重复撤销"}, expected=400)
+    assert rejected["error"]["code"] == "alias_retire"
+    return {"sealed_generation": old_view["generation"], "sealed_alias": got["canonical"],
+            "sealed_current": got["current"]["status"], "latest_status": now["status"]}
+
+
 def workspace(base):
     page = request(base, "/", raw=True).decode()
     js = request(base, "/static/workspace.js", raw=True).decode()
@@ -244,7 +308,8 @@ def workspace(base):
     return {"lists": list(after), "imprint": exported["id"], "lane": lane["name"]}
 
 
-FLOWS = {f.__name__: f for f in (register, catalog, freeze, impact, rehearse, compare, seal, download, activate, rollback, history, workspace)}
+FLOWS = {f.__name__: f for f in (register, catalog, freeze, impact, rehearse, compare, seal, download,
+                                 activate, rollback, history, workspace, aliases, alias_retire)}
 
 
 def main():

@@ -58,6 +58,14 @@
     {
       "workflow_id": "workspace",
       "command": "python3 -m examples.walkthrough workspace"
+    },
+    {
+      "workflow_id": "aliases",
+      "command": "python3 -m examples.walkthrough aliases"
+    },
+    {
+      "workflow_id": "alias_retire",
+      "command": "python3 -m examples.walkthrough alias_retire"
     }
   ]
 }

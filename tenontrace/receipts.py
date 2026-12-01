@@ -2,8 +2,18 @@ from .errors import require
 from .wire import digest, encode
 
 
-def receipt(plan, evidence, *, image=None, error=None):
+def receipt(plan, evidence, aliases, *, image=None, error=None):
+    converged, folded = {}, {}
+    for table in evidence:
+        for columns, rows in (table.get("converged") or {}).items():
+            converged[f"{table['table']}.{columns}"] = rows
+        for columns, rows in (table.get("folded") or {}).items():
+            folded[f"{table['table']}.{columns}"] = rows
     result = {"source": plan["source"], "plan_sha256": digest(encode(plan).encode()), "tables": evidence,
+              "aliases": {"generation": aliases["generation"],
+                          "entries": [{key: value for key, value in entry.items() if key != "evidence"}
+                                      for entry in aliases["entries"]],
+                          "converged": converged, "folded": folded},
               "status": "blocked" if error is not None else "passed", "error": error,
               "candidate": None if image is None else digest(image)}
     return result
@@ -23,5 +33,6 @@ def compare(left, right):
         else:
             state = "changed"
         changes.append({"table": name, "state": state, "left": a, "right": b})
+    alias_change = {"left": left["aliases"]["generation"], "right": right["aliases"]["generation"]}
     return {"same_source": left["source"] == right["source"], "same_bytes": left["candidate"] == right["candidate"],
-            "tables": changes}
+            "aliases": alias_change, "tables": changes}

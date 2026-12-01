@@ -40,6 +40,23 @@
         <div class="actions"><button id="register-plan">冻结计划</button><button id="run" class="secondary">运行演练</button></div>
         <label for="plans">已冻结计划</label><select id="plans"></select>
         <div id="impact"></div>
+        <div id="aliases"></div>
+        <form id="alias-ask" class="stack alias-form">
+          <label for="alias-target">按旧键查询目标键</label>
+          <input id="alias-target" required placeholder="目标表，例如 heat_cell">
+          <input id="alias-fields" required placeholder="键列，例如 cell,epoch">
+          <input id="alias-value" required placeholder="旧键值，例如 old-r04,3">
+          <div class="actions"><button class="secondary">查询旧键</button></div>
+        </form>
+        <form id="alias-retire" class="stack alias-form">
+          <label for="retire-target">撤销一条同义旧键</label>
+          <input id="retire-target" required placeholder="目标表">
+          <input id="retire-fields" required placeholder="键列">
+          <input id="retire-value" required placeholder="旧键值">
+          <input id="retire-reason" required placeholder="撤销依据">
+          <div class="actions"><button class="secondary">撤销登记</button></div>
+        </form>
+        <div id="alias-result"></div>
       </section>
       <section id="rehearsals" class="panel" aria-labelledby="rehearsal-title">
         <header><h2 id="rehearsal-title">演练与封存</h2></header>

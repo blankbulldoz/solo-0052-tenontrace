@@ -60,6 +60,9 @@ th, td { padding: .35rem .5rem; text-align: left; border-bottom: 1px solid var(-
 th { background: #e8eee7; white-space: nowrap; }
 code, .code { font-family: ui-monospace, monospace; overflow-wrap: anywhere; }
 .meta { font-size: .85rem; color: var(--muted); margin: .4rem 0; }
+.alias-form { border-top: 1px dashed var(--rule); padding-top: .3rem; }
+.alias-form input { margin-bottom: .3rem; }
+#aliases h3, #alias-result h3 { margin-top: .9rem; }
 #feedback { border-left: .25rem solid var(--accent); background: #e6eee6; padding: .65rem; overflow-wrap: anywhere; }
 #feedback.error { color: var(--error); background: #f4e7e1; border-color: var(--error); }
 .good { color: var(--accent); font-weight: 750; }

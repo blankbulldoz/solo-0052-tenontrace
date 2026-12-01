@@ -32,6 +32,14 @@ def boolean(value):
     return value
 
 
+def note(value, code="note", limit=240):
+    require(isinstance(value, str) and 0 < len(value.strip()) <= limit,
+            code, "说明不能为空且长度超出允许范围。", maximum=limit)
+    value = value.strip()
+    require(all(ord(char) >= 32 and ord(char) != 127 for char in value), code, "说明包含控制字符。")
+    return value
+
+
 def generation(value):
     require(type(value) is int and 0 <= value < (1 << 63) - 1, "generation", "代数须为有效的非负整数。")
     return value

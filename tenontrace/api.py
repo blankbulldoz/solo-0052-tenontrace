@@ -1,4 +1,4 @@
-from . import blueprints, cartridges, imprints, lanes, rehearsal, receipts, sample_data
+from . import blueprints, cartridges, equivalents, imprints, lanes, rehearsal, receipts, sample_data
 from .errors import DomainError, require
 from .shapes import object_fields
 from .wire import pretty
@@ -21,15 +21,27 @@ def get(store, parts, query):
             return download(store, store.cartridge(identity)["digest"])
         case ["blueprints", item]:
             blueprint = store.blueprint(number(item))
-            return {**blueprint, "plan_text": pretty(blueprint["plan"])}
+            aliases = (equivalents.view(store, blueprint["id"])
+                       if store.alias_history(blueprint["id"]) else None)
+            return {**blueprint, "plan_text": pretty(blueprint["plan"]), "aliases": aliases}
+        case ["blueprints", item, "aliases"]:
+            return equivalents.view(store, number(item))
+        case ["blueprints", item, "aliases", "resolve"]:
+            return equivalents.ask(store, {**query, "blueprint": [str(number(item))]})
+        case ["aliases", "resolve"]:
+            return equivalents.ask(store, query)
         case ["rehearsals", "compare"]:
             left = store.rehearsal(number(query.get("left", [""])[0]))
             right = store.rehearsal(number(query.get("right", [""])[0]))
             return receipts.compare(left["receipt"], right["receipt"])
         case ["rehearsals", item]:
             return store.rehearsal(number(item))
+        case ["rehearsals", item, "aliases"]:
+            return equivalents.held(store, "rehearsal", number(item))
         case ["imprints", item]:
             return imprints.view(store, number(item))
+        case ["imprints", item, "aliases"]:
+            return equivalents.held(store, "imprint", number(item))
         case ["imprints", item, "image"]:
             return download(store, imprints.view(store, number(item))["checksum"])
         case ["lanes", lane]:
@@ -45,6 +57,9 @@ def post(store, parts, body, headers):
         case ["example"]:
             object_fields(body(), ())
             return sample_data.load_example(store)
+        case ["example", "aliases"]:
+            object_fields(body(), ())
+            return sample_data.load_alias_example(store)
         case ["cartridges"]:
             data = body(binary=True)
             return cartridges.register(store, headers.get("X-Tenon-Title", "SQLite 快照"), data)
@@ -56,6 +71,8 @@ def post(store, parts, body, headers):
         case ["rehearsals", item, "seal"]:
             object_fields(body(), ())
             return imprints.seal(store, number(item))
+        case ["blueprints", item, "aliases", "retire"]:
+            return equivalents.retire(store, number(item), body())
         case ["lanes"]:
             return lanes.create(store, body())
         case ["lanes", lane, "activate"]:

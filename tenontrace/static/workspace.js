@@ -1,5 +1,5 @@
 import {action, el, feedback, options, post, request} from './http.js';
-import {catalog, comparison, impact, receipt, statusName} from './panels.js';
+import {aliasResult, aliases, catalog, comparison, impact, receipt, statusName} from './panels.js';
 import {wireLane} from './lane.js';
 
 let overview;
@@ -18,11 +18,14 @@ async function refresh() {
   options('imprint-select', overview.imprints, r => r.id, r => `封存 ${r.id} · ${r.checksum.slice(0, 12)}`, '选择候选');
 }
 
+let planId = '';
 async function showPlan({copy = false} = {}) {
   const id = el('plans').value;
   const plan = id ? await request(`blueprints/${id}`) : null;
   if (el('plans').value !== id) return;
+  planId = id;
   impact(plan);
+  aliases(plan);
   if (copy && plan) {
     el('plan').value = plan.plan_text;
     el('source').value = plan.source;
@@ -97,11 +100,35 @@ action('seal', 'click', async () => {
   await showReceipt();
   feedback('候选已封存。');
 });
+action('alias-ask', 'submit', async () => {
+  if (!planId) throw new Error('请选择已冻结计划作为这代的依据。');
+  aliasResult(await request(aliasQuery(planId, 'alias-target', 'alias-fields', 'alias-value')));
+});
+action('alias-retire', 'submit', async () => {
+  if (!planId) throw new Error('请选择已冻结计划。');
+  const target = el('retire-target').value.trim();
+  const fields = el('retire-fields').value.split(',').map(v => v.trim()).filter(Boolean);
+  const value = el('retire-value').value.split(',').map(v => v.trim());
+  if (!target || !fields.length || value.some(v => v === '')) throw new Error('请按列数与列值填写撤销的旧键。');
+  await post(`blueprints/${planId}/aliases/retire`, {target, fields, value, reason: el('retire-reason').value.trim()});
+  await showPlan();
+  feedback('等价键已撤销，计划登记进入新代数。');
+});
 action('compare', 'click', async () => {
   const left = el('runs').value;
   const right = el('compare-to').value;
   if (!left || !right || left === right) throw new Error('请选择两份不同的通过凭证。');
   comparison(await request(`rehearsals/compare?left=${left}&right=${right}`));
 });
+function aliasQuery(id, targetId, fieldsId, valueId) {
+  const target = el(targetId).value.trim();
+  const fields = el(fieldsId).value.split(',').map(v => v.trim()).filter(Boolean);
+  const value = el(valueId).value.split(',').map(v => v.trim()).filter(Boolean);
+  if (!target || !fields.length || value.length !== fields.length) throw new Error('请按键列数给出完整的旧键值。');
+  const query = new URLSearchParams({target});
+  for (const field of fields) query.append('fields', field);
+  query.append('value', value.join(','));
+  return `blueprints/${id}/aliases/resolve?${query}`;
+}
 wireLane(refresh);
 refresh().catch(error => feedback(error.message, true));

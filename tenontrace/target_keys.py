@@ -23,6 +23,21 @@ def keys_for(table, columns):
     return primary, indexes, foreign
 
 
+def collapse_for(table):
+    return boolean(table.get("collapse", False))
+
+
+def converge_for(table, columns):
+    rules = []
+    for rule in array(table.get("converge", []), 0, TABLES):
+        object_fields(rule, ("columns", "to"))
+        rules.append({"columns": unique_names(rule["columns"], 1, COLUMNS), "to": name(rule["to"])})
+    for rule in rules:
+        require(set(rule["columns"]) <= columns, "target_column",
+                "收敛声明引用不存在的目标列。", table=rule["to"])
+    return rules
+
+
 def check_target_graph(targets):
     tables = {t["name"]: t for t in targets}
     namespace = set(tables)

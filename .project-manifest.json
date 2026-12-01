@@ -42,9 +42,10 @@
         "tenontrace/blueprints.py",
         "tenontrace/shapes.py",
         "tenontrace/target_keys.py",
-        "tenontrace/impact.py"
+        "tenontrace/impact.py",
+        "tenontrace/equivalents.py"
       ],
-      "responsibility": "冻结列投影、覆盖范围和目标引用图"
+      "responsibility": "冻结列投影、覆盖范围、目标引用图与可审核的等价键登记"
     },
     {
       "id": "project",
@@ -325,6 +326,49 @@
       "success": "能看到来源、计划、两份演练、封存和通道",
       "failure": "空控制库返回空集合，保留局部操作入口",
       "verification": "python3 -m examples.walkthrough workspace"
+    },
+    {
+      "id": "aliases",
+      "name": "登记与解析等价键",
+      "entry": "POST /api/blueprints 的 aliases / GET /api/aliases/resolve",
+      "steps": [
+        "按整条复合键校验登记",
+        "按来源实际行核对引用依据",
+        "演练时折叠与收敛",
+        "按代数回答旧键查询"
+      ],
+      "module_ids": [
+        "http",
+        "plan",
+        "catalog",
+        "control",
+        "project",
+        "candidate",
+        "release"
+      ],
+      "success": "两条同义复合键收敛、一个独立复合键保持，旧键查询给出依据与目标键",
+      "failure": "登记与来源不符或引用未被收敛声明使用时拒绝冻结",
+      "verification": "python3 -m examples.walkthrough aliases"
+    },
+    {
+      "id": "alias_retire",
+      "name": "撤销别名后重新演练",
+      "entry": "POST /api/blueprints/{id}/aliases/retire",
+      "steps": [
+        "按代数撤销一条同义旧键",
+        "以新代数重新演练",
+        "核对此前封存候选仍回答旧代数"
+      ],
+      "module_ids": [
+        "http",
+        "plan",
+        "release",
+        "pointer",
+        "control"
+      ],
+      "success": "撤销后新演练只折叠剩余同义键，旧封存候选仍回答第 0 代别名",
+      "failure": "撤销不存在的旧键或已撤销键被拒",
+      "verification": "python3 -m examples.walkthrough alias_retire"
     }
   ],
   "complexity": {

@@ -13,6 +13,7 @@ def changes(sources, plan):
                       if f["from"].get("cast") not in {None, "keep"}],
             "source_indexes": len(origin["indexes"]), "target_indexes": len(target["indexes"]),
             "source_references": len(origin["foreign_keys"]), "target_references": len(target["foreign"]),
+            "converge": [{"columns": rule["columns"], "to": rule["to"]} for rule in target["converge"]],
         })
     omitted = [{"name": n, "rows": sources[n]["row_count"]} for n in plan["omit"]]
     return {"tables": mapped, "omitted": omitted, "rows_copied": sum(t["rows"] for t in mapped),

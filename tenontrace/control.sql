@@ -15,6 +15,16 @@ CREATE TABLE IF NOT EXISTS blueprint (
     impact TEXT NOT NULL,
     created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+CREATE TABLE IF NOT EXISTS alias_generation (
+    id INTEGER PRIMARY KEY,
+    blueprint INTEGER NOT NULL REFERENCES blueprint(id),
+    generation INTEGER NOT NULL CHECK(generation >= 0),
+    action TEXT NOT NULL CHECK(action IN ('freeze','retire')),
+    reason TEXT NOT NULL,
+    entries TEXT NOT NULL,
+    created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (blueprint, generation)
+);
 CREATE TABLE IF NOT EXISTS rehearsal (
     id INTEGER PRIMARY KEY,
     blueprint INTEGER NOT NULL REFERENCES blueprint(id),

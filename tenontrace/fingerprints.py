@@ -28,5 +28,6 @@ def readback(db, table):
 
 def schema_digest(table):
     shape = {"name": table["name"], "columns": [{k: v for k, v in f.items() if k != "from"} for f in table["columns"]],
-             "key": table["key"], "foreign": table["foreign"], "indexes": table["indexes"]}
+             "key": table["key"], "foreign": table["foreign"], "indexes": table["indexes"],
+             "converge": table["converge"], "collapse": table["collapse"]}
     return digest(encode(shape).encode())
