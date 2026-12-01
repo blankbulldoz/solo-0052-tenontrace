@@ -29,9 +29,19 @@
 | 凭证、对照、封存 | `GET /api/rehearsals/{编号}`，`GET /api/rehearsals/compare?left=1&right=2`，`POST /api/rehearsals/{编号}/seal` |
 | 封存凭证和候选下载 | `GET /api/imprints/{编号}` 及其 `/image` |
 | 通道、切换、回退 | `POST /api/lanes`，`GET /api/lanes/{名称}` 及其 `/image`，`POST /api/lanes/{名称}/activate` 或 `/rollback` |
+| 两阶段批准 | `POST /api/lanes/{名称}/approvals`，`GET /api/lanes/{名称}/approvals/{编号}`，`POST /api/lanes/{名称}/approvals/{编号}/commit` |
 
 上传用 `application/vnd.sqlite3` 原始文件字节，其余写接口用 `application/json`。样例、演练和封存接受 `{}`。创建通道接收 `name` 和 `source`，切换接收 `generation` 和 `imprint`，回退接收 `generation`。通道代数冲突返回 409。演练阻塞也返回已保存的凭证，其 `receipt.status` 为 `blocked`，且 `candidate` 为空。历史、目录列表保留最近 100 条供工作台检索，记录编号及摘要的直接入口仍可访问。
 
+## 可过期的两阶段批准
+
+需要把审核和实际换指针隔开时，先登记批准、再凭批准生效，通道指针在登记阶段保持不变：
+
+- `POST /api/lanes/{名称}/approvals` 接收 `generation`、`imprint` 和可选 `ttl_seconds`（1–86400 秒，默认 60 秒）。它在同一写事务内核对当前代数与候选来源，并把**批准的候选、前驱、代数和到期时间**冻结到 `lane_approval`，返回批准编号；此步不移动指针。
+- `POST /api/lanes/{名称}/approvals/{编号}/commit` 在一个写事务内复核后才移动指针，写入 `approval_commit` 事件并把批准标记为 `committed`。复核不通过时指针不变，且把可核对的终态落账：到期为 `expired`（错误 `approval_expired`）、批准时的前驱指针已变为 `stale_predecessor`、批准时代数已变为 `stale_generation`、重复生效为 `committed`（错误 `approval_replayed`）。
+- 回退成功后，仍处于 `open` 的批准会按观察到的原因（过期、前驱失效、代数失效）立即落账。`GET /api/lanes/{名称}` 在同一读视图内返回当前指针、履历和全部批准，页面列出每份批准当初冻结的候选与前驱、剩余有效期以及失效结论；当前镜像随时可通过 `/image` 下载核对。
+- 旧的 `activate` 一步切换保留可用，工作流与历史格式不变。运行 `python3 -m examples.walkthrough approvals` 可在临时控制库重现：同一代开两份批准、第一份生效、并发回退使第二份的前驱失效、再演示过期与重复生效，全程指针可读。
+
 ## 复现与边界
 
-`python3 -m compileall -q tenontrace examples` 编译检查。运行 `python3 -m examples.walkthrough rehearse` 可观察通过结果、转换错误、目标唯一性冲突和实际外键失败。`python3 -m examples.walkthrough history` 驱动两次并发切换请求、回退并重启服务查看持久化履历。其他演示入口见 `.project-runtime.json`。这些操作都在临时控制库中运行。自动化测试套件延后。
+`python3 -m compileall -q tenontrace examples` 编译检查。运行 `python3 -m examples.walkthrough rehearse` 可观察通过结果、转换错误、目标唯一性冲突和实际外键失败。`python3 -m examples.walkthrough history` 驱动两次并发切换请求、回退并重启服务查看持久化履历。`python3 -m examples.walkthrough approvals` 演示两阶段批准：同代两份批准、并发回退使前驱失效、过期与重复生效的可核对结论。其他演示入口见 `.project-runtime.json`。这些操作都在临时控制库中运行。自动化测试套件延后。

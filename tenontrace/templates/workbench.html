@@ -60,7 +60,19 @@
         <label for="lane-select">通道</label><select id="lane-select"></select>
         <div id="lane-current"></div>
         <label for="imprint-select">切换到已封存候选</label><select id="imprint-select"></select>
-        <div class="actions"><button id="activate">切换</button><button id="rollback" class="secondary">回退前驱</button></div>
+        <div class="actions"><button id="activate">直接切换</button><button id="rollback" class="secondary">回退前驱</button></div>
+        <div class="approval-box">
+          <h3>两阶段批准</h3>
+          <p class="meta">先登记可过期的批准（只冻结候选与前驱，不移动指针），再用批准编号生效。</p>
+          <div class="actions align-end">
+            <div class="ttl"><label for="approval-ttl">批准有效期（秒）</label><input id="approval-ttl" type="number" min="1" max="86400" value="60"></div>
+            <button id="request-approval" class="secondary">登记批准</button>
+          </div>
+          <label for="approval-select">已登记批准</label><select id="approval-select"></select>
+          <div class="actions"><button id="commit-approval">凭批准生效</button></div>
+          <div id="approval-detail"></div>
+          <div id="approvals"></div>
+        </div>
         <div id="lane-events"></div>
       </section>
     </div>

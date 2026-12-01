@@ -56,6 +56,10 @@
       "command": "python3 -m examples.walkthrough history"
     },
     {
+      "workflow_id": "approvals",
+      "command": "python3 -m examples.walkthrough approvals"
+    },
+    {
       "workflow_id": "workspace",
       "command": "python3 -m examples.walkthrough workspace"
     }

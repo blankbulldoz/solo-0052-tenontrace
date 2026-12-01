@@ -64,6 +64,9 @@ code, .code { font-family: ui-monospace, monospace; overflow-wrap: anywhere; }
 #feedback.error { color: var(--error); background: #f4e7e1; border-color: var(--error); }
 .good { color: var(--accent); font-weight: 750; }
 .bad { color: var(--error); font-weight: 750; }
+.approval-box { border: 1px dashed #b4cbbb; border-radius: 8px; padding: .75rem; margin: .8rem 0; background: #f3f7f2; }
+.approval-box h3 { margin-bottom: .25rem; }
+.ttl { max-width: 12rem; }
 [hidden] { display: none !important; }
 @media (max-width: 740px) {
   main { padding: 1rem .8rem 2rem; }

@@ -1,6 +1,7 @@
 """Exercise the installed workbench against its synthetic database pair."""
 import argparse
 import json
+import time
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from pathlib import Path
@@ -244,7 +245,82 @@ def workspace(base):
     return {"lists": list(after), "imprint": exported["id"], "lane": lane["name"]}
 
 
-FLOWS = {f.__name__: f for f in (register, catalog, freeze, impact, rehearse, compare, seal, download, activate, rollback, history, workspace)}
+def expect_error(base, path, data, code):
+    body = request(base, path, data, expected=409)
+    assert body["error"]["code"] == code, (path, body)
+    return body["error"]
+
+
+def approvals(base):
+    """两阶段批准：同一代开两份批准，回退使其中一份的前驱失效，并核对全部结论。"""
+    exported = seal(base)
+    source = exported["certificate"]["source"]
+    candidate = exported["checksum"]
+    lane = request(base, "/api/lanes", {"name": "pilot", "source": source})
+    assert lane["generation"] == 0 and lane["active"] == source
+
+    # 同一代通道开两份批准，都冻结同一份候选和同一个前驱，指针不移动。
+    payload = {"generation": 0, "imprint": exported["id"], "ttl_seconds": 30}
+    first = request(base, "/api/lanes/pilot/approvals", payload)
+    second = request(base, "/api/lanes/pilot/approvals", payload)
+    assert first["id"] != second["id"]
+    for approval in (first, second):
+        assert approval["status"] == "open" and approval["lane_generation"] == 0
+        assert approval["predecessor"] == source and approval["candidate"] == candidate
+    assert request(base, "/api/lanes/pilot")["lane"]["active"] == source
+
+    # 让第一份生效：第 1 代指向候选，事件类型为 approval_commit。
+    committed = request(base, f"/api/lanes/pilot/approvals/{first['id']}/commit", {})
+    assert committed["lane"]["generation"] == 1 and committed["lane"]["active"] == candidate
+    assert committed["event"]["action"] == "approval_commit"
+    assert committed["event"]["before"] == source and committed["event"]["after"] == candidate
+    assert committed["approval"]["status"] == "committed"
+
+    # 重复生效被拒，且批准保持已生效，可核对。
+    replay = expect_error(base, f"/api/lanes/pilot/approvals/{first['id']}/commit", {}, "approval_replayed")
+    assert replay["details"]["status"] == "committed"
+
+    # 并发回退：两个回退请求只有一方成功，代数单调，前驱恢复。
+    def contend_rollback():
+        try:
+            return request(base, "/api/lanes/pilot/rollback", {"generation": 1})
+        except RuntimeError as exc:
+            if exc.args[0][1] != 409:
+                raise
+            return None
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        winner, loser = list(pool.map(lambda _: contend_rollback(), range(2)))
+    assert (winner is None) != (loser is None)
+    assert winner["generation"] == 2 and winner["active"] == source
+
+    # 第二份批准在回退后看到前驱/代数失效，结论落账且可单独读取。
+    view = request(base, f"/api/lanes/pilot/approvals/{second['id']}")
+    assert view["status"] in {"stale_predecessor", "stale_generation"}
+    stale = expect_error(base, f"/api/lanes/pilot/approvals/{second['id']}/commit", {}, view["status"])
+    assert stale["details"]["predecessor"] == source and stale["details"]["candidate"] == candidate
+    assert request(base, f"/api/lanes/pilot/approvals/{second['id']}")["status"] == view["status"]
+
+    # 过期路径：1 秒有效期的批准到期后不能生效，结论落账为 expired。
+    short_lived = request(base, "/api/lanes/pilot/approvals",
+                          {"generation": 2, "imprint": exported["id"], "ttl_seconds": 1})
+    time.sleep(1.1)
+    expired = expect_error(base, f"/api/lanes/pilot/approvals/{short_lived['id']}/commit", {}, "approval_expired")
+    assert request(base, f"/api/lanes/pilot/approvals/{short_lived['id']}")["status"] == "expired"
+
+    # 指针全程可读：当前仍是第 2 代、来源镜像；履历包含回退与批准生效。
+    history = request(base, "/api/lanes/pilot")
+    assert history["lane"]["generation"] == 2 and history["lane"]["active"] == source
+    assert [event["action"] for event in history["events"]] == ["rollback", "approval_commit"]
+    data = request(base, "/api/lanes/pilot/image", raw=True)
+    assert digest(data) == source
+    statuses = {item["id"]: item["status"] for item in history["approvals"]}
+    assert statuses == {first["id"]: "committed", second["id"]: view["status"], short_lived["id"]: "expired"}
+    return {"lane_generation": 2, "approvals": statuses, "active": source}
+
+
+FLOWS = {f.__name__: f for f in (register, catalog, freeze, impact, rehearse, compare, seal, download,
+                                 activate, rollback, history, workspace, approvals)}
 
 
 def main():

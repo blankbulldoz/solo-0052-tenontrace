@@ -40,11 +40,27 @@ CREATE TABLE IF NOT EXISTS lane_event (
     id INTEGER PRIMARY KEY,
     lane TEXT NOT NULL REFERENCES lane(name),
     generation INTEGER NOT NULL,
-    action TEXT NOT NULL CHECK(action IN ('activate','rollback')),
+    action TEXT NOT NULL CHECK(action IN ('activate','rollback','approval_commit')),
     before TEXT NOT NULL REFERENCES image(digest),
     after TEXT NOT NULL REFERENCES image(digest),
     imprint INTEGER NOT NULL REFERENCES imprint(id),
+    approval INTEGER REFERENCES lane_approval(id),
     previous_head INTEGER REFERENCES lane_event(id),
     created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     UNIQUE (lane, generation)
 );
+CREATE TABLE IF NOT EXISTS lane_approval (
+    id INTEGER PRIMARY KEY,
+    lane TEXT NOT NULL REFERENCES lane(name),
+    imprint INTEGER NOT NULL REFERENCES imprint(id),
+    candidate TEXT NOT NULL REFERENCES image(digest),
+    predecessor TEXT NOT NULL REFERENCES image(digest),
+    lane_generation INTEGER NOT NULL,
+    ttl_seconds INTEGER NOT NULL CHECK(ttl_seconds > 0),
+    status TEXT NOT NULL DEFAULT 'open' CHECK(status IN ('open','committed','expired','stale_generation','stale_predecessor')),
+    event INTEGER REFERENCES lane_event(id),
+    created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    expires_at TEXT NOT NULL,
+    decided_at TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_lane_approval_lane ON lane_approval(lane, id);

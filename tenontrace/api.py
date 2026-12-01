@@ -34,6 +34,8 @@ def get(store, parts, query):
             return download(store, imprints.view(store, number(item))["checksum"])
         case ["lanes", lane]:
             return lanes.history(store, lane)
+        case ["lanes", lane, "approvals", item]:
+            return lanes.approval_view(store, lane, number(item))
         case ["lanes", lane, "image"]:
             return download(store, lanes.history(store, lane)["lane"]["active"])
         case _:
@@ -58,6 +60,10 @@ def post(store, parts, body, headers):
             return imprints.seal(store, number(item))
         case ["lanes"]:
             return lanes.create(store, body())
+        case ["lanes", lane, "approvals"]:
+            return lanes.request_approval(store, lane, body())
+        case ["lanes", lane, "approvals", item, "commit"]:
+            return lanes.commit_approval(store, lane, {**body(), "approval": number(item)})
         case ["lanes", lane, "activate"]:
             return lanes.activate(store, lane, body())
         case ["lanes", lane, "rollback"]:
