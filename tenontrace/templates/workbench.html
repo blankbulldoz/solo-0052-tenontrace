@@ -39,6 +39,10 @@
         <textarea id="plan" spellcheck="false" autocomplete="off" placeholder="载入锭样示例，或按项目说明填写目标结构。"></textarea>
         <div class="actions"><button id="register-plan">冻结计划</button><button id="run" class="secondary">运行演练</button></div>
         <label for="plans">已冻结计划</label><select id="plans"></select>
+        <label for="derive-edits">派生调整（JSON 清单，留空为另存）</label>
+        <textarea id="derive-edits" class="short" spellcheck="false" autocomplete="off" placeholder='[{"op":"rekey","table":"heat_cell","key":["epoch","cell"]},{"op":"relink","table":"cast_piece","parent":"heat_cell","columns":["epoch","cell"],"references":["epoch","cell"]},{"op":"drop_table","table":"assay_log"}]'></textarea>
+        <div class="actions"><button id="derive" class="secondary">派生并冻结新版本</button></div>
+        <div id="derive-report"></div>
         <div id="impact"></div>
       </section>
       <section id="rehearsals" class="panel" aria-labelledby="rehearsal-title">

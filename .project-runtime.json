@@ -28,6 +28,10 @@
       "command": "python3 -m examples.walkthrough impact"
     },
     {
+      "workflow_id": "derive",
+      "command": "python3 -m examples.walkthrough derive"
+    },
+    {
       "workflow_id": "rehearse",
       "command": "python3 -m examples.walkthrough rehearse"
     },

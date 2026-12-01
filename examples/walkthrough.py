@@ -107,6 +107,68 @@ def impact(base):
     return {"projected": value["rows_copied"], "excluded": value["rows_omitted"]}
 
 
+REKEY_HEAT = {"op": "rekey", "table": "heat_cell", "key": ["epoch", "cell"]}
+RELINK_PIECE = {"op": "relink", "table": "cast_piece", "parent": "heat_cell",
+                "columns": ["epoch", "cell"], "references": ["epoch", "cell"]}
+DROP_ASSAY = {"op": "drop_table", "table": "assay_log"}
+
+
+def derive(base):
+    entry = plan(base)
+    before = request(base, f"/api/blueprints/{entry['id']}/rehearse", {})
+    path = f"/api/blueprints/{entry['id']}/derive"
+    edits = [REKEY_HEAT, RELINK_PIECE, DROP_ASSAY]
+    missing = request(base, path, {"edits": [REKEY_HEAT, DROP_ASSAY]}, expected=400)
+    assert missing["error"]["code"] == "derive_unresolved"
+    pending = missing["error"]["details"]["report"]["unresolved"]
+    assert [item["table"] for item in pending] == ["cast_piece"] and pending[0]["reason"] == "parent_rekeyed"
+    first = request(base, path, {"title": "锭样库第三版", "edits": edits})
+    second = request(base, path, {"title": "锭样库第三版", "edits": [DROP_ASSAY, RELINK_PIECE, REKEY_HEAT]})
+    one, two = first["blueprint"], second["blueprint"]
+    assert one["id"] != two["id"] and one["plan"] == two["plan"] and one["impact"] == two["impact"]
+    report = first["report"]
+    assert report["base"] == entry["id"] and second["report"] == report
+    assert {t["table"] for t in report["carried"]} == {"heat_cell", "cast_piece"}
+    piece = next(t for t in report["carried"] if t["table"] == "cast_piece")
+    assert "mass_mg" in piece["columns"] and piece["indexes"] == ["piece_heat"] and piece["references"] == []
+    assert report["rekeyed"] == [{"table": "heat_cell", "from": ["cell", "epoch"], "to": ["epoch", "cell"]}]
+    assert report["dropped"] == [{"table": "assay_log", "source": "assay", "rows": 3}]
+    assert report["reconfirmed"] == [{"table": "cast_piece", "parent": "heat_cell",
+                                      "columns": ["epoch", "cell"], "references": ["epoch", "cell"]}]
+    assert report["unresolved"] == []
+    after = request(base, f"/api/blueprints/{entry['id']}/rehearse", {})
+    assert after["receipt"] == before["receipt"]
+    runs = [request(base, f"/api/blueprints/{plan_id}/rehearse", {}) for plan_id in (one["id"], two["id"])]
+    assert all(run["receipt"]["status"] == "passed" for run in runs)
+    assert runs[0]["receipt"]["candidate"] == runs[1]["receipt"]["candidate"]
+    assert runs[0]["receipt"]["plan_sha256"] == runs[1]["receipt"]["plan_sha256"] != before["receipt"]["plan_sha256"]
+    comparison = request(base, f"/api/rehearsals/compare?left={before['id']}&right={runs[0]['id']}")
+    states = {t["table"]: t["state"] for t in comparison["tables"]}
+    assert states == {"assay_log": "removed", "cast_piece": "changed", "heat_cell": "changed"}
+    pair = {t["table"]: t for t in comparison["tables"]}
+    for table in ("heat_cell", "cast_piece"):
+        assert pair[table]["left"]["content_sha256"] == pair[table]["right"]["content_sha256"]
+        assert pair[table]["left"]["schema_sha256"] != pair[table]["right"]["schema_sha256"]
+    exported = request(base, f"/api/rehearsals/{runs[0]['id']}/seal", {})
+    data = request(base, f"/api/imprints/{exported['id']}/image", raw=True)
+    assert digest(data) == exported["checksum"]
+    with image_connection(data) as db:
+        names = [row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name")]
+        assert names == ["cast_piece", "heat_cell"]
+        assert db.execute("PRAGMA foreign_key_check").fetchall() == []
+        assert db.execute("SELECT sum(mass_mg) FROM cast_piece").fetchone() == (3840,)
+        key = sorted((row[5], row[1]) for row in db.execute("PRAGMA table_info(heat_cell)") if row[5])
+        assert [column for _, column in key] == ["epoch", "cell"]
+        refs = [(row[2], row[3], row[4]) for row in db.execute("PRAGMA foreign_key_list(cast_piece)")]
+        assert refs == [("heat_cell", "epoch", "epoch"), ("heat_cell", "cell", "cell")]
+        rows = db.execute("SELECT cell, epoch, note FROM heat_cell ORDER BY epoch, cell").fetchall()
+        assert rows == [("r04", 3, "返烧"), ("r04", 4, None), ("s12", 4, "窄槽")]
+    return {"base": entry["id"], "derived": [one["id"], two["id"]],
+            "candidate": runs[0]["receipt"]["candidate"],
+            "carried": sorted(t["table"] for t in report["carried"]),
+            "tables": {t["table"]: t["content_sha256"] for t in runs[0]["receipt"]["tables"]}}
+
+
 def run(base, mutate=None):
     entry = plan(base, mutate)
     return request(base, f"/api/blueprints/{entry['id']}/rehearse", {})
@@ -244,7 +306,7 @@ def workspace(base):
     return {"lists": list(after), "imprint": exported["id"], "lane": lane["name"]}
 
 
-FLOWS = {f.__name__: f for f in (register, catalog, freeze, impact, rehearse, compare, seal, download, activate, rollback, history, workspace)}
+FLOWS = {f.__name__: f for f in (register, catalog, freeze, impact, derive, rehearse, compare, seal, download, activate, rollback, history, workspace)}
 
 
 def main():

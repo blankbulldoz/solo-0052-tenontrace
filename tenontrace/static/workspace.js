@@ -1,5 +1,5 @@
 import {action, el, feedback, options, post, request} from './http.js';
-import {catalog, comparison, impact, receipt, statusName} from './panels.js';
+import {catalog, comparison, derivation, impact, receipt, statusName} from './panels.js';
 import {wireLane} from './lane.js';
 
 let overview;
@@ -22,6 +22,7 @@ async function showPlan({copy = false} = {}) {
   const id = el('plans').value;
   const plan = id ? await request(`blueprints/${id}`) : null;
   if (el('plans').value !== id) return;
+  el('derive-report').replaceChildren();
   impact(plan);
   if (copy && plan) {
     el('plan').value = plan.plan_text;
@@ -78,6 +79,35 @@ action('register-plan', 'click', async () => {
   el('plans').value = String(entry.id);
   await showPlan();
   feedback('迁移计划已冻结。');
+});
+action('derive', 'click', async () => {
+  const id = el('plans').value;
+  if (!id) throw new Error('请选择要派生的已冻结计划。');
+  const text = el('derive-edits').value.trim();
+  let edits = [];
+  if (text) {
+    try {
+      edits = JSON.parse(text);
+    } catch {
+      throw new Error('派生调整区需要合法的 JSON 清单。');
+    }
+    if (!Array.isArray(edits)) throw new Error('派生调整须为 JSON 数组。');
+  }
+  try {
+    const result = await post(`blueprints/${id}/derive`, {edits});
+    await refresh();
+    el('plans').value = String(result.blueprint.id);
+    await showPlan();
+    derivation(result.report, null);
+    feedback(`已派生并冻结为计划 ${result.blueprint.id}，沿用与待确认项见派生报告。`);
+  } catch (error) {
+    if (error.details && error.details.report) {
+      derivation(error.details.report, error.message);
+      feedback(error.message, true);
+      return;
+    }
+    throw error;
+  }
 });
 action('run', 'click', async () => {
   const id = el('plans').value;

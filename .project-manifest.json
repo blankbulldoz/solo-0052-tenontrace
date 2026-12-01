@@ -40,6 +40,7 @@
       "path": "tenontrace/blueprints.py",
       "source_paths": [
         "tenontrace/blueprints.py",
+        "tenontrace/derive.py",
         "tenontrace/shapes.py",
         "tenontrace/target_keys.py",
         "tenontrace/impact.py"
@@ -172,6 +173,25 @@
       "success": "能区分 7 个投影行、3 个舍弃行和旧列丢弃",
       "failure": "无效覆盖计划不能生成影响报告",
       "verification": "python3 -m examples.walkthrough impact"
+    },
+    {
+      "id": "derive",
+      "name": "派生冻结计划",
+      "entry": "POST /api/blueprints/{id}/derive",
+      "steps": [
+        "复制冻结计划",
+        "按固定顺序应用调整",
+        "区分沿用映射与待确认引用",
+        "冻结新版本"
+      ],
+      "module_ids": [
+        "http",
+        "plan",
+        "control"
+      ],
+      "success": "调整顺序不同而冻结计划相同，旧计划重演练凭证一致",
+      "failure": "未重新确认的引用阻止冻结并随错误返回报告",
+      "verification": "python3 -m examples.walkthrough derive"
     },
     {
       "id": "rehearse",

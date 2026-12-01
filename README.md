@@ -19,6 +19,8 @@
 
 计划 JSON 的 `source` 是当前来源摘要，`title` 是标题，`targets` 列出要重建的表，`omit` 显式列出要舍弃的源表。每个目标指定 `name`、`source`、`columns`、有序 `key`，可选 `indexes` 和 `foreign`。目标列指定 `name`、`kind`、`from` 和可选的 `required`。`kind` 支持 `INTEGER`、`REAL`、`TEXT`、`BLOB` 和 `ANY`。投影接受 `{"column":"源列","cast":"规则"}` 或 `{"literal":值}`。规则为 `keep`、`integer_text`、`text_integer`、`integer_real`。`text_integer` 只接受规范十进制写法，`integer_real` 要求可精确表示。键和必填列分别检查空值。外键按列顺序匹配目标主键或声明的唯一索引。目标表使用 STRICT 和 WITHOUT ROWID，缺省排序为 BINARY，缺省引用动作为 NO ACTION。计划只采用显式声明的目标约束。应用依赖的旧默认值、触发行为或引用动作需在外部另行评估。
 
+派生接口从既有冻结计划复制草稿：请求接收可选的 `title` 与 `edits` 调整清单，留空即为另存。`drop_table` 舍弃一张目标表并把其来源表转入舍弃清单，`rekey` 更换目标表主键，`relink` 按 `table` 与 `parent` 定位既有外键并重新声明两侧列。同一调整集合无论提交顺序如何，都按舍弃、改键、重链的固定顺序应用，得到完全相同的冻结计划。响应的 `report` 区分原样有效的列映射、索引与引用（`carried`），已调整的键（`rekeyed`），已舍弃的表（`dropped`）和已重新确认的引用（`reconfirmed`）。若仍有引用因父表改键或舍弃而失效且未重新确认，派生以 `derive_unresolved` 拒绝，报告随错误的 `details.report` 返回，不产生新版本。派生只新增冻结记录，原计划的内容与演练语义不变。
+
 ## 接口
 
 | 操作 | HTTP |
@@ -26,6 +28,7 @@
 | 工作区、样例 | `GET /api/workspace`，`POST /api/example` |
 | 上传、目录、样本、原始镜像 | `POST /api/cartridges`，`GET /api/cartridges/{摘要}` 及其 `/rows/{表名}` 和 `/image` |
 | 冻结、查询、演练 | `POST /api/blueprints`，`GET /api/blueprints/{编号}`，`POST /api/blueprints/{编号}/rehearse` |
+| 派生新版本 | `POST /api/blueprints/{编号}/derive` |
 | 凭证、对照、封存 | `GET /api/rehearsals/{编号}`，`GET /api/rehearsals/compare?left=1&right=2`，`POST /api/rehearsals/{编号}/seal` |
 | 封存凭证和候选下载 | `GET /api/imprints/{编号}` 及其 `/image` |
 | 通道、切换、回退 | `POST /api/lanes`，`GET /api/lanes/{名称}` 及其 `/image`，`POST /api/lanes/{名称}/activate` 或 `/rollback` |

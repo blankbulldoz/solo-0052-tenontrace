@@ -79,6 +79,24 @@ export function impact(entry) {
   if (facts.omitted.length) el('impact').append(meta(`舍弃表 ${facts.omitted.map(t => `${t.name}（${t.rows} 行）`).join('、')}`));
 }
 
+const reasons = {parent_dropped: '父表已舍弃', parent_rekeyed: '父表复合键已调整'};
+const refText = r => `${r.columns.join(' / ')} → ${r.parent}（${r.references.join(' / ')}）`;
+
+export function derivation(report, failure) {
+  const area = el('derive-report');
+  area.replaceChildren();
+  if (!report) return;
+  if (failure) area.append(element('strong', failure, 'bad'));
+  area.append(grid(['保留目标表', '原样有效的列映射', '沿用索引', '沿用引用'], report.carried.map(t => [
+    t.table, t.columns.join('、') || '—', t.indexes.join('、') || '—',
+    t.references.map(refText).join('；') || '—',
+  ])));
+  for (const item of report.rekeyed) area.append(meta(`复合键调整：${item.table} 主键 ${item.from.join(' / ')} → ${item.to.join(' / ')}`));
+  for (const item of report.dropped) area.append(meta(`舍弃候选表：${item.table}（来源 ${item.source} · ${item.rows} 行转入舍弃清单）`));
+  for (const item of report.reconfirmed) area.append(meta(`已重新确认：${item.table} 的 ${refText(item)}`));
+  for (const item of report.unresolved) area.append(element('p', `待重新确认：${item.table} 的 ${refText(item)} · ${reasons[item.reason] || item.reason}`, 'bad'));
+}
+
 export function receipt(entry, sealed) {
   const area = el('receipt');
   area.replaceChildren();
