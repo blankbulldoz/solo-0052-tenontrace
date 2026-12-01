@@ -34,4 +34,4 @@
 
 ## 复现与边界
 
-`python3 -m compileall -q tenontrace examples` 编译检查。运行 `python3 -m examples.walkthrough rehearse` 可观察通过结果、转换错误、目标唯一性冲突和实际外键失败。`python3 -m examples.walkthrough history` 驱动两次并发切换请求、回退并重启服务查看持久化履历。其他演示入口见 `.project-runtime.json`。这些操作都在临时控制库中运行。自动化测试套件延后。
+`python3 -m compileall -q tenontrace examples` 编译检查。运行 `python3 -m examples.walkthrough rehearse` 可观察通过结果、转换错误、目标唯一性冲突和实际外键失败。`python3 -m examples.walkthrough history` 驱动两次并发切换请求、回退并重启服务查看持久化履历。`python3 -m examples.lane_race` 做通道并发验证：两个封存候选从同一代发起屏障对齐的重叠切换，切换与回退相撞后再回退一次并重开状态库，校验响应可由合法串行历史解释、被拒请求不留事件、指针与事件链一致；`--runs N` 重复，`--evidence 路径` 保存证据，失败时保留状态目录。其他演示入口见 `.project-runtime.json`。这些操作都在临时控制库中运行。自动化测试套件延后。
