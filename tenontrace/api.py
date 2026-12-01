@@ -10,28 +10,29 @@ def number(part):
 
 
 def get(store, parts, query):
+    artifacts = store.artifacts
     match parts:
         case ["workspace"]:
             return store.overview()
         case ["cartridges", identity]:
-            return store.cartridge(identity)
+            return artifacts.cartridge(identity)
         case ["cartridges", identity, "rows", table]:
             return cartridges.preview(store, identity, table)
         case ["cartridges", identity, "image"]:
-            return download(store, store.cartridge(identity)["digest"])
+            return download(store, artifacts.cartridge(identity)["digest"])
         case ["blueprints", item]:
-            blueprint = store.blueprint(number(item))
+            blueprint = artifacts.blueprint(number(item))
             return {**blueprint, "plan_text": pretty(blueprint["plan"])}
         case ["rehearsals", "compare"]:
-            left = store.rehearsal(number(query.get("left", [""])[0]))
-            right = store.rehearsal(number(query.get("right", [""])[0]))
+            left = artifacts.rehearsal(number(query.get("left", [""])[0]))
+            right = artifacts.rehearsal(number(query.get("right", [""])[0]))
             return receipts.compare(left["receipt"], right["receipt"])
         case ["rehearsals", item]:
-            return store.rehearsal(number(item))
+            return artifacts.rehearsal(number(item))
         case ["imprints", item]:
-            return imprints.view(store, number(item))
+            return artifacts.imprint(number(item))
         case ["imprints", item, "image"]:
-            return download(store, imprints.view(store, number(item))["checksum"])
+            return download(store, artifacts.imprint(number(item))["checksum"])
         case ["lanes", lane]:
             return lanes.history(store, lane)
         case ["lanes", lane, "image"]:
@@ -67,4 +68,4 @@ def post(store, parts, body, headers):
 
 
 def download(store, identity):
-    return identity, store.image(identity)
+    return identity, store.artifacts.image(identity)

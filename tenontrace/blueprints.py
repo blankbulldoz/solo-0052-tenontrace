@@ -30,7 +30,7 @@ def target_for(raw, sources):
 
 def prepare(store, payload):
     object_fields(payload, ("source", "title", "targets"), ("omit",))
-    source = store.cartridge(payload["source"])
+    source = store.artifacts.cartridge(payload["source"])
     by_name = {item["name"]: item for item in source["catalog"]["tables"]}
     omitted = unique_names(payload.get("omit", []), 0, TABLES)
     targets = [target_for(raw, by_name) for raw in array(payload["targets"], 1, TABLES)]
@@ -41,4 +41,4 @@ def prepare(store, payload):
             "source_coverage", "每张源表须被投影一次或明确舍弃。", tables=sorted(by_name))
     check_target_graph(targets)
     plan = {"source": source["digest"], "title": label(payload["title"]), "targets": targets, "omit": omitted}
-    return store.add_blueprint(plan, changes(by_name, plan))
+    return store.artifacts.add_blueprint(plan, changes(by_name, plan))

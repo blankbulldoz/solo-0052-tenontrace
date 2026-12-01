@@ -10,14 +10,14 @@ from .receipts import receipt
 
 
 def execute(store, blueprint):
-    entry = store.blueprint(blueprint)
+    entry = store.artifacts.blueprint(blueprint)
     plan = entry["plan"]
-    cartridge = store.cartridge(plan["source"])
+    cartridge = store.artifacts.cartridge(plan["source"])
     origins = {table["name"]: table for table in cartridge["catalog"]["tables"]}
     evidence = []
     stage = "open"
     try:
-        with image_connection(store.image(plan["source"])) as source, image_connection() as target:
+        with image_connection(store.artifacts.image(plan["source"])) as source, image_connection() as target:
             target.execute("BEGIN")
             for table in plan["targets"]:
                 stage = "schema"
@@ -46,5 +46,5 @@ def execute(store, blueprint):
                 require(actual == expected[name], "readback", "重读数据与预期投影不符。", table=name)
                 evidence.append({"table": name, **actual, "schema_sha256": schema_digest(table)})
     except DomainError as exc:
-        return store.add_rehearsal(blueprint, receipt(plan, evidence, error={"stage": stage, **exc.payload()}), None)
-    return store.add_rehearsal(blueprint, receipt(plan, evidence, image=data), data)
+        return store.artifacts.add_rehearsal(blueprint, receipt(plan, evidence, error={"stage": stage, **exc.payload()}), None)
+    return store.artifacts.add_rehearsal(blueprint, receipt(plan, evidence, image=data), data)

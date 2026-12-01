@@ -35,3 +35,5 @@
 ## 复现与边界
 
 `python3 -m compileall -q tenontrace examples` 编译检查。运行 `python3 -m examples.walkthrough rehearse` 可观察通过结果、转换错误、目标唯一性冲突和实际外键失败。`python3 -m examples.walkthrough history` 驱动两次并发切换请求、回退并重启服务查看持久化履历。其他演示入口见 `.project-runtime.json`。这些操作都在临时控制库中运行。自动化测试套件延后。
+
+控制库内部职责按可变性划分：`tenontrace/artifacts.py` 管只增不改的制品表，`tenontrace/ledger.py` 管指针可变的通道表；每个制品方法自成一个事务，每条通道命令整体一个写事务。边界划分的理由与不变量见 `tenontrace/TRANSACTIONS.md`。
