@@ -40,6 +40,12 @@
         <div class="actions"><button id="register-plan">冻结计划</button><button id="run" class="secondary">运行演练</button></div>
         <label for="plans">已冻结计划</label><select id="plans"></select>
         <div id="impact"></div>
+        <h3>演练前容量估算</h3>
+        <div class="actions align-end">
+          <div><label for="disk-bytes">临时盘预算（字节）</label><input id="disk-bytes" type="number" min="1" step="1" placeholder="例如：268435456"></div>
+          <button id="preflight" class="secondary" type="button">估算峰值</button>
+        </div>
+        <div id="capacity"></div>
       </section>
       <section id="rehearsals" class="panel" aria-labelledby="rehearsal-title">
         <header><h2 id="rehearsal-title">演练与封存</h2></header>
@@ -53,6 +59,16 @@
       </section>
       <section id="lanes" class="panel" aria-labelledby="lanes-title">
         <header><h2 id="lanes-title">通道切换</h2></header>
+        <form id="capacity-load" class="actions align-end">
+          <div><label for="capacity-kind">载入校准源库</label>
+            <select id="capacity-kind">
+              <option value="blob">BLOB 多而键少</option>
+              <option value="text">索引多而文本宽</option>
+            </select></div>
+          <button type="submit" class="secondary">载入</button>
+        </form>
+        <div class="actions"><button id="calibrate" class="secondary" type="button">在受限临时盘上试建校准</button></div>
+        <div id="calibration"></div>
         <form id="add-lane" class="actions align-end">
           <div><label for="lane-name">从当前来源开通通道</label><input id="lane-name" required pattern="[a-z][a-z0-9_]{0,39}" placeholder="例如：acceptance"></div>
           <button>开通</button>

@@ -95,6 +95,15 @@
         "tenontrace/static/lane.js"
       ],
       "responsibility": "以代数和来源前置条件维护活动镜像"
+    },
+    {
+      "id": "capacity",
+      "path": "tenontrace/forecast.py",
+      "source_paths": [
+        "tenontrace/forecast.py",
+        "tenontrace/capacity.py"
+      ],
+      "responsibility": "演练前估算临时盘峰值并校准盘上建库策略"
     }
   ],
   "workflows": [
@@ -325,6 +334,28 @@
       "success": "能看到来源、计划、两份演练、封存和通道",
       "failure": "空控制库返回空集合，保留局部操作入口",
       "verification": "python3 -m examples.walkthrough workspace"
+    },
+    {
+      "id": "capacity",
+      "name": "演练前容量估算",
+      "entry": "POST /api/blueprints/{id}/preflight 与 POST /api/capacity/calibrate",
+      "steps": [
+        "按记录格式逐行计算载荷与页数",
+        "分阶段给出期望值与上界",
+        "在受限临时盘上试建校准"
+      ],
+      "module_ids": [
+        "http",
+        "image",
+        "plan",
+        "project",
+        "candidate",
+        "capacity",
+        "control"
+      ],
+      "success": "两份源库的估算与试建实测误差在 1% 内，上界成立，盘不足时演练阻塞",
+      "failure": "来源分布不可得时只给上界或判定依据不足，不臆造精确峰值",
+      "verification": "python3 -m examples.walkthrough capacity"
     }
   ],
   "complexity": {

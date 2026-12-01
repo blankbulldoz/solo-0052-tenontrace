@@ -1,5 +1,5 @@
 import {action, el, feedback, options, post, request} from './http.js';
-import {catalog, comparison, impact, receipt, statusName} from './panels.js';
+import {calibration, capacity, catalog, comparison, impact, receipt, statusName} from './panels.js';
 import {wireLane} from './lane.js';
 
 let overview;
@@ -79,10 +79,32 @@ action('register-plan', 'click', async () => {
   await showPlan();
   feedback('迁移计划已冻结。');
 });
+function budget() {
+  const value = el('disk-bytes').value;
+  return value ? Number(value) : undefined;
+}
+
+action('preflight', 'click', async () => {
+  const id = el('plans').value;
+  if (!id) throw new Error('请选择已冻结计划。');
+  capacity(await post(`blueprints/${id}/preflight`, budget() == null ? {} : {disk_bytes: budget()}));
+});
+action('capacity-load', 'submit', async () => {
+  const loaded = await post('capacity/load', {kind: el('capacity-kind').value});
+  await refresh();
+  await setSource(loaded.cartridge.digest);
+  el('plans').value = String(loaded.blueprint.id);
+  await showPlan();
+  feedback(`已载入校准源库「${loaded.blueprint.plan.title}」。`);
+});
+action('calibrate', 'click', async () => {
+  calibration(await post('capacity/calibrate'));
+  feedback('盘上试建校准完成。');
+});
 action('run', 'click', async () => {
   const id = el('plans').value;
   if (!id) throw new Error('请选择已冻结计划。');
-  const run = await post(`blueprints/${id}/rehearse`);
+  const run = await post(`blueprints/${id}/rehearse`, budget() == null ? {} : {disk_bytes: budget()});
   await refresh();
   el('runs').value = String(run.id);
   el('comparison').replaceChildren();

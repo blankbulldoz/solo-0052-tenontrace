@@ -26,11 +26,23 @@
 | 工作区、样例 | `GET /api/workspace`，`POST /api/example` |
 | 上传、目录、样本、原始镜像 | `POST /api/cartridges`，`GET /api/cartridges/{摘要}` 及其 `/rows/{表名}` 和 `/image` |
 | 冻结、查询、演练 | `POST /api/blueprints`，`GET /api/blueprints/{编号}`，`POST /api/blueprints/{编号}/rehearse` |
+| 演练前容量估算 | `POST /api/blueprints/{编号}/preflight`，演练接口可带 `disk_bytes` |
+| 校准源库与试建 | `GET /api/capacity`，`POST /api/capacity/load`，`POST /api/capacity/calibrate` |
 | 凭证、对照、封存 | `GET /api/rehearsals/{编号}`，`GET /api/rehearsals/compare?left=1&right=2`，`POST /api/rehearsals/{编号}/seal` |
 | 封存凭证和候选下载 | `GET /api/imprints/{编号}` 及其 `/image` |
 | 通道、切换、回退 | `POST /api/lanes`，`GET /api/lanes/{名称}` 及其 `/image`，`POST /api/lanes/{名称}/activate` 或 `/rollback` |
 
-上传用 `application/vnd.sqlite3` 原始文件字节，其余写接口用 `application/json`。样例、演练和封存接受 `{}`。创建通道接收 `name` 和 `source`，切换接收 `generation` 和 `imprint`，回退接收 `generation`。通道代数冲突返回 409。演练阻塞也返回已保存的凭证，其 `receipt.status` 为 `blocked`，且 `candidate` 为空。历史、目录列表保留最近 100 条供工作台检索，记录编号及摘要的直接入口仍可访问。
+上传用 `application/vnd.sqlite3` 原始文件字节，其余写接口用 `application/json`。样例、封存与容量列表接受 `{}`。创建通道接收 `name` 和 `source`，切换接收 `generation` 和 `imprint`，回退接收 `generation`。通道代数冲突返回 409。演练阻塞也返回已保存的凭证，其 `receipt.status` 为 `blocked`，且 `candidate` 为空。历史、目录列表保留最近 100 条供工作台检索，记录编号及摘要的直接入口仍可访问。
+
+## 盘上建库前的容量估算
+
+演练前可选用临时盘预算（`disk_bytes`，整数字节）做一次容量检查。估算只读冻结来源和计划，不写候选：逐行按 SQLite 记录格式计算载荷，按页尺寸、局部载荷和溢出页规则推导 B 树页数，分别给出四项占用——来源副本、候选库、索引构建、写入日志。每项都有“按来源实际分布”的期望值和一个“每行都取最宽值”的上界；来源逐行投影不可用时只给上界，并标明依据不足的原因，不会给出看似精确的数字。
+
+结果同时列出候选建库策略：页尺寸 4096/512、排序驻内存或落临时文件、DELETE/WAL 日志、索引先建或后建。判定分三级：`safe` 表示连上界也在盘内；`likely` 表示仅期望峰值留出 10% 余量；`none` 表示估算盘内跑不完。带 `disk_bytes` 调用演练时，容量检查在投影前执行；判为 `none` 或依据不足只登记 `stage` 为 `capacity` 的阻塞凭证，不写候选。
+
+`POST /api/capacity/load` 用两种合成源库冻结计划：`blob` 为 BLOB 多而键少，`text` 为源体积相近但目标复合索引更多、文本更宽。`POST /api/capacity/calibrate` 在这两份源库上做实测校准：在受盘量约束的临时目录里真正建一次库，逐毫秒扫描目录并从进程临时文件取峰值。每个源库跑四个场景——宽裕盘、贴着上界的紧凑盘、缩小排序缓存逼出索引构建临时文件的小缓存盘、必然失败的不足盘——报告期望值与上界的误差、上界是否成立，以及盘不足时是否确实失败。
+
+校准的观察值：期望峰值与实测偏差通常在 3% 以内，上界在全部场景成立；盘不足的场景全部按预期失败。估算的已知边界：页利用率系数来自本机小体量试建，不同 SQLite 构建或文件系统可能有几个百分点偏差；排序临时文件存活很短，1 毫秒采样可能只捕到写入中的大小，所以只校验“实测不超过上界”；WAL 峰值取决于检查点时机，表中给出的是不检查点的上界；来源只读挂载时可省去来源副本一项。
 
 ## 复现与边界
 

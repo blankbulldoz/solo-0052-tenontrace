@@ -1,5 +1,6 @@
 import sqlite3
 
+from . import forecast
 from .copy_rows import copy_table
 from .ddl import create_indexes, create_table
 from .engine import image_connection
@@ -9,14 +10,24 @@ from .integrity import verify_integrity
 from .receipts import receipt
 
 
-def execute(store, blueprint):
+def execute(store, blueprint, budget=None):
     entry = store.blueprint(blueprint)
     plan = entry["plan"]
     cartridge = store.cartridge(plan["source"])
     origins = {table["name"]: table for table in cartridge["catalog"]["tables"]}
     evidence = []
-    stage = "open"
+    report = None
+    stage = "capacity"
+    if budget is not None:
+        budget = forecast.budget_of({"disk_bytes": budget})
     try:
+        if budget is not None:
+            report = forecast.estimate(store.image(plan["source"]), plan, cartridge, budget=budget)
+            blocked = forecast.block(report, budget)
+            if blocked is not None:
+                return store.add_rehearsal(blueprint, receipt(plan, evidence, capacity=report, error={
+                    "stage": "capacity", **blocked}), None)
+        stage = "open"
         with image_connection(store.image(plan["source"])) as source, image_connection() as target:
             target.execute("BEGIN")
             for table in plan["targets"]:
@@ -46,5 +57,6 @@ def execute(store, blueprint):
                 require(actual == expected[name], "readback", "重读数据与预期投影不符。", table=name)
                 evidence.append({"table": name, **actual, "schema_sha256": schema_digest(table)})
     except DomainError as exc:
-        return store.add_rehearsal(blueprint, receipt(plan, evidence, error={"stage": stage, **exc.payload()}), None)
-    return store.add_rehearsal(blueprint, receipt(plan, evidence, image=data), data)
+        return store.add_rehearsal(blueprint, receipt(plan, evidence, capacity=report,
+                                                     error={"stage": stage, **exc.payload()}), None)
+    return store.add_rehearsal(blueprint, receipt(plan, evidence, image=data, capacity=report), data)

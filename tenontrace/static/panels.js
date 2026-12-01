@@ -1,6 +1,9 @@
 import {el, element, feedback, link, request} from './http.js';
 
 const states = {passed: '通过', blocked: '阻塞', added: '新增', removed: '移除', equal: '相同', changed: '有差异'};
+const bytes = value => value >= 1048576 ? `${(value / 1048576).toFixed(2)} MiB` : `${(value / 1024).toFixed(1)} KiB`;
+const evidenceName = {rows: '逐行实测分布', column_maxima: '列最大宽度上界', insufficient: '依据不足'};
+const verdictName = {safe: '上界也在盘内', likely: '仅期望值留余量', none: '盘内跑不完'};
 const types = {null: '空值', integer: '整数', real: '实数', text: '文本', blob: '二进制'};
 
 export const statusName = value => states[value] || value;
@@ -93,6 +96,67 @@ export function receipt(entry, sealed) {
       proof.tables.map(t => [t.table, t.rows, short(t.content_sha256)])));
   } else {
     area.append(meta(proof.error.message), element('p', JSON.stringify(proof.error.details), 'code'));
+  }
+}
+
+export function capacity(report) {
+  const area = el('capacity');
+  area.replaceChildren();
+  if (!report) return;
+  if (report.status === 'insufficient') {
+    area.append(element('strong', '依据不足', 'bad'), meta(report.evidence.note));
+    for (const reason of report.evidence.reasons) area.append(element('p', reason, 'code'));
+    return;
+  }
+  const stageRows = Object.entries(report.stages).map(([name, stage]) => [
+    {source_copy: '来源副本', candidate: '候选库', index_build: '索引构建', journal: '写入日志'}[name] || name,
+    bytes(stage.bytes), stage.bound != null ? bytes(stage.bound) : '—', stage.note,
+  ]);
+  const chosen = report.chosen_strategy;
+  const ranking = report.strategies.slice(0, 6).map(item => [
+    item.label, bytes(item.expected_peak), bytes(item.peak),
+    item.fits == null ? '未给预算' : item.fits ? '上界可用' : item.likely ? '期望值可用' : '不可用',
+  ]);
+  const boundsOnly = report.evidence.level !== 'rows';
+  area.append(
+    element('strong', `${verdictName[report.verdict] || report.verdict} · ${evidenceName[report.evidence.level] || report.evidence.level}`,
+      report.fits === false ? 'bad' : 'good'),
+    meta(report.recommendation),
+    grid(['阶段', '期望字节', '上界字节', '说明'], stageRows),
+    chosen ? meta(`选用策略：${chosen.label} · ` +
+      (boundsOnly ? `上界 ${bytes(chosen.peak)}` : `期望峰值 ${bytes(chosen.expected_peak)} · 上界 ${bytes(chosen.peak)}`)) : null,
+    grid(['策略', '期望峰值', '上界', '判定'], ranking));
+  if (report.verdict === 'none') {
+    area.append(meta(boundsOnly
+      ? `最低上界 ${bytes(report.bound_minimum.peak)}。`
+      : `最低期望峰值 ${bytes(report.minimum.expected_peak)}，最低上界 ${bytes(report.bound_minimum.peak)}。`));
+  }
+}
+
+export function calibration(report) {
+  const area = el('calibration');
+  area.replaceChildren();
+  if (!report) return;
+  const summary = report.summary;
+  area.append(element('strong',
+      summary.accuracy_ok && summary.bounds_hold && summary.starved_failed ? '校准通过' : '校准有偏差',
+      summary.accuracy_ok && summary.bounds_hold && summary.starved_failed ? 'good' : 'bad'),
+    meta(`最大误差 ${summary.max_abs_error_pct}%（限 ${summary.accuracy_limit_pct}%）· ` +
+      `平均误差 ${summary.mean_abs_error_pct}% · 上界${summary.bounds_hold ? '全部成立' : '有失效'} · ` +
+      `盘不足${summary.starved_failed ? '确实失败' : '未失败'}`),
+    summary.spill_sampled
+      ? meta(`排序临时文件${summary.spill_bound_holds ? '实测不超过上界' : '存在超出上界的样本'}`)
+      : null,
+    summary.spill_note ? meta(summary.spill_note) : null);
+  for (const fixture of report.fixtures) {
+    area.append(element('h3', `${fixture.name} · 源 ${bytes(fixture.source_bytes)}`));
+    area.append(grid(['场景', '盘预算', '判定', '期望峰值', '上界', '实测峰值', '误差', '结果'],
+      fixture.scenarios.map(scene => [
+        scene.label, bytes(scene.budget), verdictName[scene.verdict] || scene.verdict,
+        bytes(scene.expected_peak), bytes(scene.bound_peak),
+        bytes(scene.measured_peak), scene.error_pct == null ? '—' : `${scene.error_pct}%`,
+        scene.verified ? '符合预期' : '不符预期',
+      ])));
   }
 }
 

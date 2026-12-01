@@ -1,4 +1,4 @@
-from . import blueprints, cartridges, imprints, lanes, rehearsal, receipts, sample_data
+from . import blueprints, capacity, cartridges, forecast, imprints, lanes, rehearsal, receipts, sample_data
 from .errors import DomainError, require
 from .shapes import object_fields
 from .wire import pretty
@@ -28,6 +28,9 @@ def get(store, parts, query):
             return receipts.compare(left["receipt"], right["receipt"])
         case ["rehearsals", item]:
             return store.rehearsal(number(item))
+        case ["capacity"]:
+            return {"fixtures": [{"kind": kind, "name": spec["name"]}
+                                 for kind, spec in capacity.FIXTURES.items()]}
         case ["imprints", item]:
             return imprints.view(store, number(item))
         case ["imprints", item, "image"]:
@@ -51,8 +54,18 @@ def post(store, parts, body, headers):
         case ["blueprints"]:
             return blueprints.prepare(store, body())
         case ["blueprints", item, "rehearse"]:
-            object_fields(body(), ())
-            return rehearsal.execute(store, number(item))
+            return rehearsal.execute(store, number(item), forecast.budget_of(body()))
+        case ["blueprints", item, "preflight"]:
+            return forecast.check(store, number(item), body())
+        case ["capacity", "load"]:
+            return load_fixture(store, body())
+        case ["capacity", "calibrate"]:
+            payload = body()
+            object_fields(payload, (), ("fixtures",))
+            kinds = payload.get("fixtures") or list(capacity.FIXTURES)
+            require(isinstance(kinds, list) and kinds and all(kind in capacity.FIXTURES for kind in kinds),
+                    "capacity_fixture", "校准只接受已定义的源库种类。", kinds=list(capacity.FIXTURES))
+            return capacity.calibrate(tuple(kinds))
         case ["rehearsals", item, "seal"]:
             object_fields(body(), ())
             return imprints.seal(store, number(item))
@@ -64,6 +77,19 @@ def post(store, parts, body, headers):
             return lanes.rollback(store, lane, body())
         case _:
             raise DomainError("endpoint", "此写入入口不存在。", status=404)
+
+
+def load_fixture(store, payload):
+    object_fields(payload, ("kind",))
+    kind = payload["kind"]
+    require(kind in capacity.FIXTURES, "capacity_fixture", "未知的校准源库。", kinds=list(capacity.FIXTURES))
+    data, plan, facts = capacity.fixture(kind)
+    title = capacity.FIXTURES[kind]["name"]
+    cartridge = cartridges.register(store, title, data)
+    source = cartridge["digest"]
+    plan = {**plan, "source": source}
+    entry = blueprints.prepare(store, plan)
+    return {"fixture": kind, "cartridge": cartridge, "blueprint": entry}
 
 
 def download(store, identity):

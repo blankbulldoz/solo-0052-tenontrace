@@ -221,6 +221,48 @@ def rollback(base):
     return value
 
 
+def capacity(base):
+    fixtures = request(base, "/api/capacity")
+    assert {item["kind"] for item in fixtures["fixtures"]} == {"blob", "text"}
+    loaded = request(base, "/api/capacity/load", {"kind": "blob"})
+    blueprint = loaded["blueprint"]["id"]
+    report = request(base, f"/api/blueprints/{blueprint}/preflight", {"disk_bytes": 6000000})
+    assert report["status"] == "estimated" and report["verdict"] == "safe", report
+    chosen = report["chosen_strategy"]
+    assert chosen["peak"] <= 6_000_000, chosen
+    stages = {name: stage["bytes"] for name, stage in report["stages"].items()}
+    assert set(stages) == {"source_copy", "candidate", "index_build", "journal"}
+    blocked = request(base, f"/api/blueprints/{blueprint}/preflight", {"disk_bytes": 1000000})
+    assert blocked["verdict"] == "none" and blocked["fits"] is False
+    assert blocked["minimum"]["expected_peak"] > 1_000_000
+    run = request(base, f"/api/blueprints/{blueprint}/rehearse", {"disk_bytes": 1000000})
+    assert run["receipt"]["status"] == "blocked" and run["receipt"]["candidate"] is None
+    assert run["receipt"]["error"]["code"] == "capacity" and run["receipt"]["error"]["stage"] == "capacity"
+    passed = request(base, f"/api/blueprints/{blueprint}/rehearse", {"disk_bytes": 6000000})
+    assert passed["receipt"]["status"] == "passed" and "capacity" in passed["receipt"]
+    bounded = bounded_plan(base, blueprint)
+    assert bounded["status"] == "bounded", bounded
+    assert bounded["evidence"]["level"] == "column_maxima" and bounded["evidence"]["blocked"]
+    only_bounds = {item["basis"] for item in bounded["strategies"]}
+    assert only_bounds == {"upper"}, only_bounds
+    calibration = request(base, "/api/capacity/calibrate", {"fixtures": ["blob", "text"]})
+    summary = calibration["summary"]
+    assert summary["bounds_hold"] and summary["starved_failed"] and summary["accuracy_ok"], summary
+    return {"blueprint": blueprint, "chosen": report["chosen"],
+            "peak": chosen["peak"], "stages": stages,
+            "error_pct": summary["max_abs_error_pct"], "fixtures": summary["fixtures"],
+            "bounded_blocked": bounded["evidence"]["blocked"]["code"]}
+
+
+def bounded_plan(base, blueprint):
+    """把一列改成必然失败的转换，验证估算退到“按列最大值”的可操作上界。"""
+    draft = demo(base)["blueprint"]
+    mutate = draft["targets"][1]["columns"][3]
+    mutate["from"] = {"column": "batch_ref", "cast": "text_integer"}
+    entry = request(base, "/api/blueprints", draft)
+    return request(base, f"/api/blueprints/{entry['id']}/preflight", {"disk_bytes": 1000000})
+
+
 def history(base):
     result = request(base, "/api/lanes/pilot")
     assert [event["action"] for event in result["events"]] == ["rollback", "activate"]
@@ -244,7 +286,8 @@ def workspace(base):
     return {"lists": list(after), "imprint": exported["id"], "lane": lane["name"]}
 
 
-FLOWS = {f.__name__: f for f in (register, catalog, freeze, impact, rehearse, compare, seal, download, activate, rollback, history, workspace)}
+FLOWS = {f.__name__: f for f in (register, catalog, freeze, impact, rehearse, compare, seal, download,
+                                activate, rollback, history, workspace, capacity)}
 
 
 def main():
