@@ -12,9 +12,14 @@ def copy_table(source, target, table, origin):
     columns = [f["name"] for f in origin["columns"]]
     keys = origin["primary_key"]
     key_positions = [columns.index(key) for key in keys]
+    rows = read_rows(source, table["source"], columns, keys)
+    return load_rows(target, table, origin, rows, columns, keys, key_positions)
+
+
+def load_rows(target, table, origin, rows, columns, keys, key_positions):
     sql = insert_sql(table)
     evidence = RowEvidence()
-    for row in read_rows(source, table["source"], columns, keys):
+    for row in rows:
         values = dict(zip(columns, row))
         try:
             product = []

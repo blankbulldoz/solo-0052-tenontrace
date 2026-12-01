@@ -32,6 +32,10 @@
       "command": "python3 -m examples.walkthrough rehearse"
     },
     {
+      "workflow_id": "rehearse-reuse",
+      "command": "python3 -m examples.walkthrough rehearse_reuse"
+    },
+    {
       "workflow_id": "compare",
       "command": "python3 -m examples.walkthrough compare"
     },

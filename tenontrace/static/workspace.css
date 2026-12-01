@@ -45,6 +45,8 @@ nav a { padding: .35rem .42rem; color: var(--muted); white-space: nowrap; }
 .panel > header { display: flex; align-items: center; justify-content: space-between; gap: .6rem; border-bottom: 1px solid var(--rule); margin-bottom: .95rem; padding-bottom: .7rem; }
 .count { font-size: .83rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 label { display: block; font-size: .86rem; font-weight: 650; margin: .55rem 0 .25rem; }
+label.inline { display: inline-flex; align-items: center; gap: .35rem; margin: 0; font-weight: 550; }
+label.inline input { width: auto; }
 select, input, textarea { background: #fff; color: var(--ink); width: 100%; padding: .42rem .55rem; min-width: 0; }
 textarea { min-height: 15rem; resize: vertical; font: .84rem/1.5 ui-monospace, monospace; background: #f5f6f1; }
 .stack > button { margin: .45rem 0; }

@@ -61,11 +61,12 @@
       "path": "tenontrace/rehearsal.py",
       "source_paths": [
         "tenontrace/rehearsal.py",
+        "tenontrace/reuse.py",
         "tenontrace/ddl.py",
         "tenontrace/integrity.py",
         "tenontrace/fingerprints.py"
       ],
-      "responsibility": "生成实际 STRICT 表、索引、检验和重读证据"
+      "responsibility": "生成实际 STRICT 表、索引、检验和重读证据，并按表复用未变的候选行"
     },
     {
       "id": "release",
@@ -194,6 +195,28 @@
       "success": "生成通过凭证和三张表的内容指纹",
       "failure": "转换、唯一性或外键失败只登记阻塞凭证",
       "verification": "python3 -m examples.walkthrough rehearse"
+    },
+    {
+      "id": "rehearse-reuse",
+      "name": "复演时复用未变的表",
+      "entry": "POST /api/blueprints/{id}/rehearse（reuse 或 base）",
+      "steps": [
+        "按来源选定通过基线",
+        "逐表比较声明、投影和来源事实",
+        "留用未变表并重建其余表",
+        "父键变动时重核子表外键",
+        "对照从头重建核对键与指纹"
+      ],
+      "module_ids": [
+        "http",
+        "control",
+        "plan",
+        "candidate",
+        "release"
+      ],
+      "success": "无关表被留用，父键投影变动后子表被重核，复用候选与从头重建一致",
+      "failure": "基线阻塞、跨来源或缺少证据时拒绝复用；留用子表悬空时阻塞",
+      "verification": "python3 -m examples.walkthrough rehearse_reuse"
     },
     {
       "id": "compare",

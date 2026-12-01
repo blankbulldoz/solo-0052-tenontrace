@@ -82,7 +82,7 @@ action('register-plan', 'click', async () => {
 action('run', 'click', async () => {
   const id = el('plans').value;
   if (!id) throw new Error('请选择已冻结计划。');
-  const run = await post(`blueprints/${id}/rehearse`);
+  const run = await post(`blueprints/${id}/rehearse`, {reuse: el('reuse-run').checked});
   await refresh();
   el('runs').value = String(run.id);
   el('comparison').replaceChildren();

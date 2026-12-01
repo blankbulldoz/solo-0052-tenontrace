@@ -107,9 +107,9 @@ def impact(base):
     return {"projected": value["rows_copied"], "excluded": value["rows_omitted"]}
 
 
-def run(base, mutate=None):
+def run(base, mutate=None, payload=None):
     entry = plan(base, mutate)
-    return request(base, f"/api/blueprints/{entry['id']}/rehearse", {})
+    return request(base, f"/api/blueprints/{entry['id']}/rehearse", payload or {})
 
 
 def invalid_values(draft):
@@ -138,6 +138,58 @@ def rehearse(base):
         assert error["error"]["code"] == code and error["error"]["stage"] == stage, error
         codes.append(code)
     return {"rows": 10, "candidate": passed["candidate"], "blocked": codes}
+
+
+def leaf_change(draft):
+    """Change only a target that no other target references: the assay_log leaf.
+
+    heat_cell and cast_piece declarations are untouched, so both should be
+    carried over from the base image instead of being projected again.
+    """
+    draft["targets"][2]["columns"].append({"name": "memo_kind", "kind": "TEXT", "from": {"literal": "assay"}})
+
+
+def parent_key_real(draft):
+    """Change only the parent key projection: epoch becomes REAL in heat_cell.
+
+    The child cast_piece keeps its declared (cell, epoch) -> heat_cell(cell, epoch)
+    foreign key and its INTEGER epoch column word-for-word, yet its rows must be
+    re-checked against the moved parent key before the run can be trusted.
+    """
+    heat = draft["targets"][0]
+    heat["columns"][1]["kind"] = "REAL"
+    heat["columns"][1]["from"] = {"column": "epoch", "cast": "integer_real"}
+
+
+def rehearse_reuse(base):
+    first = run(base)
+    assert first["receipt"]["status"] == "passed" and first["receipt"]["reuse"]["mode"] == "rebuild"
+    same_run = request(base, f"/api/rehearsals/compare?left={first['id']}&right={first['id']}")
+    assert same_run["same_bytes"] and same_run["same_keys"] and same_run["same_fingerprints"] \
+        and same_run["same_foreign"]
+
+    unrelated = run(base, leaf_change, payload={"base": first["id"]})
+    keys = {item["table"]: item for item in unrelated["receipt"]["reuse"]["tables"]}
+    assert unrelated["receipt"]["reuse"]["mode"] == "reuse"
+    assert keys["heat_cell"]["action"] == "retained"
+    assert keys["cast_piece"]["action"] == "retained"
+    assert keys["assay_log"]["action"] == "rebuilt", keys["assay_log"]
+    assert keys["heat_cell"]["foreign_recheck"] == "not_required"
+
+    moved = run(base, parent_key_real, payload={"base": first["id"]})
+    keys = {item["table"]: item for item in moved["receipt"]["reuse"]["tables"]}
+    assert moved["receipt"]["status"] == "passed", moved["receipt"]["error"]
+    assert keys["heat_cell"]["action"] == "rebuilt", keys["heat_cell"]
+    assert keys["cast_piece"]["action"] == "retained" and keys["cast_piece"]["foreign_recheck"] == "rechecked"
+    assert keys["assay_log"]["action"] == "retained" and keys["assay_log"]["foreign_recheck"] == "not_required"
+
+    fresh = run(base, parent_key_real, payload={"reuse": False})
+    same = request(base, f"/api/rehearsals/compare?left={moved['id']}&right={fresh['id']}")
+    assert same["same_keys"] and same["same_fingerprints"] and same["same_foreign"] and same["same_bytes"], same
+    assert same["reused"] == ["assay_log", "cast_piece"], same["reused"]
+    return {"base": first["id"], "unrelated": unrelated["receipt"]["reuse"],
+            "parent_key": moved["receipt"]["reuse"], "same_as_fresh": {
+                key: same[key] for key in ("same_keys", "same_fingerprints", "same_foreign", "same_bytes")}}
 
 
 def compare(base):
@@ -244,7 +296,8 @@ def workspace(base):
     return {"lists": list(after), "imprint": exported["id"], "lane": lane["name"]}
 
 
-FLOWS = {f.__name__: f for f in (register, catalog, freeze, impact, rehearse, compare, seal, download, activate, rollback, history, workspace)}
+FLOWS = {f.__name__: f for f in (register, catalog, freeze, impact, rehearse, rehearse_reuse, compare, seal,
+                                 download, activate, rollback, history, workspace)}
 
 
 def main():

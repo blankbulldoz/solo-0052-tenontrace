@@ -1,6 +1,6 @@
 from . import blueprints, cartridges, imprints, lanes, rehearsal, receipts, sample_data
 from .errors import DomainError, require
-from .shapes import object_fields
+from .shapes import boolean, object_fields
 from .wire import pretty
 
 
@@ -51,8 +51,13 @@ def post(store, parts, body, headers):
         case ["blueprints"]:
             return blueprints.prepare(store, body())
         case ["blueprints", item, "rehearse"]:
-            object_fields(body(), ())
-            return rehearsal.execute(store, number(item))
+            payload = object_fields(body(), (), ("base", "reuse"))
+            base = payload.get("base")
+            reuse = boolean(payload.get("reuse", False))
+            require(not (base is not None and reuse), "rehearse_mode", "不能同时指定复用基线与自动复用。")
+            if base is not None:
+                require(type(base) is int and base > 0, "record_id", "复用基线须为演练编号。")
+            return rehearsal.execute(store, number(item), base=base, auto_reuse=reuse)
         case ["rehearsals", item, "seal"]:
             object_fields(body(), ())
             return imprints.seal(store, number(item))

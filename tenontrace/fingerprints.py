@@ -26,6 +26,15 @@ def readback(db, table):
     return evidence.result()
 
 
+def key_digest(db, table):
+    """Digest the ordered key values so key content can be compared across runs."""
+    keys = table["key"]
+    evidence = RowEvidence()
+    for row in read_rows(db, table["name"], keys, keys):
+        evidence.add(row)
+    return digest(encode({"columns": keys, **evidence.result()}).encode())
+
+
 def schema_digest(table):
     shape = {"name": table["name"], "columns": [{k: v for k, v in f.items() if k != "from"} for f in table["columns"]],
              "key": table["key"], "foreign": table["foreign"], "indexes": table["indexes"]}

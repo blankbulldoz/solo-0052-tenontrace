@@ -48,11 +48,20 @@ class Store:
         with self.control.connection() as db:
             return wanted(db, "SELECT * FROM rehearsal WHERE id=?", (identifier(identity),))
 
-    def add_rehearsal(self, blueprint, receipt, data):
+    def passed_rehearsals(self, source):
+        with self.control.connection() as db:
+            rows = db.execute(
+                "SELECT * FROM rehearsal WHERE candidate IS NOT NULL "
+                "AND json_extract(receipt,'$.source')=? AND json_extract(receipt,'$.status')='passed' "
+                "ORDER BY id DESC LIMIT ?", (source, MAX_LIST)).fetchall()
+        return [record(row) for row in rows]
+
+    def add_rehearsal(self, blueprint, receipt, data, *, candidate=None):
         with self.control.connection(write=True) as db:
-            candidate = receipt["candidate"]
-            if data is not None:
-                put_image(db, candidate, data)
+            if candidate is None:
+                candidate = receipt["candidate"]
+                if data is not None:
+                    put_image(db, candidate, data)
             cur = db.execute("INSERT INTO rehearsal(blueprint,candidate,receipt) VALUES (?,?,?)",
                              (blueprint, candidate, encode(receipt)))
             return wanted(db, "SELECT * FROM rehearsal WHERE id=?", (cur.lastrowid,))

@@ -94,10 +94,32 @@ export function receipt(entry, sealed) {
   } else {
     area.append(meta(proof.error.message), element('p', JSON.stringify(proof.error.details), 'code'));
   }
+  if (proof.reuse) area.append(reusePanel(proof.reuse));
+}
+
+const actions = {retained: '留用', rebuilt: '重建'};
+const rechecks = {required: '必须重核', rechecked: '已重核', not_required: '无需重核'};
+const causes = {
+  no_base: '无基线', added: '新增目标', definition_changed: '定义或投影改变', source_changed: '来源事实改变',
+};
+
+function reusePanel(reuse) {
+  const box = element('div');
+  box.append(element('h3', reuse.mode === 'rebuild' ? '从头重建' : '复用演练'),
+    meta(`基线 ${reuse.base ?? '—'} · 留用 ${reuse.rows_reused} 行 · 重建 ${reuse.rows_rebuilt} 行`
+      + (reuse.candidate_reused ? ' · 整个候选字节直接复用' : '')),
+    grid(['目标表', '处置', '原因 / 外键核验'], reuse.tables.map(t => [
+      t.table, actions[t.action] || t.action,
+      t.action === 'rebuilt' ? (causes[t.cause] || t.cause) : (rechecks[t.foreign_recheck] || t.foreign_recheck),
+    ])));
+  if (reuse.rechecked?.length) box.append(meta(`父键变动后重新核验外键：${reuse.rechecked.join('、')}`));
+  return box;
 }
 
 export function comparison(result) {
-  el('comparison').replaceChildren(meta(`来源${result.same_source ? '相同' : '不同'} · 文件字节${result.same_bytes ? '相同' : '不同'}`),
+  el('comparison').replaceChildren(meta(`来源${result.same_source ? '相同' : '不同'} · 文件字节${result.same_bytes ? '相同' : '不同'}`
+      + ` · 键${result.same_keys ? '一致' : '不同'} · 数据指纹${result.same_fingerprints ? '一致' : '不同'}`
+      + ` · 外键${result.same_foreign ? '一致' : '不同'}`),
     grid(['目标表', '结论', '左 / 右行数'], result.tables.map(t => [
       t.table, statusName(t.state), `${t.left?.rows ?? '—'} / ${t.right?.rows ?? '—'}`,
     ])));
