@@ -58,6 +58,14 @@
     {
       "workflow_id": "workspace",
       "command": "python3 -m examples.walkthrough workspace"
+    },
+    {
+      "workflow_id": "drift",
+      "command": "python3 -m tenontrace.silentdrift 1 2 3 7 42 99"
+    },
+    {
+      "workflow_id": "drift-control",
+      "command": "python3 -m tenontrace.silentdrift 1 --control blob_as_text"
     }
   ]
 }

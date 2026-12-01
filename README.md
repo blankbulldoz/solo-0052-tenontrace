@@ -27,6 +27,7 @@
 | 上传、目录、样本、原始镜像 | `POST /api/cartridges`，`GET /api/cartridges/{摘要}` 及其 `/rows/{表名}` 和 `/image` |
 | 冻结、查询、演练 | `POST /api/blueprints`，`GET /api/blueprints/{编号}`，`POST /api/blueprints/{编号}/rehearse` |
 | 凭证、对照、封存 | `GET /api/rehearsals/{编号}`，`GET /api/rehearsals/compare?left=1&right=2`，`POST /api/rehearsals/{编号}/seal` |
+| 类型漂移校验 | `POST /api/verify/types`，请求 `{"seed":1}` 或加 `"controls":["blob_as_text"]` |
 | 封存凭证和候选下载 | `GET /api/imprints/{编号}` 及其 `/image` |
 | 通道、切换、回退 | `POST /api/lanes`，`GET /api/lanes/{名称}` 及其 `/image`，`POST /api/lanes/{名称}/activate` 或 `/rollback` |
 
@@ -34,4 +35,12 @@
 
 ## 复现与边界
 
-`python3 -m compileall -q tenontrace examples` 编译检查。运行 `python3 -m examples.walkthrough rehearse` 可观察通过结果、转换错误、目标唯一性冲突和实际外键失败。`python3 -m examples.walkthrough history` 驱动两次并发切换请求、回退并重启服务查看持久化履历。其他演示入口见 `.project-runtime.json`。这些操作都在临时控制库中运行。自动化测试套件延后。
+`python3 -m compileall -q tenontrace examples` 编译检查。运行 `python3 -m examples.walkthrough rehearse` 可观察通过结果、转换错误、目标唯一性冲突和实际外键失败。`python3 -m examples.walkthrough history` 驱动两次并发切换请求、回退并重启服务查看持久化履历。`python3 -m examples.walkthrough drift` 运行下面的类型漂移校验。
+
+## 类型漂移校验
+
+`tenontrace/silentdrift.py` 生成一组覆盖 SQLite 亲和性、BLOB、复合主键和含 NULL 外键的源快照，冻结对应计划并在真实演练里产出候选。期望值只由来源每格的 `typeof`、计划的转换规则和 STRICT 表的存储规则独立推出，不调用 `projection.py`；因此行数、外键、完整性都通过、但某一格存储类型或值被悄悄改掉的候选仍会被逐格对照发现。
+
+`python3 -m tenontrace.silentdrift 1 2 3` 在临时控制库内可重复运行：报告覆盖项、真实候选的行数/外键/独立指纹差异，以及六条对照——候选保持行数、零外键违反且 `integrity_check` 通过，但分别让 INTEGER→TEXT、TEXT→INTEGER 亲和性、BLOB→文本、值偏移、NULL→空串、ANY 保持文本这六类静默变化发生。每条对照给出被抓到的格子、独立期望与实际值，以及能复现该触发的最小来源 SQL（`--control <名称>` 只看一条，`--json` 看完整报告）。
+
+`POST /api/verify/types` 与工作台「类型漂移校验」面板提供同一报告。所有结果都在临时控制库中产生，不触碰来源或通道。

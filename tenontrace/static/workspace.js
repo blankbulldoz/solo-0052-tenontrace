@@ -1,5 +1,5 @@
 import {action, el, feedback, options, post, request} from './http.js';
-import {catalog, comparison, impact, receipt, statusName} from './panels.js';
+import {catalog, comparison, impact, receipt, statusName, verification} from './panels.js';
 import {wireLane} from './lane.js';
 
 let overview;
@@ -102,6 +102,11 @@ action('compare', 'click', async () => {
   const right = el('compare-to').value;
   if (!left || !right || left === right) throw new Error('请选择两份不同的通过凭证。');
   comparison(await request(`rehearsals/compare?left=${left}&right=${right}`));
+});
+action('verify-run', 'click', async () => {
+  const report = await post('verify/types', {seed: 1});
+  verification(report);
+  feedback(report.ok ? '类型校验通过，六条对照全部被抓到。' : '类型校验发现分歧，见报告。', !report.ok);
 });
 wireLane(refresh);
 refresh().catch(error => feedback(error.message, true));

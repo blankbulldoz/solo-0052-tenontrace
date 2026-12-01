@@ -1,6 +1,6 @@
-from . import blueprints, cartridges, imprints, lanes, rehearsal, receipts, sample_data
+from . import blueprints, cartridges, imprints, lanes, rehearsal, receipts, sample_data, silentdrift
 from .errors import DomainError, require
-from .shapes import object_fields
+from .shapes import object_fields, array
 from .wire import pretty
 
 
@@ -45,6 +45,8 @@ def post(store, parts, body, headers):
         case ["example"]:
             object_fields(body(), ())
             return sample_data.load_example(store)
+        case ["verify", "types"]:
+            return verify_report(store, body())
         case ["cartridges"]:
             data = body(binary=True)
             return cartridges.register(store, headers.get("X-Tenon-Title", "SQLite 快照"), data)
@@ -64,6 +66,28 @@ def post(store, parts, body, headers):
             return lanes.rollback(store, lane, body())
         case _:
             raise DomainError("endpoint", "此写入入口不存在。", status=404)
+
+
+def verify_report(store, payload):
+    """运行生成式类型校验；选择对照时只返回该条证据。"""
+    object_fields(payload, (), ("seed", "controls"))
+    seed = payload.get("seed", 1)
+    require(type(seed) is int and 0 <= seed < 100000, "seed", "种子须为非负整数。")
+    controls = array(payload.get("controls", []), 0, len(silentdrift.CONTROLS))
+    for item in controls:
+        require(item in silentdrift.CONTROLS, "control", "未知对照。", control=item)
+    if not controls:
+        return silentdrift.verify(store, seed, store.image)
+    sample_data = silentdrift.sample(seed)
+    cartridge = silentdrift.register_existing(store, sample_data)
+    plan = blueprints.prepare(store, {**sample_data["plan"], "source": cartridge["digest"]})["plan"]
+    facts = silentdrift.source_facts(sample_data["image"], sample_data["tables"])
+    expected = silentdrift.oracle(plan, facts)
+    baseline = silentdrift.baseline_image(plan, expected)
+    result = silentdrift.run(store, sample_data, store.image, controls_enabled=False)
+    result["controls"] = silentdrift.controls_for(plan, facts, expected, baseline, cartridge["digest"],
+                                                  names=controls)
+    return result
 
 
 def download(store, identity):

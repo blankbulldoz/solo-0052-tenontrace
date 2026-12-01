@@ -244,7 +244,26 @@ def workspace(base):
     return {"lists": list(after), "imprint": exported["id"], "lane": lane["name"]}
 
 
-FLOWS = {f.__name__: f for f in (register, catalog, freeze, impact, rehearse, compare, seal, download, activate, rollback, history, workspace)}
+def drift(base):
+    """生成式类型校验：真实候选和每条静默漂移对照都要给出证据。"""
+    report = request(base, "/api/verify/types", {"seed": 1})
+    assert report["status"] == "passed" and report["coverage"]["all"]
+    assert report["issues"] == [] and report["findings"] == [] and report["foreign_keys"] == []
+    controls = {item["control"]: item for item in report["controls"]}
+    assert len(controls) == 6 and all(item["detected"] for item in controls.values()), controls
+    for item in controls.values():
+        assert item["same_rows"] and item["foreign_key_violations"] == 0 and item["integrity"]
+        trigger = item["minimal"]["insert_statements"][0]
+        assert trigger.startswith('INSERT INTO "') and item["minimal"]["expected"] != item["minimal"]["actual"]
+    only = request(base, "/api/verify/types", {"seed": 2, "controls": ["blob_as_text"]})
+    assert [item["control"] for item in only["controls"]] == ["blob_as_text"]
+    rejected = request(base, "/api/verify/types", {"seed": -1}, expected=400)
+    assert rejected["error"]["code"] == "seed"
+    return {"coverage": report["coverage"]["storage_types"], "controls": list(controls),
+            "rows": report["rows"], "independent_mismatch": len(report["issues"])}
+
+
+FLOWS = {f.__name__: f for f in (register, catalog, freeze, impact, rehearse, compare, seal, download, activate, rollback, history, workspace, drift)}
 
 
 def main():

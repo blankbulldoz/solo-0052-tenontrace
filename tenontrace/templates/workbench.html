@@ -51,6 +51,12 @@
           <button id="compare" class="secondary">比较候选</button><div id="comparison"></div>
         </div>
       </section>
+      <section id="verify" class="panel" aria-labelledby="verify-title">
+        <header><h2 id="verify-title">类型漂移校验</h2><span id="verify-state" class="count">未运行</span></header>
+        <p class="meta">生成覆盖亲和性、BLOB、复合主键与含空引用外键的样本，按来源存储类型独立推出期望，再与真实候选逐格对照。</p>
+        <div class="actions"><button id="verify-run">运行校验</button></div>
+        <div id="verify-report"></div>
+      </section>
       <section id="lanes" class="panel" aria-labelledby="lanes-title">
         <header><h2 id="lanes-title">通道切换</h2></header>
         <form id="add-lane" class="actions align-end">

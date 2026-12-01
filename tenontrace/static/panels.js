@@ -29,6 +29,30 @@ export function grid(headers, rows) {
   return wrap;
 }
 
+export function verification(report) {
+  el('verify-report').replaceChildren();
+  el('verify-state').textContent = report.ok ? '通过' : '失败';
+  const head = element('p', null, report.ok ? 'good' : 'bad');
+  head.textContent = `${report.status === 'passed' ? '真实候选通过' : '真实候选阻塞'} · 覆盖 ${report.coverage.all ? '完整' : '不足'} · 独立指纹差异 ${report.issues.length} · 静默漂移 ${report.findings.length}`;
+  el('verify-report').append(head);
+  const rows = report.controls.map(item => [
+    item.control,
+    item.why,
+    item.detected ? '抓到' : '漏掉',
+    `${item.caught} 处`,
+    item.same_rows && item.foreign_key_violations === 0 && item.integrity ? '行数、外键、完整性均通过' : '前提不成立',
+    item.minimal && item.minimal.insert_statements[0] ? item.minimal.insert_statements[0] : '—',
+    item.minimal ? `${JSON.stringify(item.minimal.expected)} → ${JSON.stringify(item.minimal.actual)}` : '—',
+  ]);
+  el('verify-report').append(grid(['对照', '意图', '结果', '证据', '通路前提', '最小来源输入', '期望 → 实际'], rows));
+  if (report.minimal.length) {
+    el('verify-report').append(meta('真实候选的漂移样例'));
+    el('verify-report').append(grid(['表', '列', '最小来源输入', '期望', '实际'], report.minimal.map(item => [
+      item.table, item.column, item.insert_statements[0] || '—', JSON.stringify(item.expected), JSON.stringify(item.actual),
+    ])));
+  }
+}
+
 export async function catalog(identity) {
   el('catalog').replaceChildren();
   el('cartridge-links').replaceChildren();

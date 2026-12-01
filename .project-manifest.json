@@ -325,6 +325,29 @@
       "success": "能看到来源、计划、两份演练、封存和通道",
       "failure": "空控制库返回空集合，保留局部操作入口",
       "verification": "python3 -m examples.walkthrough workspace"
+    },
+    {
+      "id": "drift",
+      "name": "类型漂移校验",
+      "entry": "POST /api/verify/types",
+      "steps": [
+        "生成覆盖亲和性、BLOB、复合主键与含空引用外键的样本",
+        "按来源 typeof、转换规则与 STRICT 规则独立推出期望",
+        "逐格对照真实候选并复算指纹",
+        "生成行数、外键、完整性都通过的对照候选"
+      ],
+      "module_ids": [
+        "http",
+        "image",
+        "catalog",
+        "plan",
+        "project",
+        "candidate",
+        "release"
+      ],
+      "success": "真实候选无静默漂移，六条对照全部被抓到并给出最小来源输入",
+      "failure": "任一对照未被抓到或独立指纹与凭证不一致时报失败",
+      "verification": "python3 -m examples.walkthrough drift"
     }
   ],
   "complexity": {
