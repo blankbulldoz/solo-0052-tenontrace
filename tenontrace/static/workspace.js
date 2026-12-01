@@ -16,6 +16,24 @@ async function refresh() {
   options('compare-to', overview.rehearsals.filter(r => r.status === 'passed'), r => r.id, r => `凭证 ${r.id}`, '选择对照凭证');
   options('lane-select', overview.lanes, r => r.name, r => r.name, '选择通道');
   options('imprint-select', overview.imprints, r => r.id, r => `封存 ${r.id} · ${r.checksum.slice(0, 12)}`, '选择候选');
+  showSchema(overview.schema);
+}
+
+function showSchema(schema) {
+  const box = el('schema-state');
+  if (!box) return;
+  if (!schema) {
+    box.textContent = '';
+    return;
+  }
+  const startup = schema.startup;
+  const parts = [`关系模式第 ${schema.schema} 版 · ${schema.state}`];
+  if (startup && startup.from !== undefined) {
+    parts.push(startup.from === startup.to ? `启动核对：已是第 ${startup.to} 版`
+      : `启动升级：第 ${startup.from} 版 → 第 ${startup.to} 版 · ${startup.state}`);
+    if (startup.repairs && startup.repairs.length) parts.push(`已登记 ${startup.repairs.length} 处可恢复修复`);
+  }
+  box.textContent = parts.join(' · ');
 }
 
 async function showPlan({copy = false} = {}) {

@@ -14,10 +14,15 @@ export function wireLane(refresh) {
     state = result.lane;
     el('lane-current').append(element('p', `第 ${state.generation} 代 · ${state.active}`, 'code'),
       link('下载当前镜像', `/api/lanes/${selected}/image`));
-    el('lane-events').append(grid(['代数', '操作', '前驱', '结果'], result.events.map(event => [
-      event.generation, event.action === 'activate' ? '切换' : '回退', event.before.slice(0, 12), event.after.slice(0, 12),
+    el('lane-events').append(grid(['代数', '编号', '操作', '前驱', '结果'], result.events.map(event => [
+      event.generation, event.log_id, event.action === 'activate' ? '切换' : '回退',
+      event.before.slice(0, 12), event.after.slice(0, 12),
     ])));
     if (result.truncated) el('lane-events').append(element('p', '显示最近 100 次变化。', 'meta'));
+    if (result.schema) {
+      el('lane-events').append(element('p',
+        `控制库关系模式第 ${result.schema.version} 版（${result.schema.state}）；通道 head 由控制库核对属于本通道。`, 'meta'));
+    }
   }
   action('lane-select', 'change', show);
   action('add-lane', 'submit', async () => {

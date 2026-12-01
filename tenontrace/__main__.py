@@ -13,7 +13,16 @@ def main():
     parser.add_argument("--state", type=Path, default=Path(".tenon-state/control.sqlite"))
     args = parser.parse_args()
     check_engine()
-    with make_server("127.0.0.1", args.port, Store(Control(args.state))) as server:
+    control = Control(args.state)
+    outcome = control.schema
+    if outcome["from"] != outcome["to"]:
+        print(f"控制库关系模式：第 {outcome['from']} 版 → 第 {outcome['to']} 版，{outcome['state']}", flush=True)
+        for repair in outcome["repairs"]:
+            print(f"  已登记修复：通道 {repair['lane']} {repair['kind']} "
+                  f"{repair['previous_value']} → {repair['new_value']}", flush=True)
+    else:
+        print(f"控制库关系模式：第 {outcome['to']} 版（{outcome['state']}）", flush=True)
+    with make_server("127.0.0.1", args.port, Store(control)) as server:
         print(f"榫谱已启动 http://127.0.0.1:{server.server_port}", flush=True)
         try:
             server.serve_forever()

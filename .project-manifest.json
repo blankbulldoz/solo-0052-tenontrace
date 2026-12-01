@@ -82,10 +82,11 @@
       "source_paths": [
         "tenontrace/control.py",
         "tenontrace/control.sql",
+        "tenontrace/control_schema.py",
         "tenontrace/records.py",
         "tenontrace/store.py"
       ],
-      "responsibility": "在同一事务中保存制品身份和历史关系"
+      "responsibility": "在同一事务中保存制品身份、历史关系与显式关系模式版本"
     },
     {
       "id": "pointer",
@@ -276,7 +277,7 @@
       "entry": "POST /api/lanes/{lane}/rollback",
       "steps": [
         "查活动游标及快照前驱",
-        "保持代数单调写回退事件"
+        "保持代数单调写回退事件；库内复合引用拒绝跨通道 head"
       ],
       "module_ids": [
         "http",
@@ -293,7 +294,7 @@
       "name": "重新打开通道履历",
       "entry": "GET /api/lanes/{lane}",
       "steps": [
-        "从控制库同一读事务读取游标和履历",
+        "从控制库同一读事务读取游标、履历与关系模式版本",
         "下载当前镜像核对"
       ],
       "module_ids": [
@@ -324,6 +325,41 @@
       ],
       "success": "能看到来源、计划、两份演练、封存和通道",
       "failure": "空控制库返回空集合，保留局部操作入口",
+      "verification": "python3 -m examples.walkthrough workspace"
+    },
+    {
+      "id": "upgrade",
+      "name": "升级控制库关系模式",
+      "entry": "控制库启动时的版本核对",
+      "steps": [
+        "识别第 1 版布局并核对可保真事实",
+        "登记 installing 记录并重建 lane/lane_event",
+        "按记录修复手工跨通道 head，再做引用与完整性核对",
+        "重启后按第 2 版关系模式读写"
+      ],
+      "module_ids": [
+        "control",
+        "pointer",
+        "release"
+      ],
+      "success": "真实编号、下载摘要与活动指针不变；通道 head 由控制库要求属于本通道",
+      "failure": "不可保真升级登记 failed 并保持原记录；中断的升级在下次启动续做",
+      "verification": "python3 -m examples.walkthrough upgrade"
+    },
+    {
+      "id": "schema",
+      "name": "读取关系模式版本",
+      "entry": "GET /api/schema 与 workspace.schema",
+      "steps": [
+        "从控制库读取 control_schema 账本",
+        "返回当前版本、升级结果与已登记修复"
+      ],
+      "module_ids": [
+        "control",
+        "pointer"
+      ],
+      "success": "工作台显示第 2 版与启动升级结果",
+      "failure": "不可识别布局返回明确错误",
       "verification": "python3 -m examples.walkthrough workspace"
     }
   ],

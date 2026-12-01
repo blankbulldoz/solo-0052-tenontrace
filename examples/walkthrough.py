@@ -1,6 +1,7 @@
 """Exercise the installed workbench against its synthetic database pair."""
 import argparse
 import json
+import sqlite3
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from pathlib import Path
@@ -9,7 +10,9 @@ from threading import Thread
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
+from tenontrace import lanes
 from tenontrace.control import Control
+from tenontrace.control_schema import repair_attention
 from tenontrace.engine import image_connection
 from tenontrace.http import make_server
 from tenontrace.sample_data import raw_example
@@ -235,29 +238,173 @@ def workspace(base):
     js = request(base, "/static/workspace.js", raw=True).decode()
     assert 'id="register-plan"' in page and "post('example')" in js
     before = request(base, "/api/workspace")
-    assert all(not records for records in before.values())
+    assert all(not records for key, records in before.items() if key != "schema")
     exported, lane = open_lane(base)
     after = request(base, "/api/workspace")
-    assert {key: len(rows) for key, rows in after.items()} == {
+    assert {key: len(rows) for key, rows in after.items() if key != "schema"} == {
         "cartridges": 1, "blueprints": 2, "rehearsals": 2, "imprints": 1, "lanes": 1,
     }
-    return {"lists": list(after), "imprint": exported["id"], "lane": lane["name"]}
+    assert after["schema"]["version"] == 2 and after["schema"]["state"] == "current"
+    return {"lists": [key for key in after if key != "schema"], "imprint": exported["id"],
+            "lane": lane["name"], "schema": after["schema"]["state"]}
 
 
-FLOWS = {f.__name__: f for f in (register, catalog, freeze, impact, rehearse, compare, seal, download, activate, rollback, history, workspace)}
+LEGACY_DDL = ["""
+CREATE TABLE lane_event (
+    id INTEGER PRIMARY KEY,
+    lane TEXT NOT NULL REFERENCES lane(name),
+    generation INTEGER NOT NULL,
+    action TEXT NOT NULL CHECK(action IN ('activate','rollback')),
+    before TEXT NOT NULL REFERENCES image(digest),
+    after TEXT NOT NULL REFERENCES image(digest),
+    imprint INTEGER NOT NULL REFERENCES imprint(id),
+    previous_head INTEGER REFERENCES lane_event(id),
+    created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (lane, generation)
+);
+""", """
+CREATE TABLE lane (
+    name TEXT PRIMARY KEY,
+    origin TEXT NOT NULL REFERENCES cartridge(digest),
+    active TEXT NOT NULL REFERENCES image(digest),
+    generation INTEGER NOT NULL DEFAULT 0 CHECK(generation >= 0),
+    head INTEGER REFERENCES lane_event(id)
+);
+"""]
+
+
+def legacy_library(state):
+    """Write a genuine version-1 control library: two lanes, shared image,
+    imprinted candidate, rollback history and an unsealed rehearsal."""
+    from tenontrace import blueprints, imprints, lanes, rehearsal, sample_data
+    control = Control(state)
+    store = Store(control)
+    sample = sample_data.load_example(store)
+    source = sample["cartridge"]["digest"]
+    entry = blueprints.prepare(store, sample["blueprint"])
+    passed = rehearsal.execute(store, entry["id"])
+    sealed = imprints.seal(store, passed["id"])
+    lanes.create(store, {"name": "pilot", "source": source})
+    lanes.activate(store, "pilot", {"generation": 0, "imprint": sealed["id"]})
+    lanes.rollback(store, "pilot", {"generation": 1})
+    lanes.activate(store, "pilot", {"generation": 2, "imprint": sealed["id"]})
+    lanes.rollback(store, "pilot", {"generation": 3})
+    lanes.create(store, {"name": "spare", "source": source})
+    stopped = rehearsal.execute(store, entry["id"])
+    legacy_layout(state)
+    db = sqlite3.connect(state, isolation_level=None)
+    try:
+        db.execute("PRAGMA foreign_keys=OFF")
+        db.execute("BEGIN IMMEDIATE")
+        newest = db.execute("SELECT max(id) FROM lane_event WHERE lane='pilot'").fetchone()[0]
+        db.execute("UPDATE lane SET head=?, generation=0 WHERE name='spare'", (newest,))
+        db.execute("UPDATE lane_event SET previous_head=999 WHERE id=?", (newest,))
+        db.execute("COMMIT")
+    finally:
+        db.close()
+    return {**legacy_facts(state), "source": source, "candidate": sealed["checksum"],
+            "sealed": sealed["id"], "unsealed_rehearsal": stopped["id"], "blueprint": entry["id"]}
+
+
+def legacy_layout(state):
+    """Convert the fresh library to the historical relation layout in place."""
+    db = sqlite3.connect(state, isolation_level=None)
+    try:
+        db.execute("PRAGMA foreign_keys=OFF")
+        db.execute("BEGIN IMMEDIATE")
+        db.execute("ALTER TABLE lane_event RENAME TO lane_event_v2")
+        db.execute("ALTER TABLE lane RENAME TO lane_v2")
+        for ddl in LEGACY_DDL:
+            db.execute(ddl)
+        db.execute("INSERT INTO lane_event(id,lane,generation,action,before,after,imprint,previous_head,created) "
+                   "SELECT id,lane,generation,action,before,after,imprint,previous_head,created "
+                   "FROM lane_event_v2 ORDER BY id")
+        db.execute("INSERT INTO lane SELECT * FROM lane_v2")
+        db.execute("DROP TABLE lane_event_v2")
+        db.execute("DROP TABLE lane_v2")
+        db.execute("COMMIT")
+        db.execute("DROP TABLE IF EXISTS lane_repair")
+        db.execute("DROP TABLE IF EXISTS control_schema")
+    finally:
+        db.close()
+
+
+def legacy_facts(state):
+    db = sqlite3.connect(state)
+    try:
+        return {
+            "tables": [row[0] for row in db.execute(
+                "SELECT name FROM sqlite_master WHERE type='table' ORDER BY name")],
+            "lanes": [dict(zip(("name", "generation", "head"), row)) for row in db.execute(
+                "SELECT name,generation,head FROM lane ORDER BY name")],
+            "events": [dict(zip(("id", "lane", "generation", "action", "previous_head"), row)) for row in db.execute(
+                "SELECT id,lane,generation,action,previous_head FROM lane_event ORDER BY id")],
+            "cross_lane_head": db.execute(
+                "SELECT count(*) FROM lane l JOIN lane_event e ON e.id=l.head WHERE e.lane<>l.name").fetchone()[0],
+        }
+    finally:
+        db.close()
+
+
+def upgrade_flow(state):
+    before = legacy_library(state)
+    old_ddl = [row[0] for row in sqlite3.connect(state).execute(
+        "SELECT sql FROM sqlite_master WHERE name IN ('lane','lane_event') ORDER BY name")]
+    control = Control(state)
+    attention = repair_attention(control)
+    store = Store(control)
+    # The upgraded library must serve the same facts it served before.
+    lane = lanes.history(store, "pilot")
+    downloaded = store.image(lane["lane"]["active"])
+    downloaded_source = store.image(lane["lane"]["origin"])
+    assert digest(downloaded_source) == before["source"]
+    assert lane["lane"]["generation"] == before["lanes"][0]["generation"] == 4
+    # The same candidate can be switched in once more, under the new schema.
+    switched = lanes.activate(store, "pilot", {"generation": 4, "imprint": before["sealed"]})
+    assert switched["generation"] == 5 and switched["active"] == before["candidate"]
+    # A hand-made cross-lane head must be refused by the library itself.
+    rejection = None
+    try:
+        with control.connection(write=True) as db:
+            db.execute("UPDATE lane SET head=(SELECT max(id) FROM lane_event WHERE lane='pilot') "
+                       "WHERE name='spare'")
+    except sqlite3.IntegrityError as exc:
+        rejection = str(exc)
+    ledger = [{"version": row["version"], "state": row["state"], "from": row["from_version"],
+               "note": row["note"]} for row in control.schema["ledger"]]
+    # Restart: reopen the library and read the same facts from a fresh process view.
+    reopened = Control(state)
+    restarted = lanes.history(Store(reopened), "pilot")
+    assert restarted["lane"]["generation"] == 5 and restarted["lane"]["active"] == before["candidate"]
+    assert digest(store.image(restarted["lane"]["active"])) == before["candidate"]
+    return {"before": before, "startup": control.schema, "attention": attention,
+            "ledger": ledger, "switched": {k: switched[k] for k in ("name", "generation", "active", "head")},
+            "restart": {"value": reopened.schema["state"], "lane": restarted["lane"],
+                        "events": len(restarted["events"]), "schema": restarted["schema"]["version"]},
+            "old_ddl": old_ddl, "cross_lane_rejected": rejection,
+            "after_events": [dict(zip(("id", "log_id", "lane", "generation", "action"), row))
+                             for row in sqlite3.connect(state).execute(
+                "SELECT id,log_id,lane,generation,action FROM lane_event ORDER BY id")]}
+
+
+FLOWS = {f.__name__: f for f in (register, catalog, freeze, impact, rehearse, compare, seal, download,
+                                  activate, rollback, history, workspace)}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("flow", choices=FLOWS)
+    parser.add_argument("flow", choices=[*FLOWS, "upgrade"])
     flow = parser.parse_args().flow
     with TemporaryDirectory(prefix="tenon-walkthrough-") as tmp:
         state = Path(tmp) / "control.sqlite"
-        with workbench(state) as base:
-            result = rollback(base) if flow == "history" else FLOWS[flow](base)
-        if flow == "history":
+        if flow == "upgrade":
+            result = upgrade_flow(state)
+        else:
             with workbench(state) as base:
-                result = history(base)
+                result = rollback(base) if flow == "history" else FLOWS[flow](base)
+            if flow == "history":
+                with workbench(state) as base:
+                    result = history(base)
     print(json.dumps(result, ensure_ascii=False, sort_keys=True))
 
 

@@ -1,4 +1,5 @@
 from . import blueprints, cartridges, imprints, lanes, rehearsal, receipts, sample_data
+from .control_schema import status as schema_status
 from .errors import DomainError, require
 from .shapes import object_fields
 from .wire import pretty
@@ -13,6 +14,8 @@ def get(store, parts, query):
     match parts:
         case ["workspace"]:
             return store.overview()
+        case ["schema"]:
+            return {**schema_status(store.control), "startup": getattr(store.control, "schema", None)}
         case ["cartridges", identity]:
             return store.cartridge(identity)
         case ["cartridges", identity, "rows", table]:
