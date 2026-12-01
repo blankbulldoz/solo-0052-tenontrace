@@ -32,6 +32,10 @@
       "command": "python3 -m examples.walkthrough rehearse"
     },
     {
+      "workflow_id": "decimal",
+      "command": "python3 -m examples.walkthrough decimal"
+    },
+    {
       "workflow_id": "compare",
       "command": "python3 -m examples.walkthrough compare"
     },
