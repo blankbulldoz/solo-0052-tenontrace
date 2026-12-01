@@ -1,5 +1,6 @@
-from . import blueprints, cartridges, imprints, lanes, rehearsal, receipts, sample_data
+from . import blueprints, cartridges, imprints, lanes, redactions, rehearsal, receipts, sample_data
 from .errors import DomainError, require
+from .records import identifier
 from .shapes import object_fields
 from .wire import pretty
 
@@ -28,6 +29,10 @@ def get(store, parts, query):
             return receipts.compare(left["receipt"], right["receipt"])
         case ["rehearsals", item]:
             return store.rehearsal(number(item))
+        case ["export-grants", item]:
+            return redactions.grant_view(store.export_grant(number(item)))
+        case ["export-issues", item]:
+            return redactions.issue_document(store, number(item))
         case ["imprints", item]:
             return imprints.view(store, number(item))
         case ["imprints", item, "image"]:
@@ -56,6 +61,10 @@ def post(store, parts, body, headers):
         case ["rehearsals", item, "seal"]:
             object_fields(body(), ())
             return imprints.seal(store, number(item))
+        case ["export-grants"]:
+            return create_grant(store, body())
+        case ["export-issues"]:
+            return create_issue(store, body())
         case ["lanes"]:
             return lanes.create(store, body())
         case ["lanes", lane, "activate"]:
@@ -68,3 +77,15 @@ def post(store, parts, body, headers):
 
 def download(store, identity):
     return identity, store.image(identity)
+
+
+def create_grant(store, payload):
+    object_fields(payload, ("redactions",))
+    scope = redactions.normalize_scope(payload)
+    return redactions.grant_view(store.add_export_grant(redactions.new_secret(), scope))
+
+
+def create_issue(store, payload):
+    object_fields(payload, ("grant", "left", "right"))
+    return redactions.issue(store, identifier(payload["grant"]),
+                            identifier(payload["left"]), identifier(payload["right"]))

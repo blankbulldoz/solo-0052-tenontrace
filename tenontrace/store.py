@@ -57,6 +57,28 @@ class Store:
                              (blueprint, candidate, encode(receipt)))
             return wanted(db, "SELECT * FROM rehearsal WHERE id=?", (cur.lastrowid,))
 
+    def add_export_grant(self, secret, scope):
+        with self.control.connection(write=True) as db:
+            cur = db.execute("INSERT INTO export_grant(secret,scope) VALUES (?,?)", (secret, encode(scope)))
+            return wanted(db, "SELECT * FROM export_grant WHERE id=?", (cur.lastrowid,))
+
+    def export_grant(self, identity):
+        with self.control.connection() as db:
+            return wanted(db, "SELECT * FROM export_grant WHERE id=?", (identifier(identity),))
+
+    def add_export_issue(self, grant, left, right, document):
+        with self.control.connection(write=True) as db:
+            cur = db.execute(
+                "INSERT INTO export_issue(grant_id,left_rehearsal,right_rehearsal,left_candidate,right_candidate,document)"
+                " VALUES (?,?,?,?,?,?)",
+                (grant["id"], left["id"], right["id"], left["receipt"]["candidate"],
+                 right["receipt"]["candidate"], encode(document)))
+            return wanted(db, "SELECT * FROM export_issue WHERE id=?", (cur.lastrowid,))
+
+    def export_issue(self, identity):
+        with self.control.connection() as db:
+            return wanted(db, "SELECT * FROM export_issue WHERE id=?", (identifier(identity),))
+
     def overview(self):
         with self.control.connection() as db:
             return {
@@ -72,4 +94,9 @@ class Store:
                 "imprints": [dict(r) for r in db.execute(
                     "SELECT id,rehearsal,checksum,created FROM imprint ORDER BY id DESC LIMIT ?", (MAX_LIST,))],
                 "lanes": [dict(r) for r in db.execute("SELECT * FROM lane ORDER BY name LIMIT ?", (MAX_LIST,))],
+                "export_grants": [dict(r) for r in db.execute(
+                    "SELECT id,scope,created FROM export_grant ORDER BY id DESC LIMIT ?", (MAX_LIST,))],
+                "export_issues": [dict(r) for r in db.execute(
+                    "SELECT id,grant_id,left_rehearsal,right_rehearsal,created FROM export_issue"
+                    " ORDER BY id DESC LIMIT ?", (MAX_LIST,))],
             }

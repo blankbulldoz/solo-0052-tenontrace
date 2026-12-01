@@ -48,3 +48,19 @@ CREATE TABLE IF NOT EXISTS lane_event (
     created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     UNIQUE (lane, generation)
 );
+CREATE TABLE IF NOT EXISTS export_grant (
+    id INTEGER PRIMARY KEY,
+    secret BLOB NOT NULL,
+    scope TEXT NOT NULL,
+    created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS export_issue (
+    id INTEGER PRIMARY KEY,
+    grant_id INTEGER NOT NULL REFERENCES export_grant(id),
+    left_rehearsal INTEGER NOT NULL REFERENCES rehearsal(id),
+    right_rehearsal INTEGER NOT NULL REFERENCES rehearsal(id),
+    left_candidate TEXT NOT NULL REFERENCES image(digest),
+    right_candidate TEXT NOT NULL REFERENCES image(digest),
+    document TEXT NOT NULL,
+    created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
