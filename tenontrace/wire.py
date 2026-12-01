@@ -42,3 +42,13 @@ def scalar(value):
 
 def row_key(row):
     return encode([scalar(value) for value in row])
+
+
+class FileDownload:
+    """可下载制品：文件名、媒体类型与字节在一处固定，页面与下载共用同一内容。"""
+
+    def __init__(self, filename, media, data, identity):
+        self.filename = filename
+        self.media = media
+        self.data = data
+        self.identity = identity

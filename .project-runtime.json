@@ -56,6 +56,14 @@
       "command": "python3 -m examples.walkthrough history"
     },
     {
+      "workflow_id": "projection",
+      "command": "python3 -m examples.walkthrough projection"
+    },
+    {
+      "workflow_id": "projection_restart",
+      "command": "python3 -m examples.walkthrough projection_restart"
+    },
+    {
       "workflow_id": "workspace",
       "command": "python3 -m examples.walkthrough workspace"
     }

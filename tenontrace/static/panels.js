@@ -1,11 +1,14 @@
-import {el, element, feedback, link, request} from './http.js';
+import {el, element, feedback, link, post, request} from './http.js';
 
 const states = {passed: '通过', blocked: '阻塞', added: '新增', removed: '移除', equal: '相同', changed: '有差异'};
 const types = {null: '空值', integer: '整数', real: '实数', text: '文本', blob: '二进制'};
+const outcomes = {kept: '保留原值', converted: '发生转换', literal: '字面值'};
+const kindName = kind => types[kind.toLowerCase()] || kind;
 
 export const statusName = value => states[value] || value;
 const short = string => string ? string.slice(0, 12) : '—';
 const meta = text => element('p', text, 'meta');
+const typed = ([kind, value]) => value == null ? types[kind] : `${types[kind]} · ${value.length > 60 ? `${value.slice(0, 60)}…` : value}`;
 
 export function grid(headers, rows) {
   const wrap = element('div', null, 'table-wrap');
@@ -91,9 +94,68 @@ export function receipt(entry, sealed) {
   if (passed) {
     area.append(meta(`候选 ${short(proof.candidate)}`), grid(['目标表', '行数', '内容指纹'],
       proof.tables.map(t => [t.table, t.rows, short(t.content_sha256)])));
+    projection(entry.id, area);
   } else {
     area.append(meta(proof.error.message), element('p', JSON.stringify(proof.error.details), 'code'));
   }
+}
+
+async function projection(id, area) {
+  let document;
+  try {
+    document = await request(`rehearsals/${id}/projection`);
+  } catch (error) {
+    feedback(error.message, true);
+    return;
+  }
+  const cover = document.coverage;
+  const box = element('div', null, 'evidence');
+  const ruleText = element('p',
+    `覆盖：${cover.composite_key_tables} 张复合键表 · 抽核 ${cover.selected_rows}/${cover.source_rows} 行 · `
+    + `空值 ${cover.null_cells} 格 · BLOB ${cover.blob_cells} 格 · 转换 ${cover.converted_cells} 格 · `
+    + `保留 ${cover.kept_cells} 格 · 字面值 ${cover.literal_cells} 格`, 'meta');
+  box.append(element('h3', '投影证据 · 原值到候选值'),
+    meta(document.selection), ruleText,
+    meta(`覆盖情形：${cover.cases.join('、')}`),
+    meta(`证据摘要 ${document.projection_sha256}`));
+  const download = link('下载投影证据 JSON', `/api/rehearsals/${id}/projection/download`);
+  const recheck = element('button', '独立复核选中的行', 'secondary');
+  const recheckResult = element('div', null, 'recheck');
+  recheck.addEventListener('click', async () => {
+    recheck.disabled = true;
+    try {
+      const result = await post(`rehearsals/${id}/projection/verify`);
+      recheckResult.replaceChildren(meta(
+        result.status === 'matched'
+          ? `复核一致：重开源库与候选库，逐格核对 ${result.checked_rows} 行 ${result.checked_cells} 个单元格，无差异。`
+          : `复核发现 ${result.mismatches.length} 处差异。`,
+      ), element('p', JSON.stringify(result.mismatches, null, 2), 'code'));
+      recheckResult.querySelector('.meta').classList.toggle('good', result.status === 'matched');
+      recheckResult.querySelector('.meta').classList.toggle('bad', result.status !== 'matched');
+    } catch (error) {
+      feedback(error.message, true);
+    } finally {
+      recheck.disabled = false;
+    }
+  });
+  const actions = element('div', null, 'actions');
+  actions.append(download, recheck);
+  box.append(actions, recheckResult);
+  for (const section of document.tables) {
+    box.append(meta(`${section.source} → ${section.target} · 复合键 ${section.source_key_columns.join(' / ')} · `
+      + `抽核 ${section.selected_rows}/${section.source_rows} 行`));
+    for (const row of section.rows) {
+      box.append(meta(`来源键 ${row.source_key.map(typed).join(' / ')}`),
+        grid(['目标列', '类型', '规则', '原值', '候选值', '结论'], row.cells.map(cell => [
+          cell.target, kindName(cell.kind),
+          'literal' in cell.rule ? `字面值 ${cell.rule.literal ?? '空值'}` : `${cell.rule.column} · ${cell.rule.cast}`,
+          cell.origin ? typed(cell.origin) : '—',
+          typed(cell.candidate),
+          outcomes[cell.outcome],
+        ])));
+    }
+  }
+  area.append(box);
 }
 
 export function comparison(result) {

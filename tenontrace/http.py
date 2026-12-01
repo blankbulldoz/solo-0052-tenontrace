@@ -6,7 +6,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 from . import api, pages
 from .bounds import IMAGE_BYTES, JSON_BYTES
 from .errors import DomainError, require
-from .wire import encode
+from .wire import FileDownload, encode
 
 
 def make_server(host, port, store, *, quiet=False):
@@ -86,6 +86,11 @@ def make_server(host, port, store, *, quiet=False):
                     self.send_bytes(200, data, "application/vnd.sqlite3", {
                         "Content-Disposition": f'attachment; filename="tenon-{identity[:16]}.sqlite"',
                         "ETag": f'"{identity}"',
+                    })
+                elif isinstance(result, FileDownload):
+                    self.send_bytes(200, result.data, result.media + "; charset=utf-8", {
+                        "Content-Disposition": f'attachment; filename="{result.filename}"',
+                        "ETag": f'"{result.identity}"',
                     })
                 else:
                     self.send_json(200, result)

@@ -1,7 +1,7 @@
-from . import blueprints, cartridges, imprints, lanes, rehearsal, receipts, sample_data
+from . import blueprints, cartridges, evidence, imprints, lanes, rehearsal, receipts, sample_data
 from .errors import DomainError, require
 from .shapes import object_fields
-from .wire import pretty
+from .wire import FileDownload, encode, pretty
 
 
 def number(part):
@@ -28,6 +28,12 @@ def get(store, parts, query):
             return receipts.compare(left["receipt"], right["receipt"])
         case ["rehearsals", item]:
             return store.rehearsal(number(item))
+        case ["rehearsals", item, "projection"]:
+            return store.projection(number(item))["document"]
+        case ["rehearsals", item, "projection", "download"]:
+            record = store.projection(number(item))
+            data = encode(record["document"]).encode()
+            return FileDownload(f"tenon-projection-{item}.json", "application/json", data, record["checksum"])
         case ["imprints", item]:
             return imprints.view(store, number(item))
         case ["imprints", item, "image"]:
@@ -53,6 +59,10 @@ def post(store, parts, body, headers):
         case ["blueprints", item, "rehearse"]:
             object_fields(body(), ())
             return rehearsal.execute(store, number(item))
+        case ["rehearsals", item, "projection", "verify"]:
+            object_fields(body(), ())
+            record = store.projection(number(item))
+            return evidence.verify(store, store.rehearsal(number(item)), record["document"])
         case ["rehearsals", item, "seal"]:
             object_fields(body(), ())
             return imprints.seal(store, number(item))

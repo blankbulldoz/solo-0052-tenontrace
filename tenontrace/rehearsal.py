@@ -1,5 +1,6 @@
 import sqlite3
 
+from . import evidence
 from .copy_rows import copy_table
 from .ddl import create_indexes, create_table
 from .engine import image_connection
@@ -14,7 +15,7 @@ def execute(store, blueprint):
     plan = entry["plan"]
     cartridge = store.cartridge(plan["source"])
     origins = {table["name"]: table for table in cartridge["catalog"]["tables"]}
-    evidence = []
+    evidence_rows = []
     stage = "open"
     try:
         with image_connection(store.image(plan["source"])) as source, image_connection() as target:
@@ -44,7 +45,10 @@ def execute(store, blueprint):
                 name = table["name"]
                 actual = readback(verified, table)
                 require(actual == expected[name], "readback", "重读数据与预期投影不符。", table=name)
-                evidence.append({"table": name, **actual, "schema_sha256": schema_digest(table)})
+                evidence_rows.append({"table": name, **actual, "schema_sha256": schema_digest(table)})
     except DomainError as exc:
-        return store.add_rehearsal(blueprint, receipt(plan, evidence, error={"stage": stage, **exc.payload()}), None)
-    return store.add_rehearsal(blueprint, receipt(plan, evidence, image=data), data)
+        return store.add_rehearsal(blueprint, receipt(plan, evidence_rows, error={"stage": stage, **exc.payload()}), None)
+    saved = store.add_rehearsal(blueprint, receipt(plan, evidence_rows, image=data), data)
+    document = evidence.build_document(store, saved, store.image(plan["source"]), data)
+    store.add_projection(saved["id"], document)
+    return saved

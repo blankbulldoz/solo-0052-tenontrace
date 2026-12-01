@@ -57,6 +57,17 @@ class Store:
                              (blueprint, candidate, encode(receipt)))
             return wanted(db, "SELECT * FROM rehearsal WHERE id=?", (cur.lastrowid,))
 
+    def add_projection(self, rehearsal, document):
+        checksum = document["projection_sha256"]
+        with self.control.connection(write=True) as db:
+            db.execute("INSERT OR IGNORE INTO projection(rehearsal,checksum,document) VALUES (?,?,?)",
+                       (rehearsal, checksum, encode(document)))
+            return wanted(db, "SELECT * FROM projection WHERE rehearsal=?", (rehearsal,))
+
+    def projection(self, rehearsal):
+        with self.control.connection() as db:
+            return wanted(db, "SELECT * FROM projection WHERE rehearsal=?", (identifier(rehearsal),))
+
     def overview(self):
         with self.control.connection() as db:
             return {
