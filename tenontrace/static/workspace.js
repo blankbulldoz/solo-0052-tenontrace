@@ -16,13 +16,34 @@ async function refresh() {
   options('compare-to', overview.rehearsals.filter(r => r.status === 'passed'), r => r.id, r => `凭证 ${r.id}`, '选择对照凭证');
   options('lane-select', overview.lanes, r => r.name, r => r.name, '选择通道');
   options('imprint-select', overview.imprints, r => r.id, r => `封存 ${r.id} · ${r.checksum.slice(0, 12)}`, '选择候选');
+  showBudget();
+}
+
+function showBudget() {
+  const current = overview && overview.budget;
+  el('budget-current').textContent = current
+    ? `当前版本 ${current.digest.slice(0, 12)} · 炉格 字段值 ${current.document.cell.field_values} / 关系行 ${current.document.cell.rows} · 整份计划 字段值 ${current.document.plan.field_values} / 关系行 ${current.document.plan.rows}`
+    : '未设定预算，损失仅核算不限制。';
+  if (current) {
+    el('budget-cell-fields').value = current.document.cell.field_values;
+    el('budget-cell-rows').value = current.document.cell.rows;
+    el('budget-plan-fields').value = current.document.plan.field_values;
+    el('budget-plan-rows').value = current.document.plan.rows;
+  }
+}
+
+async function approvePlan(id) {
+  await post(`blueprints/${id}/approve`);
+  await refresh();
+  await showPlan();
+  feedback('损失已确认，来源、方案或预算变化后须重新核对。');
 }
 
 async function showPlan({copy = false} = {}) {
   const id = el('plans').value;
   const plan = id ? await request(`blueprints/${id}`) : null;
   if (el('plans').value !== id) return;
-  impact(plan);
+  impact(plan, overview && overview.budget, {approve: approvePlan});
   if (copy && plan) {
     el('plan').value = plan.plan_text;
     el('source').value = plan.source;
@@ -55,6 +76,20 @@ action('example', 'click', async () => {
   el('plans').value = '';
   impact(null);
   feedback('锭样来源与计划草稿已载入。');
+});
+action('save-budget', 'submit', async () => {
+  const cap = id => {
+    const value = Number(el(id).value);
+    if (!Number.isInteger(value) || value < 0) throw new Error('预算上限须为非负整数。');
+    return value;
+  };
+  await post('budget', {
+    cell: {field_values: cap('budget-cell-fields'), rows: cap('budget-cell-rows')},
+    plan: {field_values: cap('budget-plan-fields'), rows: cap('budget-plan-rows')},
+  });
+  await refresh();
+  await showPlan();
+  feedback('损失预算已更新，未放行的凭证须按新版本重新演练。');
 });
 action('upload', 'submit', async () => {
   const file = el('snapshot').files[0];

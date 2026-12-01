@@ -29,6 +29,20 @@ CREATE TABLE IF NOT EXISTS imprint (
     certificate TEXT NOT NULL,
     created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+CREATE TABLE IF NOT EXISTS budget (
+    id INTEGER PRIMARY KEY,
+    digest TEXT NOT NULL,
+    document TEXT NOT NULL,
+    created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS approval (
+    blueprint INTEGER NOT NULL REFERENCES blueprint(id),
+    budget TEXT NOT NULL,
+    losses TEXT NOT NULL,
+    ledger TEXT NOT NULL,
+    created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (blueprint, budget)
+);
 CREATE TABLE IF NOT EXISTS lane (
     name TEXT PRIMARY KEY,
     origin TEXT NOT NULL REFERENCES cartridge(digest),

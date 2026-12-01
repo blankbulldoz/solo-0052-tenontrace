@@ -1,4 +1,4 @@
-from . import blueprints, cartridges, imprints, lanes, rehearsal, receipts, sample_data
+from . import blueprints, budgets, cartridges, imprints, lanes, rehearsal, receipts, sample_data
 from .errors import DomainError, require
 from .shapes import object_fields
 from .wire import pretty
@@ -21,7 +21,9 @@ def get(store, parts, query):
             return download(store, store.cartridge(identity)["digest"])
         case ["blueprints", item]:
             blueprint = store.blueprint(number(item))
-            return {**blueprint, "plan_text": pretty(blueprint["plan"])}
+            return {**blueprint, "plan_text": pretty(blueprint["plan"]), "approvals": store.approvals(blueprint["id"])}
+        case ["budget"]:
+            return {"budget": store.current_budget()}
         case ["rehearsals", "compare"]:
             left = store.rehearsal(number(query.get("left", [""])[0]))
             right = store.rehearsal(number(query.get("right", [""])[0]))
@@ -50,9 +52,14 @@ def post(store, parts, body, headers):
             return cartridges.register(store, headers.get("X-Tenon-Title", "SQLite 快照"), data)
         case ["blueprints"]:
             return blueprints.prepare(store, body())
+        case ["blueprints", item, "approve"]:
+            object_fields(body(), ())
+            return blueprints.approve(store, number(item))
         case ["blueprints", item, "rehearse"]:
             object_fields(body(), ())
             return rehearsal.execute(store, number(item))
+        case ["budget"]:
+            return budgets.set_budget(store, body())
         case ["rehearsals", item, "seal"]:
             object_fields(body(), ())
             return imprints.seal(store, number(item))

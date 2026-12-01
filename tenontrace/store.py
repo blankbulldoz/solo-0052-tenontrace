@@ -48,6 +48,34 @@ class Store:
         with self.control.connection() as db:
             return wanted(db, "SELECT * FROM rehearsal WHERE id=?", (identifier(identity),))
 
+    def current_budget(self):
+        with self.control.connection() as db:
+            row = db.execute("SELECT * FROM budget ORDER BY id DESC LIMIT 1").fetchone()
+        return None if row is None else record(row)
+
+    def set_budget(self, document):
+        with self.control.connection(write=True) as db:
+            cur = db.execute("INSERT INTO budget(digest,document) VALUES (?,?)",
+                             (digest(encode(document).encode()), encode(document)))
+            return wanted(db, "SELECT * FROM budget WHERE id=?", (cur.lastrowid,))
+
+    def add_approval(self, blueprint, budget, losses, ledger):
+        with self.control.connection(write=True) as db:
+            db.execute("INSERT OR IGNORE INTO approval(blueprint,budget,losses,ledger) VALUES (?,?,?,?)",
+                       (blueprint, budget, losses, encode(ledger)))
+            return wanted(db, "SELECT * FROM approval WHERE blueprint=? AND budget=?", (blueprint, budget))
+
+    def approved(self, blueprint, budget, losses):
+        with self.control.connection() as db:
+            row = db.execute("SELECT 1 AS ok FROM approval WHERE blueprint=? AND budget=? AND losses=?",
+                             (blueprint, budget, losses)).fetchone()
+        return row is not None
+
+    def approvals(self, blueprint):
+        with self.control.connection() as db:
+            return [record(row) for row in db.execute(
+                "SELECT * FROM approval WHERE blueprint=? ORDER BY rowid DESC LIMIT ?", (blueprint, MAX_LIST))]
+
     def add_rehearsal(self, blueprint, receipt, data):
         with self.control.connection(write=True) as db:
             candidate = receipt["candidate"]
@@ -59,7 +87,9 @@ class Store:
 
     def overview(self):
         with self.control.connection() as db:
+            budget = db.execute("SELECT * FROM budget ORDER BY id DESC LIMIT 1").fetchone()
             return {
+                "budget": None if budget is None else record(budget),
                 "cartridges": [dict(r) for r in db.execute(
                     "SELECT digest,title,created,json_extract(catalog,'$.total_rows') AS total_rows "
                     "FROM cartridge ORDER BY rowid DESC LIMIT ?", (MAX_LIST,))],

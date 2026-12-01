@@ -2,10 +2,12 @@ from .errors import require
 from .wire import digest, encode
 
 
-def receipt(plan, evidence, *, image=None, error=None):
+def receipt(plan, evidence, *, image=None, error=None, budget=None, losses=None):
     result = {"source": plan["source"], "plan_sha256": digest(encode(plan).encode()), "tables": evidence,
               "status": "blocked" if error is not None else "passed", "error": error,
-              "candidate": None if image is None else digest(image)}
+              "candidate": None if image is None else digest(image),
+              "budget": None if budget is None else {"digest": budget["digest"], "document": budget["document"]},
+              "losses": losses}
     return result
 
 

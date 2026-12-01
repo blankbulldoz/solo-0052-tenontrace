@@ -38,6 +38,17 @@
         <label for="plan">目标表、键与列投影（JSON）</label>
         <textarea id="plan" spellcheck="false" autocomplete="off" placeholder="载入锭样示例，或按项目说明填写目标结构。"></textarea>
         <div class="actions"><button id="register-plan">冻结计划</button><button id="run" class="secondary">运行演练</button></div>
+        <details id="budget-panel">
+          <summary>损失预算（炉格 / 整份计划两层）</summary>
+          <p id="budget-current" class="meta"></p>
+          <form id="save-budget" class="actions align-end">
+            <div><label for="budget-cell-fields">炉格字段值上限</label><input id="budget-cell-fields" type="number" min="0" step="1" required></div>
+            <div><label for="budget-cell-rows">炉格关系行上限</label><input id="budget-cell-rows" type="number" min="0" step="1" required></div>
+            <div><label for="budget-plan-fields">计划字段值上限</label><input id="budget-plan-fields" type="number" min="0" step="1" required></div>
+            <div><label for="budget-plan-rows">计划关系行上限</label><input id="budget-plan-rows" type="number" min="0" step="1" required></div>
+            <button>设定预算</button>
+          </form>
+        </details>
         <label for="plans">已冻结计划</label><select id="plans"></select>
         <div id="impact"></div>
       </section>

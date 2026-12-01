@@ -60,6 +60,9 @@ th, td { padding: .35rem .5rem; text-align: left; border-bottom: 1px solid var(-
 th { background: #e8eee7; white-space: nowrap; }
 code, .code { font-family: ui-monospace, monospace; overflow-wrap: anywhere; }
 .meta { font-size: .85rem; color: var(--muted); margin: .4rem 0; }
+#budget-panel { border: 1px solid var(--rule); border-radius: 6px; padding: .45rem .7rem; margin: .55rem 0; background: #f4f6f0; }
+#budget-panel summary { font-size: .88rem; }
+#save-budget > div { flex: 1 1 7.5rem; }
 #feedback { border-left: .25rem solid var(--accent); background: #e6eee6; padding: .65rem; overflow-wrap: anywhere; }
 #feedback.error { color: var(--error); background: #f4e7e1; border-color: var(--error); }
 .good { color: var(--accent); font-weight: 750; }

@@ -17,7 +17,13 @@
 
 使用已经独立导出的回滚日志格式文件，单份至多 8 MiB、24 张表、每表 32 列和总计 30,000 行。表与列使用小写 ASCII 标识符，每张表有显式且无空值的主键。允许普通索引、表达式索引和部分索引作为源目录事实。工作台拒绝视图、触发器、虚拟表、生成列和带 WAL 文件头的快照。单个参与投影或样本展示的文本或二进制值限 256 KiB。目标候选限 8 MiB。数据库操作有 SQLite 指令预算。
 
-计划 JSON 的 `source` 是当前来源摘要，`title` 是标题，`targets` 列出要重建的表，`omit` 显式列出要舍弃的源表。每个目标指定 `name`、`source`、`columns`、有序 `key`，可选 `indexes` 和 `foreign`。目标列指定 `name`、`kind`、`from` 和可选的 `required`。`kind` 支持 `INTEGER`、`REAL`、`TEXT`、`BLOB` 和 `ANY`。投影接受 `{"column":"源列","cast":"规则"}` 或 `{"literal":值}`。规则为 `keep`、`integer_text`、`text_integer`、`integer_real`。`text_integer` 只接受规范十进制写法，`integer_real` 要求可精确表示。键和必填列分别检查空值。外键按列顺序匹配目标主键或声明的唯一索引。目标表使用 STRICT 和 WITHOUT ROWID，缺省排序为 BINARY，缺省引用动作为 NO ACTION。计划只采用显式声明的目标约束。应用依赖的旧默认值、触发行为或引用动作需在外部另行评估。
+计划 JSON 的 `source` 是当前来源摘要，`title` 是标题，`targets` 列出要重建的表，`omit` 显式列出要舍弃的源表。每个目标指定 `name`、`source`、`columns`、有序 `key`，可选 `indexes`、`foreign` 和 `drop`。目标列指定 `name`、`kind`、`from` 和可选的 `required`。`kind` 支持 `INTEGER`、`REAL`、`TEXT`、`BLOB` 和 `ANY`。投影接受 `{"column":"源列","cast":"规则"}` 或 `{"literal":值}`。规则为 `keep`、`integer_text`、`text_integer`、`integer_real`。`text_integer` 只接受规范十进制写法，`integer_real` 要求可精确表示。键和必填列分别检查空值。外键按列顺序匹配目标主键或声明的唯一索引。目标表使用 STRICT 和 WITHOUT ROWID，缺省排序为 BINARY，缺省引用动作为 NO ACTION。计划只采用显式声明的目标约束。应用依赖的旧默认值、触发行为或引用动作需在外部另行评估。
+
+`drop` 列出显式放弃子行的规则：`{"column":"源列","null":true}` 或 `false` 按空值与否匹配，`{"column":"源列","equals":值}` 按字符串或数值匹配。同一子行被多条规则命中只放弃一次。放弃父表子行不会级联，引用完整性仍在演练中检查。
+
+## 损失预算与确认
+
+损失按字段值与关系行分别核算：未投影的源列按留存行中的非空值计字段值损失，`drop` 规则放弃的子行按来源主键去重后计关系行损失，舍弃表的损失全部并入关系行。`POST /api/budget` 设定两层预算，格式为 `{"cell":{"field_values":N,"rows":N},"plan":{"field_values":N,"rows":N}}`——炉格层限制每张源表的损失，整份计划层限制合计；未设定预算时只核算不限制。演练凭证记录同一版本的预算与损失证据，超额即阻塞并在凭证中指明所卡层级。含损失的计划须用 `POST /api/blueprints/{编号}/approve` 确认一次；确认绑定来源、方案与预算版本，任一变化须重新核对。封存要求凭证的预算版本与当前一致且损失已获确认，通道切换同样核对预算版本。
 
 ## 接口
 
@@ -25,7 +31,8 @@
 | --- | --- |
 | 工作区、样例 | `GET /api/workspace`，`POST /api/example` |
 | 上传、目录、样本、原始镜像 | `POST /api/cartridges`，`GET /api/cartridges/{摘要}` 及其 `/rows/{表名}` 和 `/image` |
-| 冻结、查询、演练 | `POST /api/blueprints`，`GET /api/blueprints/{编号}`，`POST /api/blueprints/{编号}/rehearse` |
+| 冻结、确认、查询、演练 | `POST /api/blueprints`，`POST /api/blueprints/{编号}/approve`，`GET /api/blueprints/{编号}`，`POST /api/blueprints/{编号}/rehearse` |
+| 损失预算 | `GET /api/budget`，`POST /api/budget` |
 | 凭证、对照、封存 | `GET /api/rehearsals/{编号}`，`GET /api/rehearsals/compare?left=1&right=2`，`POST /api/rehearsals/{编号}/seal` |
 | 封存凭证和候选下载 | `GET /api/imprints/{编号}` 及其 `/image` |
 | 通道、切换、回退 | `POST /api/lanes`，`GET /api/lanes/{名称}` 及其 `/image`，`POST /api/lanes/{名称}/activate` 或 `/rollback` |
@@ -34,4 +41,4 @@
 
 ## 复现与边界
 
-`python3 -m compileall -q tenontrace examples` 编译检查。运行 `python3 -m examples.walkthrough rehearse` 可观察通过结果、转换错误、目标唯一性冲突和实际外键失败。`python3 -m examples.walkthrough history` 驱动两次并发切换请求、回退并重启服务查看持久化履历。其他演示入口见 `.project-runtime.json`。这些操作都在临时控制库中运行。自动化测试套件延后。
+`python3 -m compileall -q tenontrace examples` 编译检查。运行 `python3 -m examples.walkthrough rehearse` 可观察通过结果、转换错误、目标唯一性冲突和实际外键失败。`python3 -m examples.walkthrough budget` 演示删备注与放弃子行两种方案的损失核算、两层预算超额阻塞和预算版本核对。`python3 -m examples.walkthrough history` 驱动两次并发切换请求、回退并重启服务查看持久化履历。其他演示入口见 `.project-runtime.json`。这些操作都在临时控制库中运行。自动化测试套件延后。

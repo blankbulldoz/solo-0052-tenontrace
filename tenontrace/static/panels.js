@@ -65,7 +65,7 @@ export async function catalog(identity) {
   el('cartridge-links').append(link('下载来源快照', `/api/cartridges/${identity}/image`), checksum);
 }
 
-export function impact(entry) {
+export function impact(entry, budget, handlers = {}) {
   el('impact').replaceChildren();
   el('plan-state').textContent = entry ? `计划 ${entry.id}` : '待登记';
   if (!entry) return;
@@ -77,6 +77,40 @@ export function impact(entry) {
       t.key_changes ? '变化' : '保持', t.casts.map(c => c.target).join('、') || '—',
     ])));
   if (facts.omitted.length) el('impact').append(meta(`舍弃表 ${facts.omitted.map(t => `${t.name}（${t.rows} 行）`).join('、')}`));
+  if (facts.losses) el('impact').append(lossesView(entry, facts.losses, budget, handlers));
+}
+
+const ruleText = rule => 'null' in rule ? `${rule.column} ${rule.null ? '为空' : '非空'}` : `${rule.column} = ${rule.equals}`;
+
+function lossesView(entry, losses, budget, handlers) {
+  const wrap = element('div');
+  wrap.append(element('h3', '损失核算'),
+    meta(`字段值损失 ${losses.totals.field_values} · 关系行损失 ${losses.totals.rows}` +
+      (budget ? ` · 预算版本 ${short(budget.digest)}` : ' · 未设定预算，仅核算不限制')),
+    grid(['来源 → 目标', '字段值损失', '关系行损失', '规则命中'], losses.cells.map(cell => [
+      cell.omitted ? `${cell.source}（舍弃）` : `${cell.source} → ${cell.target}`,
+      cell.field_values, cell.rows,
+      cell.rules.map(rule => `${ruleText(rule)}：${rule.hits}`).join('、') || '—',
+    ])));
+  if (budget) {
+    const caps = budget.document;
+    const over = [];
+    for (const cell of losses.cells) {
+      if (cell.field_values > caps.cell.field_values || cell.rows > caps.cell.rows) over.push(`炉格层 ${cell.source} 超额`);
+    }
+    if (losses.totals.field_values > caps.plan.field_values || losses.totals.rows > caps.plan.rows) over.push('整份计划层超额');
+    wrap.append(element('p', over.length ? over.join('；') : '两层预算内。', over.length ? 'bad' : 'good'));
+  }
+  if (losses.totals.field_values || losses.totals.rows) {
+    const version = budget ? budget.digest : '';
+    const confirmed = (entry.approvals || []).some(item => item.budget === version);
+    const button = element('button', confirmed ? '损失已确认' : '确认此计划的损失', confirmed ? 'secondary' : undefined);
+    button.type = 'button';
+    button.disabled = confirmed;
+    if (!confirmed) button.addEventListener('click', () => handlers.approve(entry.id));
+    wrap.append(element('p', confirmed ? `已按当前预算版本确认，来源、方案或预算变化后须重新核对。` : '含损失的计划须确认一次后才能封存。', 'meta'), button);
+  }
+  return wrap;
 }
 
 export function receipt(entry, sealed) {
@@ -88,6 +122,10 @@ export function receipt(entry, sealed) {
   const proof = entry.receipt;
   const passed = proof.status === 'passed';
   area.append(element('strong', passed ? '校验通过' : '演练阻塞', passed ? 'good' : 'bad'));
+  if (proof.losses) {
+    const version = proof.budget ? `预算版本 ${short(proof.budget.digest)}` : '未设定预算';
+    area.append(meta(`${version} · 字段值损失 ${proof.losses.totals.field_values} · 关系行损失 ${proof.losses.totals.rows}`));
+  }
   if (passed) {
     area.append(meta(`候选 ${short(proof.candidate)}`), grid(['目标表', '行数', '内容指纹'],
       proof.tables.map(t => [t.table, t.rows, short(t.content_sha256)])));

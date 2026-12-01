@@ -1,6 +1,7 @@
 import sqlite3
 
 from .ddl import insert_sql
+from .drops import matched
 from .errors import DomainError
 from .fingerprints import RowEvidence
 from .projection import projected
@@ -13,9 +14,12 @@ def copy_table(source, target, table, origin):
     keys = origin["primary_key"]
     key_positions = [columns.index(key) for key in keys]
     sql = insert_sql(table)
+    rules = table.get("drop", [])
     evidence = RowEvidence()
     for row in read_rows(source, table["source"], columns, keys):
         values = dict(zip(columns, row))
+        if any(matched(rule, values) for rule in rules):
+            continue
         try:
             product = []
             for field in table["columns"]:

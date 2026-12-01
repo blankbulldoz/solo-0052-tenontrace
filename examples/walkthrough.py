@@ -107,6 +107,88 @@ def impact(base):
     return {"projected": value["rows_copied"], "excluded": value["rows_omitted"]}
 
 
+BUDGET_DOC = {"cell": {"field_values": 4, "rows": 2}, "plan": {"field_values": 4, "rows": 3}}
+
+
+def trim_remarks(draft):
+    draft["title"] = "删备注完整搬行"
+    for index in (0, 2):
+        target = draft["targets"][index]
+        target["columns"] = [column for column in target["columns"] if column["name"] not in {"note", "memo"}]
+
+
+def abandon_rows(draft):
+    draft["title"] = "放弃空备注子行"
+    draft["targets"][1]["drop"] = [{"column": "coating", "null": True}]
+    draft["targets"][2]["drop"] = [{"column": "memo", "null": True}, {"column": "reading", "equals": 2}]
+
+
+def budget(base):
+    assert request(base, "/api/budget")["budget"] is None
+    posted = request(base, "/api/budget", BUDGET_DOC)
+    assert posted["document"] == BUDGET_DOC
+    assert request(base, "/api/budget")["budget"]["digest"] == posted["digest"]
+
+    # 方案一：删备注但完整搬行，只损失字段值
+    first = plan(base, trim_remarks)
+    assert first["impact"]["losses"]["totals"] == {"field_values": 4, "rows": 0}
+    run = request(base, f"/api/blueprints/{first['id']}/rehearse", {})
+    assert run["receipt"]["status"] == "passed" and run["receipt"]["budget"]["digest"] == posted["digest"]
+    denied = request(base, f"/api/rehearsals/{run['id']}/seal", {}, expected=400)
+    assert denied["error"]["code"] == "loss_approval"
+    approval = request(base, f"/api/blueprints/{first['id']}/approve", {})
+    assert approval["budget"] == posted["digest"]
+    sealed = request(base, f"/api/rehearsals/{run['id']}/seal", {})
+    assert sealed["certificate"]["budget"]["digest"] == posted["digest"]
+
+    # 方案二：明确放弃部分子行（空备注与空 BLOB），同一子行被多条规则命中只计一次
+    second = plan(base, abandon_rows)
+    cells = {cell["source"]: cell for cell in second["impact"]["losses"]["cells"]}
+    assert cells["assay"]["rows"] == 1 and [rule["hits"] for rule in cells["assay"]["rules"]] == [1, 1]
+    assert cells["ingot"]["rows"] == 2 and cells["ingot"]["field_values"] == 0
+    request(base, f"/api/blueprints/{second['id']}/approve", {})
+    run = request(base, f"/api/blueprints/{second['id']}/rehearse", {})
+    assert run["receipt"]["status"] == "passed"
+    assert [table["rows"] for table in run["receipt"]["tables"]] == [3, 2, 2]
+    request(base, f"/api/rehearsals/{run['id']}/seal", {})
+
+    # 整份计划层超额：子行放弃合计超出计划层上限
+    def abandon_more(draft):
+        abandon_rows(draft)
+        draft["title"] = "放弃更多子行"
+        draft["targets"][2]["drop"].append({"column": "memo", "equals": "留痕"})
+
+    third = plan(base, abandon_more)
+    error = request(base, f"/api/blueprints/{third['id']}/rehearse", {})["receipt"]["error"]
+    assert error["code"] == "loss_budget" and error["stage"] == "budget" and error["details"]["layer"] == "plan"
+
+    # 收紧炉格层后方案二卡在炉格层；旧版本预算的凭证不再放行
+    tighter = request(base, "/api/budget", {"cell": {"field_values": 4, "rows": 1},
+                                            "plan": {"field_values": 4, "rows": 3}})
+    error = request(base, f"/api/blueprints/{second['id']}/rehearse", {})["receipt"]["error"]
+    assert error["code"] == "loss_budget" and error["details"]["layer"] == "cell"
+    assert error["details"]["violations"][0]["table"] == "ingot"
+    stale = request(base, f"/api/rehearsals/{sealed['rehearsal']}/seal", {}, expected=409)
+    assert stale["error"]["code"] == "budget_version"
+
+    # 预算变化后重新核对：按新版本重批、重演并封存方案一
+    request(base, f"/api/blueprints/{first['id']}/approve", {})
+    rerun = request(base, f"/api/blueprints/{first['id']}/rehearse", {})
+    assert rerun["receipt"]["status"] == "passed" and rerun["receipt"]["budget"]["digest"] == tighter["digest"]
+    request(base, f"/api/rehearsals/{rerun['id']}/seal", {})
+
+    # 通道切换同样核对预算版本，恢复原版本后放行
+    lane = request(base, "/api/lanes", {"name": "pilot", "source": sealed["certificate"]["source"]})
+    path = f"/api/lanes/{lane['name']}/activate"
+    blocked = request(base, path, {"generation": 0, "imprint": sealed["id"]}, expected=409)
+    assert blocked["error"]["code"] == "budget_version"
+    restored = request(base, "/api/budget", BUDGET_DOC)
+    assert restored["digest"] == posted["digest"]
+    done = request(base, path, {"generation": 0, "imprint": sealed["id"]})
+    assert done["generation"] == 1 and done["active"] == sealed["checksum"]
+    return {"schemes": 2, "blocked_layers": ["plan", "cell"], "lane_generation": done["generation"]}
+
+
 def run(base, mutate=None):
     entry = plan(base, mutate)
     return request(base, f"/api/blueprints/{entry['id']}/rehearse", {})
@@ -235,16 +317,18 @@ def workspace(base):
     js = request(base, "/static/workspace.js", raw=True).decode()
     assert 'id="register-plan"' in page and "post('example')" in js
     before = request(base, "/api/workspace")
+    assert before.pop("budget") is None
     assert all(not records for records in before.values())
     exported, lane = open_lane(base)
     after = request(base, "/api/workspace")
+    assert after.pop("budget") is None
     assert {key: len(rows) for key, rows in after.items()} == {
         "cartridges": 1, "blueprints": 2, "rehearsals": 2, "imprints": 1, "lanes": 1,
     }
     return {"lists": list(after), "imprint": exported["id"], "lane": lane["name"]}
 
 
-FLOWS = {f.__name__: f for f in (register, catalog, freeze, impact, rehearse, compare, seal, download, activate, rollback, history, workspace)}
+FLOWS = {f.__name__: f for f in (register, catalog, freeze, impact, budget, rehearse, compare, seal, download, activate, rollback, history, workspace)}
 
 
 def main():

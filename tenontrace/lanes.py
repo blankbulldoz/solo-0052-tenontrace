@@ -38,6 +38,10 @@ def activate(store, lane, payload):
     object_fields(payload, ("generation", "imprint"))
     expected = generation(payload["generation"])
     imprint = view(store, identifier(payload["imprint"]))
+    stamped = imprint["certificate"].get("budget")
+    budget = store.current_budget()
+    if (stamped is None) != (budget is None) or (budget is not None and stamped["digest"] != budget["digest"]):
+        raise DomainError("budget_version", "封存凭证的预算版本与当前预算不一致，请按当前预算重新演练并封存。", status=409)
     candidate = imprint["checksum"]
     store.image(candidate)
     with store.control.connection(write=True) as db:
