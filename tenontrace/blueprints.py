@@ -1,8 +1,10 @@
 from .bounds import COLUMNS, TABLES
+from .engine import image_connection
 from .errors import require
 from .impact import changes
 from .names import label, name
-from .projection import KINDS, mapping_for, projected
+from .projection import KINDS, RECOVER_CAST, mapping_for, projected
+from .rows import read_rows
 from .shapes import array, boolean, choice, object_fields, unique_names
 from .target_keys import check_target_graph, keys_for
 
@@ -28,6 +30,14 @@ def target_for(raw, sources):
             "indexes": indexes, "foreign": foreign}
 
 
+def source_reader(db, sources):
+    def read(table):
+        origin = sources[table]
+        columns = [c["name"] for c in origin["columns"]]
+        return columns, read_rows(db, table, columns, origin["primary_key"])
+    return read
+
+
 def prepare(store, payload):
     object_fields(payload, ("source", "title", "targets"), ("omit",))
     source = store.cartridge(payload["source"])
@@ -41,4 +51,9 @@ def prepare(store, payload):
             "source_coverage", "每张源表须被投影一次或明确舍弃。", tables=sorted(by_name))
     check_target_graph(targets)
     plan = {"source": source["digest"], "title": label(payload["title"]), "targets": targets, "omit": omitted}
-    return store.add_blueprint(plan, changes(by_name, plan))
+    if any(f["from"].get("cast") == RECOVER_CAST for t in targets for f in t["columns"]):
+        with image_connection(store.image(source["digest"])) as db:
+            impact = changes(by_name, plan, source_reader(db, by_name))
+    else:
+        impact = changes(by_name, plan)
+    return store.add_blueprint(plan, impact)

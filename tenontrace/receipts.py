@@ -1,12 +1,21 @@
 from .errors import require
-from .wire import digest, encode
+from .wire import digest, encode, scalar
 
 
-def receipt(plan, evidence, *, image=None, error=None):
+def receipt(plan, evidence, *, image=None, error=None, companion=None):
     result = {"source": plan["source"], "plan_sha256": digest(encode(plan).encode()), "tables": evidence,
               "status": "blocked" if error is not None else "passed", "error": error,
-              "candidate": None if image is None else digest(image)}
+              "candidate": None if image is None else digest(image),
+              "companion": companion or []}
     return result
+
+
+def restore(companion, table, column, key, integer):
+    wanted = [scalar(value) for value in key]
+    for entry in companion:
+        if entry["table"] == table and entry["column"] == column and entry["key"] == wanted:
+            return entry["text"]
+    return str(integer)
 
 
 def compare(left, right):

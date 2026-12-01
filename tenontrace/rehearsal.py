@@ -23,9 +23,11 @@ def execute(store, blueprint):
                 stage = "schema"
                 create_table(target, table)
             expected = {}
+            companion = []
             for table in plan["targets"]:
                 stage = "copy"
-                expected[table["name"]] = copy_table(source, target, table, origins[table["source"]])
+                expected[table["name"]], found = copy_table(source, target, table, origins[table["source"]])
+                companion.extend(found)
                 require(expected[table["name"]]["rows"] == origins[table["source"]]["row_count"],
                         "source_rows", "来源行数与登记事实不符。")
             for table in plan["targets"]:
@@ -47,4 +49,4 @@ def execute(store, blueprint):
                 evidence.append({"table": name, **actual, "schema_sha256": schema_digest(table)})
     except DomainError as exc:
         return store.add_rehearsal(blueprint, receipt(plan, evidence, error={"stage": stage, **exc.payload()}), None)
-    return store.add_rehearsal(blueprint, receipt(plan, evidence, image=data), data)
+    return store.add_rehearsal(blueprint, receipt(plan, evidence, image=data, companion=companion), data)

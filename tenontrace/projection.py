@@ -8,8 +8,10 @@ from .shapes import choice, object_fields
 from .wire import scalar
 
 KINDS = {"INTEGER": int, "REAL": float, "TEXT": str, "BLOB": bytes, "ANY": object}
-CASTS = {"keep", "integer_text", "text_integer", "integer_real"}
+RECOVER_CAST = "text_integer_recover"
+CASTS = {"keep", "integer_text", "text_integer", "integer_real", RECOVER_CAST}
 CANONICAL_INTEGER = re.compile(r"0|-?[1-9][0-9]{0,18}")
+RELAXED_INTEGER = re.compile(r"[+-]?[0-9]{1,19}")
 
 
 def mapping_for(value, source_columns):
@@ -33,6 +35,11 @@ def converted(value, cast):
         return str(value)
     if cast == "text_integer":
         require(type(value) is str and CANONICAL_INTEGER.fullmatch(value), "cast_text", "文本不是规范十进制整数。")
+        number = int(value)
+        require(MIN_INTEGER <= number <= MAX_INTEGER, "cast_range", "转换结果超出整数范围。")
+        return number
+    if cast == RECOVER_CAST:
+        require(type(value) is str and RELAXED_INTEGER.fullmatch(value), "cast_text", "文本不是十进制整数。")
         number = int(value)
         require(MIN_INTEGER <= number <= MAX_INTEGER, "cast_range", "转换结果超出整数范围。")
         return number

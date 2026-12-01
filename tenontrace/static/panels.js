@@ -76,6 +76,11 @@ export function impact(entry) {
       `${t.source} → ${t.target}`, t.rows, t.dropped_columns.join('、') || '—',
       t.key_changes ? '变化' : '保持', t.casts.map(c => c.target).join('、') || '—',
     ])));
+  for (const t of facts.tables) {
+    for (const review of t.cast_review || []) {
+      el('impact').append(meta(`${t.target} · ${review.target}：${review.message}`));
+    }
+  }
   if (facts.omitted.length) el('impact').append(meta(`舍弃表 ${facts.omitted.map(t => `${t.name}（${t.rows} 行）`).join('、')}`));
 }
 
@@ -91,6 +96,9 @@ export function receipt(entry, sealed) {
   if (passed) {
     area.append(meta(`候选 ${short(proof.candidate)}`), grid(['目标表', '行数', '内容指纹'],
       proof.tables.map(t => [t.table, t.rows, short(t.content_sha256)])));
+    if (proof.companion && proof.companion.length) {
+      area.append(meta(`伴随材料 ${proof.companion.length} 条 · 可按目标键从凭证恢复原表示`));
+    }
   } else {
     area.append(meta(proof.error.message), element('p', JSON.stringify(proof.error.details), 'code'));
   }
