@@ -25,6 +25,7 @@
 | --- | --- |
 | 工作区、样例 | `GET /api/workspace`，`POST /api/example` |
 | 上传、目录、样本、原始镜像 | `POST /api/cartridges`，`GET /api/cartridges/{摘要}` 及其 `/rows/{表名}` 和 `/image` |
+| 交付批次历史、批次回看、镜像再登记 | `GET /api/deliveries`，`GET /api/deliveries/{编号}`，`POST /api/deliveries` |
 | 冻结、查询、演练 | `POST /api/blueprints`，`GET /api/blueprints/{编号}`，`POST /api/blueprints/{编号}/rehearse` |
 | 凭证、对照、封存 | `GET /api/rehearsals/{编号}`，`GET /api/rehearsals/compare?left=1&right=2`，`POST /api/rehearsals/{编号}/seal` |
 | 封存凭证和候选下载 | `GET /api/imprints/{编号}` 及其 `/image` |
@@ -32,6 +33,18 @@
 
 上传用 `application/vnd.sqlite3` 原始文件字节，其余写接口用 `application/json`。样例、演练和封存接受 `{}`。创建通道接收 `name` 和 `source`，切换接收 `generation` 和 `imprint`，回退接收 `generation`。通道代数冲突返回 409。演练阻塞也返回已保存的凭证，其 `receipt.status` 为 `blocked`，且 `candidate` 为空。历史、目录列表保留最近 100 条供工作台检索，记录编号及摘要的直接入口仍可访问。
 
+## 交付批次与来源历史
+
+供方每周送达的文件按字节做 SHA-256 去重：镜像（`image`/`cartridge`）保持内容寻址、不可变，每次送达另外登记一条 `delivery` 批次记录，保存标题、备注、登记时间和 `previous` 前驱批次。
+
+- 两次上传同字节文件：只产生一条镜像，但得到两个批次编号，批次的 `shared_count` 标明同镜像被共用的次数。
+- 结构不变、行变化：新字节产生新镜像和新批次，旧计划仍永久绑定原镜像摘要，冻结身份不受影响。
+- `POST /api/deliveries` 接收 `{"delivery": 编号, "note": 备注}`，把指定批次的冻结镜像作为一次新登记写入来源链，`previous` 指回原批次；字节与镜像不一致会被拒绝。
+- `GET /api/deliveries/{编号}` 返回该批次及其沿 `previous` 回溯的完整链路（`lineage.steps`），每一步标注是否与当前批次共用同一镜像；`GET /api/deliveries` 汇总全部批次并按镜像分组，便于识别哪些批次共用一份镜像。
+- `GET /api/cartridges/{摘要}` 附带该镜像的全部登记批次，`GET /api/blueprints/{编号}` 附带计划冻结来源的登记链。网页左侧「交付来源历史」与计划区「旧计划的冻结来源与登记链」都可点开任一批次回看它当时的前一批。
+
+上传请求头 `X-Tenon-Title`、`X-Tenon-Note` 仅接受 ASCII；中文备注请在登记后调用 `POST /api/deliveries` 补一条同镜像登记。`python3 -m examples.walkthrough lineage` 在临时控制库内依次演示同字节重传、行变化新镜像和旧批次重新登记，并核对镜像分组与前驱链路。旧控制库首次打开时会为已存在的来源自动补一条迁移登记。
+
 ## 复现与边界
 
-`python3 -m compileall -q tenontrace examples` 编译检查。运行 `python3 -m examples.walkthrough rehearse` 可观察通过结果、转换错误、目标唯一性冲突和实际外键失败。`python3 -m examples.walkthrough history` 驱动两次并发切换请求、回退并重启服务查看持久化履历。其他演示入口见 `.project-runtime.json`。这些操作都在临时控制库中运行。自动化测试套件延后。
+`python3 -m compileall -q tenontrace examples` 编译检查。运行 `python3 -m examples.walkthrough rehearse` 可观察通过结果、转换错误、目标唯一性冲突和实际外键失败。`python3 -m examples.walkthrough history` 驱动两次并发切换请求、回退并重启服务查看持久化履历。`python3 -m examples.walkthrough lineage` 复现同字节重传、行变更新镜像和旧批次重新登记的完整来源链。其他演示入口见 `.project-runtime.json`。这些操作都在临时控制库中运行。自动化测试套件延后。

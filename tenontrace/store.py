@@ -35,6 +35,42 @@ class Store:
             db.execute("INSERT OR IGNORE INTO cartridge(digest,title,catalog) VALUES (?,?,?)", (identity, title, encode(catalog)))
             return wanted(db, "SELECT * FROM cartridge WHERE digest=?", (identity,))
 
+    def deliveries(self):
+        with self.control.connection() as db:
+            return [dict(row) for row in db.execute(
+                "SELECT d.*, (SELECT count(*) FROM delivery s WHERE s.digest=d.digest) AS shared_count "
+                "FROM delivery d ORDER BY d.id DESC LIMIT ?", (MAX_LIST,))]
+
+    def delivery(self, identity):
+        with self.control.connection() as db:
+            return wanted(db, "SELECT * FROM delivery WHERE id=?", (identifier(identity),))
+
+    def add_delivery(self, identity, title, previous, note):
+        with self.control.connection(write=True) as db:
+            if previous is not None:
+                wanted(db, "SELECT id FROM delivery WHERE id=?", (identifier(previous),))
+            cur = db.execute("INSERT INTO delivery(digest,title,previous,note) VALUES (?,?,?,?)",
+                             (identity, title, previous, note))
+            return wanted(db, "SELECT * FROM delivery WHERE id=?", (cur.lastrowid,))
+
+    def deliveries_for_digest(self, identity):
+        with self.control.connection() as db:
+            return [dict(row) for row in db.execute(
+                "SELECT * FROM delivery WHERE digest=? ORDER BY id DESC LIMIT ?", (checksum(identity), MAX_LIST))]
+
+    def delivery_chain(self, identity):
+        chain = []
+        with self.control.connection() as db:
+            current = identifier(identity)
+            seen = set()
+            while current is not None and current not in seen and len(seen) < MAX_LIST:
+                seen.add(current)
+                row = wanted(db, "SELECT * FROM delivery WHERE id=?", (current,))
+                chain.append(dict(row))
+                current = row["previous"]
+        chain.reverse()
+        return chain
+
     def blueprint(self, identity):
         with self.control.connection() as db:
             return wanted(db, "SELECT * FROM blueprint WHERE id=?", (identifier(identity),))
@@ -60,9 +96,17 @@ class Store:
     def overview(self):
         with self.control.connection() as db:
             return {
+                "deliveries": [dict(r) for r in db.execute(
+                    "SELECT d.id,d.digest,d.title,d.previous,d.note,d.created,"
+                    "json_extract(c.catalog,'$.total_rows') AS total_rows,"
+                    "(SELECT count(*) FROM delivery s WHERE s.digest=d.digest) AS shared_count "
+                    "FROM delivery d JOIN cartridge c ON c.digest=d.digest "
+                    "ORDER BY d.id DESC LIMIT ?", (MAX_LIST,))],
                 "cartridges": [dict(r) for r in db.execute(
-                    "SELECT digest,title,created,json_extract(catalog,'$.total_rows') AS total_rows "
-                    "FROM cartridge ORDER BY rowid DESC LIMIT ?", (MAX_LIST,))],
+                    "SELECT c.digest,c.title,c.created,json_extract(c.catalog,'$.total_rows') AS total_rows,"
+                    "(SELECT count(*) FROM delivery d WHERE d.digest=c.digest) AS delivery_count,"
+                    "(SELECT max(d.id) FROM delivery d WHERE d.digest=c.digest) AS latest_delivery "
+                    "FROM cartridge c ORDER BY c.rowid DESC LIMIT ?", (MAX_LIST,))],
                 "blueprints": [dict(r) for r in db.execute(
                     "SELECT id,source,created,json_extract(plan,'$.title') AS title "
                     "FROM blueprint ORDER BY id DESC LIMIT ?", (MAX_LIST,))],

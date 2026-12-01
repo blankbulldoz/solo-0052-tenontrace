@@ -1,26 +1,16 @@
-from .catalog import catalog
+from . import deliveries
 from .engine import image_connection
 from .errors import require
-from .integrity import verify_integrity
-from .names import label
 from .rows import sample
-from .wire import digest
 
 
 def inspect_image(data):
-    with image_connection(data) as db:
-        facts = catalog(db)
-        verify_integrity(db)
-    return facts
+    return deliveries.inspect_image(data)
 
 
-def register(store, title, data):
-    title = label(title)
-    checksum = digest(data)
-    found = store.maybe_cartridge(checksum)
-    if found is not None:
-        return found
-    return store.add_cartridge(checksum, title, data, inspect_image(data))
+def register(store, title, data, previous=None, note=""):
+    """Backwards-compatible upload entry: always opens a delivery record."""
+    return deliveries.register(store, title, data, previous=previous, note=note)
 
 
 def preview(store, checksum, table):

@@ -47,4 +47,4 @@ def example_blueprint(source):
 
 def load_example(store):
     origin = register(store, "炉位与锭样快照", raw_example())
-    return {"cartridge": origin, "blueprint": example_blueprint(origin["digest"])}
+    return {**origin, "blueprint": example_blueprint(origin["digest"])}

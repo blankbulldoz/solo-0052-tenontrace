@@ -8,6 +8,14 @@ CREATE TABLE IF NOT EXISTS cartridge (
     catalog TEXT NOT NULL,
     created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+CREATE TABLE IF NOT EXISTS delivery (
+    id INTEGER PRIMARY KEY,
+    digest TEXT NOT NULL REFERENCES cartridge(digest),
+    title TEXT NOT NULL,
+    previous INTEGER REFERENCES delivery(id),
+    note TEXT NOT NULL DEFAULT '',
+    created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
 CREATE TABLE IF NOT EXISTS blueprint (
     id INTEGER PRIMARY KEY,
     source TEXT NOT NULL REFERENCES cartridge(digest),

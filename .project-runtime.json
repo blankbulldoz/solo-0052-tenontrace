@@ -16,6 +16,10 @@
       "command": "python3 -m examples.walkthrough register"
     },
     {
+      "workflow_id": "lineage",
+      "command": "python3 -m examples.walkthrough lineage"
+    },
+    {
       "workflow_id": "catalog",
       "command": "python3 -m examples.walkthrough catalog"
     },

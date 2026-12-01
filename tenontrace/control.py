@@ -12,6 +12,12 @@ class Control:
         with self.connection(initialize=True) as db:
             db.execute("PRAGMA journal_mode=WAL")
             db.executescript(Path(__file__).with_suffix(".sql").read_text())
+            db.execute(
+                "INSERT OR IGNORE INTO delivery(digest,title,note) "
+                "SELECT digest,title,'旧控制库迁移登记' FROM cartridge "
+                "WHERE digest NOT IN (SELECT digest FROM delivery)"
+            )
+            db.commit()
 
     @contextmanager
     def connection(self, *, write=False, initialize=False):

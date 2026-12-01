@@ -56,14 +56,85 @@ def register(base):
     result = request(base, "/api/cartridges", data)
     again = request(base, "/api/cartridges", data)
     rejected = request(base, "/api/cartridges", b"invalid", expected=400)
-    assert result == again and result["digest"] == digest(data)
+    assert result["digest"] == again["digest"] == digest(data)
+    assert result["delivery"]["id"] + 1 == again["delivery"]["id"]
+    assert again["lineage"]["steps"][-1]["delivery"] == again["delivery"]["id"]
     assert rejected["error"]["code"] == "sqlite_header"
-    return {"digest": result["digest"], "rows": result["catalog"]["total_rows"]}
+    return {"digest": result["digest"], "rows": result["catalog"]["total_rows"],
+            "deliveries": again["delivery"]["id"]}
+
+
+def _variant_image(serial, reading):
+    with image_connection() as db:
+        db.executescript('''
+            PRAGMA foreign_keys=ON;
+            CREATE TABLE furnace (cell TEXT, epoch INTEGER, note TEXT,
+                                  PRIMARY KEY (cell, epoch)) WITHOUT ROWID;
+            CREATE TABLE ingot (serial INTEGER PRIMARY KEY, cell TEXT, epoch INTEGER,
+                               mass_text TEXT, batch_ref TEXT, coating BLOB,
+                               FOREIGN KEY (cell, epoch) REFERENCES furnace(cell, epoch));
+            CREATE INDEX ingot_furnace ON ingot(cell, epoch);
+            CREATE TABLE assay (serial INTEGER, reading INTEGER, memo TEXT,
+                                PRIMARY KEY (serial, reading), FOREIGN KEY (serial) REFERENCES ingot(serial));
+            INSERT INTO furnace VALUES ('r04', 3, '返烧'), ('r04', 4, NULL), ('s12', 4, '窄槽');
+            INSERT INTO ingot VALUES (401, 'r04', 3, '1250', 'slate', x'00F3'),
+                                     (402, 'r04', 4, '1500', 'slate', NULL),
+                                     (403, 's12', 4, '990', 'opal', x'11'),
+                                     (404, NULL, 4, '100', NULL, NULL);
+            INSERT INTO assay VALUES (401, 1, '留痕'), (401, 2, NULL), (403, 1, '复测');
+        ''')
+        db.execute("UPDATE assay SET memo=? WHERE serial=? AND reading=?", ("周更复测", serial, reading))
+        return db.serialize()
+
+
+def lineage(base):
+    """Supplier weekly drops: repeat bytes, changed rows, then re-register an older batch."""
+    first = request(base, "/api/cartridges", raw_example())
+    first_id = first["delivery"]["id"]
+
+    repeat = request(base, "/api/cartridges", raw_example())
+    assert repeat["digest"] == first["digest"]
+    assert repeat["delivery"]["id"] == first_id + 1 and repeat["delivery"]["previous"] is None
+    assert repeat["shared_count"] == 2
+
+    changed = request(base, "/api/cartridges", _variant_image(403, 1))
+    assert changed["digest"] != first["digest"]
+    assert changed["lineage"]["steps"][-1]["same_image"]
+    changed_tables = {table["name"]: table for table in changed["catalog"]["tables"]}
+    assert changed_tables["assay"]["row_count"] == 3
+
+    repeat_rows = request(base, f"/api/cartridges/{changed['digest']}/rows/assay")
+    assert any(cell == ["text", "周更复测"] for row in repeat_rows["rows"] for cell in row)
+
+    re_done = request(base, "/api/deliveries",
+                      {"delivery": first_id, "title": "旧批次重新登记", "note": "审计回看"})
+    assert re_done["digest"] == first["digest"]
+    assert re_done["delivery"]["previous"] == first_id
+    chain = re_done["lineage"]["steps"]
+    assert [step["delivery"] for step in chain] == [first_id, re_done["delivery"]["id"]]
+    assert all(step["same_image"] for step in chain)
+    assert chain[0]["first"] and not chain[1]["first"]
+
+    ledger = request(base, "/api/deliveries")
+    groups = {group["digest"]: group for group in ledger["images"]}
+    assert groups[first["digest"]]["shared"] and groups[first["digest"]]["deliveries"] == [
+        first_id, first_id + 1, re_done["delivery"]["id"]]
+
+    detail = request(base, f"/api/deliveries/{re_done['delivery']['id']}")
+    prior = detail["lineage"]["steps"][0]
+    assert prior["delivery"] == first_id and prior["digest"] == first["digest"]
+
+    source = request(base, f"/api/cartridges/{first['digest']}")
+    assert {entry["id"] for entry in source["deliveries"]} == set(groups[first["digest"]]["deliveries"])
+    unknown = request(base, "/api/deliveries", {"delivery": 999999, "note": "x"}, expected=404)
+    assert unknown["error"]["code"] == "not_found"
+    return {"batches": [entry["id"] for entry in ledger["deliveries"]],
+            "shared_image": groups[first["digest"]]["deliveries"],
+            "previous_batch": prior}
 
 
 def catalog(base):
-    item = demo(base)["cartridge"]
-    source = item["digest"]
+    source = demo(base)["digest"]
     result = request(base, f"/api/cartridges/{source}")
     tables = {t["name"]: t for t in result["catalog"]["tables"]}
     preview = request(base, f"/api/cartridges/{source}/rows/ingot")
@@ -239,12 +310,16 @@ def workspace(base):
     exported, lane = open_lane(base)
     after = request(base, "/api/workspace")
     assert {key: len(rows) for key, rows in after.items()} == {
-        "cartridges": 1, "blueprints": 2, "rehearsals": 2, "imprints": 1, "lanes": 1,
+        "deliveries": 2, "cartridges": 1, "blueprints": 2, "rehearsals": 2, "imprints": 1, "lanes": 1,
     }
+    assert after["deliveries"][0]["digest"] == after["cartridges"][0]["digest"]
+    assert after["cartridges"][0]["delivery_count"] == 2
     return {"lists": list(after), "imprint": exported["id"], "lane": lane["name"]}
 
 
-FLOWS = {f.__name__: f for f in (register, catalog, freeze, impact, rehearse, compare, seal, download, activate, rollback, history, workspace)}
+FLOWS = {f.__name__: f for f in (
+    register, lineage, catalog, freeze, impact, rehearse, compare, seal, download,
+    activate, rollback, history, workspace)}
 
 
 def main():

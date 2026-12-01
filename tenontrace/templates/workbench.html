@@ -27,11 +27,16 @@
         <form id="upload" class="stack">
           <label for="snapshot">导入 SQLite 快照</label>
           <input id="snapshot" type="file" required accept=".sqlite,.sqlite3,.db,application/vnd.sqlite3">
+          <label for="delivery-note">交付批次备注（可选，登记后以同镜像补一条带备注的登记）</label>
+          <input id="delivery-note" type="text" maxlength="200" placeholder="例如：第 48 周供方交付">
           <button>登记快照</button>
         </form>
         <label for="source">当前来源</label><select id="source"></select>
         <div id="catalog" class="list"></div>
         <div id="cartridge-links" class="links"></div>
+        <h3 class="subhead">交付来源历史</h3>
+        <div id="delivery-history" class="list"></div>
+        <div id="delivery-detail" class="lineage"></div>
       </section>
       <section id="blueprints" class="panel editor" aria-labelledby="blueprint-title">
         <header><h2 id="blueprint-title">迁移计划</h2><span id="plan-state" class="count">待登记</span></header>
@@ -40,6 +45,7 @@
         <div class="actions"><button id="register-plan">冻结计划</button><button id="run" class="secondary">运行演练</button></div>
         <label for="plans">已冻结计划</label><select id="plans"></select>
         <div id="impact"></div>
+        <div id="plan-lineage" class="lineage"></div>
       </section>
       <section id="rehearsals" class="panel" aria-labelledby="rehearsal-title">
         <header><h2 id="rehearsal-title">演练与封存</h2></header>
