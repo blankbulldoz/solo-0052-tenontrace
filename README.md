@@ -35,3 +35,17 @@
 ## 复现与边界
 
 `python3 -m compileall -q tenontrace examples` 编译检查。运行 `python3 -m examples.walkthrough rehearse` 可观察通过结果、转换错误、目标唯一性冲突和实际外键失败。`python3 -m examples.walkthrough history` 驱动两次并发切换请求、回退并重启服务查看持久化履历。其他演示入口见 `.project-runtime.json`。这些操作都在临时控制库中运行。自动化测试套件延后。
+
+## 旧质检报表的兼容视图
+
+旧报表 SQL 不能改写，因此通过演练的 STRICT 候选在封存时自动附带与来源同列名、同列序的只读视图：每张投影后的来源表对应一个 `legacy_<旧表名>` 视图，值按投影逆规则还原（如 `mass_mg` 以 `CAST(... AS TEXT)` 还原为旧 `mass_text` 的 TEXT 存储类型）。视图在 SQLite 中天然只读，候选基表仍是 STRICT、WITHOUT ROWID，指纹与外键校验只针对基表。
+
+候选内另外持久化三张元数据表，脱离工作台也能用独立 SQLite 核对：
+
+| 表 | 内容 |
+| --- | --- |
+| `tenon_legacy_view` | 每个兼容视图的名称、来源表、目标表和实际建视图 SQL |
+| `tenon_legacy_gap` | 投影缺口台账：`blocked` 表示旧报表依赖的信息已永久丢失，`warning` 表示仅边界写法受限 |
+| `tenon_legacy_reconcile` | 两份旧报表在旧库与视图上的可运行性、行数、逐行匹配数与差异数 |
+
+`python3 -m examples.legacy_check` 在临时控制库端到端复现四类结论：忠实投影（合同 kept，空引用、缺失检测、TEXT/BLOB 存储类型逐行一致）、丢弃旧列（视图以 NULL 占位，旧报表 3 行出现差异）、整表舍弃（`legacy_assay` 缺失，左连接报表直接无法运行）、非规范整数文本（`text_integer` 在演练阶段阻塞，无候选产生）。加 `--out 目录` 可把来源、三个候选、原始/改写报表 SQL 与 `reconcile.json` 一并落盘。下载后的候选可用 `python3 -I examples/verify_download.py 候选.sqlite 来源.sqlite` 在不导入工作台代码的情况下重跑报表并验证视图只读。
