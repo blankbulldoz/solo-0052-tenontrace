@@ -1,0 +1,197 @@
+{
+  "omit": [],
+  "source": "c88b89d21046838b92ef379b4d1dfb3d6b6362932ab47e700b67eb02fda0c710",
+  "targets": [
+    {
+      "columns": [
+        {
+          "from": {
+            "cast": "keep",
+            "column": "cell"
+          },
+          "kind": "TEXT",
+          "name": "cell",
+          "required": false
+        },
+        {
+          "from": {
+            "cast": "keep",
+            "column": "epoch"
+          },
+          "kind": "INTEGER",
+          "name": "epoch",
+          "required": false
+        },
+        {
+          "from": {
+            "cast": "keep",
+            "column": "note"
+          },
+          "kind": "TEXT",
+          "name": "note",
+          "required": false
+        }
+      ],
+      "foreign": [],
+      "indexes": [
+        {
+          "columns": [
+            "epoch"
+          ],
+          "name": "heat_epoch",
+          "unique": false
+        }
+      ],
+      "key": [
+        "cell",
+        "epoch"
+      ],
+      "name": "heat_cell",
+      "source": "furnace"
+    },
+    {
+      "columns": [
+        {
+          "from": {
+            "cast": "keep",
+            "column": "serial"
+          },
+          "kind": "INTEGER",
+          "name": "serial",
+          "required": false
+        },
+        {
+          "from": {
+            "cast": "keep",
+            "column": "cell"
+          },
+          "kind": "TEXT",
+          "name": "cell",
+          "required": false
+        },
+        {
+          "from": {
+            "cast": "keep",
+            "column": "epoch"
+          },
+          "kind": "INTEGER",
+          "name": "epoch",
+          "required": false
+        },
+        {
+          "from": {
+            "cast": "text_integer",
+            "column": "mass_text"
+          },
+          "kind": "INTEGER",
+          "name": "mass_mg",
+          "required": false
+        },
+        {
+          "from": {
+            "cast": "keep",
+            "column": "batch_ref"
+          },
+          "kind": "TEXT",
+          "name": "batch_ref",
+          "required": false
+        },
+        {
+          "from": {
+            "cast": "keep",
+            "column": "coating"
+          },
+          "kind": "BLOB",
+          "name": "coating",
+          "required": false
+        },
+        {
+          "from": {
+            "literal": "mg"
+          },
+          "kind": "TEXT",
+          "name": "unit",
+          "required": false
+        }
+      ],
+      "foreign": [
+        {
+          "columns": [
+            "cell",
+            "epoch"
+          ],
+          "references": [
+            "cell",
+            "epoch"
+          ],
+          "table": "heat_cell"
+        }
+      ],
+      "indexes": [
+        {
+          "columns": [
+            "cell",
+            "epoch"
+          ],
+          "name": "piece_heat",
+          "unique": false
+        }
+      ],
+      "key": [
+        "serial"
+      ],
+      "name": "cast_piece",
+      "source": "ingot"
+    },
+    {
+      "columns": [
+        {
+          "from": {
+            "cast": "keep",
+            "column": "serial"
+          },
+          "kind": "INTEGER",
+          "name": "serial",
+          "required": false
+        },
+        {
+          "from": {
+            "cast": "keep",
+            "column": "reading"
+          },
+          "kind": "INTEGER",
+          "name": "reading",
+          "required": false
+        },
+        {
+          "from": {
+            "cast": "keep",
+            "column": "memo"
+          },
+          "kind": "TEXT",
+          "name": "memo",
+          "required": false
+        }
+      ],
+      "foreign": [
+        {
+          "columns": [
+            "serial"
+          ],
+          "references": [
+            "serial"
+          ],
+          "table": "cast_piece"
+        }
+      ],
+      "indexes": [],
+      "key": [
+        "serial",
+        "reading"
+      ],
+      "name": "assay_log",
+      "source": "assay"
+    }
+  ],
+  "title": "锭样库第二版"
+}

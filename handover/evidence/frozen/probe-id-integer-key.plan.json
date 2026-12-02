@@ -1,0 +1,63 @@
+{
+  "omit": [],
+  "source": "12293ca3c19365f11c3a7e52d182285d2480285aaaefe37ecd7c47c34621c877",
+  "targets": [
+    {
+      "columns": [
+        {
+          "from": {
+            "cast": "text_integer",
+            "column": "tag"
+          },
+          "kind": "INTEGER",
+          "name": "tag_id",
+          "required": false
+        },
+        {
+          "from": {
+            "cast": "keep",
+            "column": "tag"
+          },
+          "kind": "TEXT",
+          "name": "tag_text",
+          "required": false
+        },
+        {
+          "from": {
+            "cast": "keep",
+            "column": "tag_format"
+          },
+          "kind": "TEXT",
+          "name": "tag_format",
+          "required": false
+        },
+        {
+          "from": {
+            "cast": "keep",
+            "column": "recorded_by"
+          },
+          "kind": "TEXT",
+          "name": "recorded_by",
+          "required": false
+        },
+        {
+          "from": {
+            "cast": "keep",
+            "column": "note"
+          },
+          "kind": "TEXT",
+          "name": "note",
+          "required": false
+        }
+      ],
+      "foreign": [],
+      "indexes": [],
+      "key": [
+        "tag_id"
+      ],
+      "name": "piece_tag_int",
+      "source": "piece_tag"
+    }
+  ],
+  "title": "探针ID-integer-key·001与1按规范整数作主键（预期阻塞）"
+}

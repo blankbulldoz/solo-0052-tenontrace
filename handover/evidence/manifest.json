@@ -1,0 +1,223 @@
+{
+  "package": "tenontrace-handover-cast-sample",
+  "generated_at": "2026-12-02T06:52:31Z",
+  "command": "python3 handover/run_handover.py all",
+  "python": "3.11.2",
+  "sqlite_runtime": "3.40.1",
+  "state_db": "state/control.sqlite",
+  "snapshots": {
+    "cast_handover": {
+      "key": "cast_handover",
+      "file": "snapshots/cast_handover.sqlite",
+      "title": "铸样交接主现场快照（001与1）",
+      "bytes": 24576,
+      "sha256": "2aef8e3cec473c0f4c6ac19d2930cd34868c8e93b6ca6506ef2060a5214263be"
+    },
+    "id_crosswalk": {
+      "key": "id_crosswalk",
+      "file": "snapshots/id_crosswalk.sqlite",
+      "title": "铸样编号001与1标识现场",
+      "bytes": 8192,
+      "sha256": "12293ca3c19365f11c3a7e52d182285d2480285aaaefe37ecd7c47c34621c877"
+    },
+    "weight_edges": {
+      "key": "weight_edges",
+      "file": "snapshots/weight_writing_edges.sqlite",
+      "title": "旧重量文本写法边界现场",
+      "bytes": 8192,
+      "sha256": "d738ded796a6f109f1d7f7b5017abe64485c6f8b69f8a9686a3d12282481213c"
+    },
+    "baseline_example": {
+      "key": "baseline_example",
+      "file": "snapshots/baseline-example.sqlite",
+      "title": "内置锭样示例原始快照",
+      "bytes": 24576,
+      "sha256": "c88b89d21046838b92ef379b4d1dfb3d6b6362932ab47e700b67eb02fda0c710"
+    }
+  },
+  "runs": {
+    "baseline_example": {
+      "label": "baseline-example",
+      "blueprint_id": 1,
+      "rehearsal_id": 1,
+      "imprint_id": 1,
+      "status": "passed",
+      "error_code": null,
+      "candidate_sha256": "5e29ffadbadf9d6340730c7eca1e5c47fda9bd3e5f2fa000dce2987c440607a2",
+      "artifact": {
+        "file": "artifacts/baseline-example-candidate.sqlite",
+        "bytes": 24576,
+        "sha256": "5e29ffadbadf9d6340730c7eca1e5c47fda9bd3e5f2fa000dce2987c440607a2"
+      },
+      "table_rows": [
+        {
+          "table": "heat_cell",
+          "rows": 3,
+          "content_sha256": "f24ab5ef65973281a9a6f1d6c8169e31036302432f9e295755775e011202f675"
+        },
+        {
+          "table": "cast_piece",
+          "rows": 4,
+          "content_sha256": "55682f9b2d7cc1cd7aeab8d44c9e87e81c87ebc87f5258c5622be09ac82208e9"
+        },
+        {
+          "table": "assay_log",
+          "rows": 3,
+          "content_sha256": "d841d2875485b6cc5ba61425d4ed20606c5519f335f09910cdcbb9487b170764"
+        }
+      ]
+    },
+    "plan_a_text_preserve": {
+      "label": "plan-a",
+      "blueprint_id": 2,
+      "rehearsal_id": 2,
+      "imprint_id": 2,
+      "status": "passed",
+      "error_code": null,
+      "candidate_sha256": "edd66de96268017d98a2465c2a0a7f98011aeee87ba568b080c9e3a73a44c3d5",
+      "artifact": {
+        "file": "artifacts/plan-a-text-candidate.sqlite",
+        "bytes": 24576,
+        "sha256": "edd66de96268017d98a2465c2a0a7f98011aeee87ba568b080c9e3a73a44c3d5"
+      },
+      "table_rows": [
+        {
+          "table": "heat_cell",
+          "rows": 3,
+          "content_sha256": "f24ab5ef65973281a9a6f1d6c8169e31036302432f9e295755775e011202f675"
+        },
+        {
+          "table": "cast_piece",
+          "rows": 11,
+          "content_sha256": "b1e9c80ef9f28832bd27084b6a365ef72064e7cb0fda36ac9e39ea9f206e133f"
+        },
+        {
+          "table": "assay_log",
+          "rows": 5,
+          "content_sha256": "e206fb7979e8ef190fd3d72835d8b75653f885c85dca82567bc98d91b788a432"
+        }
+      ]
+    },
+    "plan_b_integer_only": {
+      "label": "plan-b",
+      "blueprint_id": 3,
+      "rehearsal_id": 3,
+      "imprint_id": 3,
+      "status": "passed",
+      "error_code": null,
+      "candidate_sha256": "63bb62c5574eadf9595e4c439b9180e502131449bce6a562e06ed35817785627",
+      "artifact": {
+        "file": "artifacts/plan-b-integer-candidate.sqlite",
+        "bytes": 24576,
+        "sha256": "63bb62c5574eadf9595e4c439b9180e502131449bce6a562e06ed35817785627"
+      },
+      "table_rows": [
+        {
+          "table": "heat_cell",
+          "rows": 3,
+          "content_sha256": "f24ab5ef65973281a9a6f1d6c8169e31036302432f9e295755775e011202f675"
+        },
+        {
+          "table": "cast_piece",
+          "rows": 11,
+          "content_sha256": "55576fce63e557f4530db76f7ca3020d3270b5866dac21942b591512d274bb9c"
+        },
+        {
+          "table": "assay_log",
+          "rows": 5,
+          "content_sha256": "e206fb7979e8ef190fd3d72835d8b75653f885c85dca82567bc98d91b788a432"
+        }
+      ]
+    },
+    "probe_id_keep": {
+      "label": "probe-id-keep",
+      "blueprint_id": 4,
+      "rehearsal_id": 4,
+      "imprint_id": 4,
+      "status": "passed",
+      "error_code": null,
+      "candidate_sha256": "e40c2bb9e9d37b5f969e19a5d90f8dac87dd072842d24671a013d6df30e1f6c6",
+      "artifact": {
+        "file": "artifacts/probe-id-keep-candidate.sqlite",
+        "bytes": 8192,
+        "sha256": "e40c2bb9e9d37b5f969e19a5d90f8dac87dd072842d24671a013d6df30e1f6c6"
+      },
+      "table_rows": [
+        {
+          "table": "piece_tag_keep",
+          "rows": 3,
+          "content_sha256": "f9c961d23b85927442d4c6c86b401baea0a2b8aa50f805df68f152dbfafa2216"
+        }
+      ]
+    },
+    "probe_id_integer_key": {
+      "label": "probe-id-integer-key",
+      "blueprint_id": 5,
+      "rehearsal_id": 5,
+      "imprint_id": null,
+      "status": "blocked",
+      "error_code": "cast_text",
+      "candidate_sha256": null,
+      "artifact": null,
+      "table_rows": []
+    },
+    "probe_weight_keep": {
+      "label": "probe-weight-keep",
+      "blueprint_id": 6,
+      "rehearsal_id": 6,
+      "imprint_id": 5,
+      "status": "passed",
+      "error_code": null,
+      "candidate_sha256": "eb22a3f288667d4465e74bc4c412a5ec8845bc0beb73f330b0d242c9ead10009",
+      "artifact": {
+        "file": "artifacts/probe-weight-keep-candidate.sqlite",
+        "bytes": 8192,
+        "sha256": "eb22a3f288667d4465e74bc4c412a5ec8845bc0beb73f330b0d242c9ead10009"
+      },
+      "table_rows": [
+        {
+          "table": "weight_writing_keep",
+          "rows": 6,
+          "content_sha256": "f59125ee4b2cd53de211feb219d14ac61879b3e84792730e61ef6cee91421688"
+        }
+      ]
+    },
+    "probe_weight_integer": {
+      "label": "probe-weight-integer",
+      "blueprint_id": 7,
+      "rehearsal_id": 7,
+      "imprint_id": null,
+      "status": "blocked",
+      "error_code": "cast_text",
+      "candidate_sha256": null,
+      "artifact": null,
+      "table_rows": []
+    }
+  },
+  "compare_plan_a_plan_b": "evidence/compare-plan-a-plan-b.json",
+  "evidence_files": [
+    "catalog-baseline_example.json",
+    "catalog-cast_handover.json",
+    "catalog-id_crosswalk.json",
+    "catalog-weight_edges.json",
+    "compare-plan-a-plan-b.json",
+    "id-001-vs-1-facts.json",
+    "id-normalize-collision.json",
+    "manifest.json",
+    "run-baseline-example.json",
+    "run-plan-a.json",
+    "run-plan-b.json",
+    "run-probe-id-integer-key.json",
+    "run-probe-id-keep.json",
+    "run-probe-weight-integer.json",
+    "run-probe-weight-keep.json",
+    "verification-report.json"
+  ],
+  "key_numbers": {
+    "baseline_example_sum_mass_mg": 3840,
+    "field_plan_b_sum_mass_mg": 8240,
+    "field_cast_rows": 11,
+    "pair_001_and_1_attribute_signature_equal": true,
+    "naive_normalization_collision": true
+  }
+}

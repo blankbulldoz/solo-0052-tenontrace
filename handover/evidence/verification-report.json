@@ -1,0 +1,517 @@
+{
+  "ok": true,
+  "total": 37,
+  "passed": 37,
+  "failed": 0,
+  "checks": [
+    {
+      "id": "manifest_exists",
+      "desc": "evidence/manifest.json 存在",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "id": "snapshot-digest-cast_handover",
+      "desc": "快照 snapshots/cast_handover.sqlite 存在且 SHA-256 与清单一致",
+      "ok": true,
+      "detail": {
+        "expected": "2aef8e3cec473c0f4c6ac19d2930cd34868c8e93b6ca6506ef2060a5214263be",
+        "actual": "2aef8e3cec473c0f4c6ac19d2930cd34868c8e93b6ca6506ef2060a5214263be"
+      }
+    },
+    {
+      "id": "snapshot-digest-id_crosswalk",
+      "desc": "快照 snapshots/id_crosswalk.sqlite 存在且 SHA-256 与清单一致",
+      "ok": true,
+      "detail": {
+        "expected": "12293ca3c19365f11c3a7e52d182285d2480285aaaefe37ecd7c47c34621c877",
+        "actual": "12293ca3c19365f11c3a7e52d182285d2480285aaaefe37ecd7c47c34621c877"
+      }
+    },
+    {
+      "id": "snapshot-digest-weight_edges",
+      "desc": "快照 snapshots/weight_writing_edges.sqlite 存在且 SHA-256 与清单一致",
+      "ok": true,
+      "detail": {
+        "expected": "d738ded796a6f109f1d7f7b5017abe64485c6f8b69f8a9686a3d12282481213c",
+        "actual": "d738ded796a6f109f1d7f7b5017abe64485c6f8b69f8a9686a3d12282481213c"
+      }
+    },
+    {
+      "id": "snapshot-digest-baseline_example",
+      "desc": "快照 snapshots/baseline-example.sqlite 存在且 SHA-256 与清单一致",
+      "ok": true,
+      "detail": {
+        "expected": "c88b89d21046838b92ef379b4d1dfb3d6b6362932ab47e700b67eb02fda0c710",
+        "actual": "c88b89d21046838b92ef379b4d1dfb3d6b6362932ab47e700b67eb02fda0c710"
+      }
+    },
+    {
+      "id": "bundle-baseline-example",
+      "desc": "凭证包 run-baseline-example.json 可解析",
+      "ok": true,
+      "detail": {
+        "status": "passed"
+      }
+    },
+    {
+      "id": "bundle-plan-a",
+      "desc": "凭证包 run-plan-a.json 可解析",
+      "ok": true,
+      "detail": {
+        "status": "passed"
+      }
+    },
+    {
+      "id": "bundle-plan-b",
+      "desc": "凭证包 run-plan-b.json 可解析",
+      "ok": true,
+      "detail": {
+        "status": "passed"
+      }
+    },
+    {
+      "id": "bundle-probe-id-keep",
+      "desc": "凭证包 run-probe-id-keep.json 可解析",
+      "ok": true,
+      "detail": {
+        "status": "passed"
+      }
+    },
+    {
+      "id": "bundle-probe-id-integer-key",
+      "desc": "凭证包 run-probe-id-integer-key.json 可解析",
+      "ok": true,
+      "detail": {
+        "status": "blocked"
+      }
+    },
+    {
+      "id": "bundle-probe-weight-keep",
+      "desc": "凭证包 run-probe-weight-keep.json 可解析",
+      "ok": true,
+      "detail": {
+        "status": "passed"
+      }
+    },
+    {
+      "id": "bundle-probe-weight-integer",
+      "desc": "凭证包 run-probe-weight-integer.json 可解析",
+      "ok": true,
+      "detail": {
+        "status": "blocked"
+      }
+    },
+    {
+      "id": "artifact-digest-baseline-example",
+      "desc": "baseline-example 候选库字节 SHA-256 等于凭证 candidate 与封存摘要",
+      "ok": true,
+      "detail": {
+        "receipt_candidate": "5e29ffadbadf9d6340730c7eca1e5c47fda9bd3e5f2fa000dce2987c440607a2",
+        "file_sha": "5e29ffadbadf9d6340730c7eca1e5c47fda9bd3e5f2fa000dce2987c440607a2"
+      }
+    },
+    {
+      "id": "artifact-digest-plan-a",
+      "desc": "plan-a 候选库字节 SHA-256 等于凭证 candidate 与封存摘要",
+      "ok": true,
+      "detail": {
+        "receipt_candidate": "edd66de96268017d98a2465c2a0a7f98011aeee87ba568b080c9e3a73a44c3d5",
+        "file_sha": "edd66de96268017d98a2465c2a0a7f98011aeee87ba568b080c9e3a73a44c3d5"
+      }
+    },
+    {
+      "id": "artifact-digest-plan-b",
+      "desc": "plan-b 候选库字节 SHA-256 等于凭证 candidate 与封存摘要",
+      "ok": true,
+      "detail": {
+        "receipt_candidate": "63bb62c5574eadf9595e4c439b9180e502131449bce6a562e06ed35817785627",
+        "file_sha": "63bb62c5574eadf9595e4c439b9180e502131449bce6a562e06ed35817785627"
+      }
+    },
+    {
+      "id": "artifact-digest-probe-id-keep",
+      "desc": "probe-id-keep 候选库字节 SHA-256 等于凭证 candidate 与封存摘要",
+      "ok": true,
+      "detail": {
+        "receipt_candidate": "e40c2bb9e9d37b5f969e19a5d90f8dac87dd072842d24671a013d6df30e1f6c6",
+        "file_sha": "e40c2bb9e9d37b5f969e19a5d90f8dac87dd072842d24671a013d6df30e1f6c6"
+      }
+    },
+    {
+      "id": "artifact-digest-probe-weight-keep",
+      "desc": "probe-weight-keep 候选库字节 SHA-256 等于凭证 candidate 与封存摘要",
+      "ok": true,
+      "detail": {
+        "receipt_candidate": "eb22a3f288667d4465e74bc4c412a5ec8845bc0beb73f330b0d242c9ead10009",
+        "file_sha": "eb22a3f288667d4465e74bc4c412a5ec8845bc0beb73f330b0d242c9ead10009"
+      }
+    },
+    {
+      "id": "baseline-3840",
+      "desc": "基线示例候选 cast_piece.mass_mg 合计 = 3840",
+      "ok": true,
+      "detail": {
+        "sum_mass_mg": 3840,
+        "integrity": [
+          "ok"
+        ],
+        "fk_violations": [],
+        "columns": [
+          "batch_ref",
+          "cell",
+          "coating",
+          "epoch",
+          "mass_mg",
+          "serial",
+          "unit"
+        ]
+      }
+    },
+    {
+      "id": "baseline-source-text",
+      "desc": "基线源 ingot(serial=401).mass_text 仍为原文 '1250'",
+      "ok": true,
+      "detail": {
+        "mass_text": "1250"
+      }
+    },
+    {
+      "id": "baseline-bundle-query",
+      "desc": "基线凭证包记录的合计查询为 3840",
+      "ok": true,
+      "detail": {
+        "sum_mass_mg": 3840,
+        "fk_check": [],
+        "source_mass_text_401": "1250"
+      }
+    },
+    {
+      "id": "baseline-rowcounts",
+      "desc": "基线凭证行数 heat_cell=3 cast_piece=4 assay_log=3",
+      "ok": true,
+      "detail": {
+        "heat_cell": 3,
+        "cast_piece": 4,
+        "assay_log": 3
+      }
+    },
+    {
+      "id": "plan-a-text-contract",
+      "desc": "方案甲：重量列为 TEXT 且与源 mass_text 逐行 IS 相等（含 NULL）",
+      "ok": true,
+      "detail": {
+        "rows": 11,
+        "text_mismatches": 0,
+        "integrity": {
+          "integrity": [
+            "ok"
+          ],
+          "fk_violations": []
+        }
+      }
+    },
+    {
+      "id": "plan-a-001-vs-1",
+      "desc": "方案甲候选中 '001' 与 '1' 均为 TEXT 主键且展示文本各自保留",
+      "ok": true,
+      "detail": {
+        "pair": [
+          {
+            "piece_no": "001",
+            "tc": "text",
+            "mass_text": "1250",
+            "weight_basis": "old_display_text"
+          },
+          {
+            "piece_no": "1",
+            "tc": "text",
+            "mass_text": "1250",
+            "weight_basis": "old_display_text"
+          }
+        ]
+      }
+    },
+    {
+      "id": "plan-a-receipt-passed",
+      "desc": "方案甲凭证 status=passed 且行数 3/11/5",
+      "ok": true,
+      "detail": {
+        "status": "passed",
+        "rows": {
+          "heat_cell": 3,
+          "cast_piece": 11,
+          "assay_log": 5
+        }
+      }
+    },
+    {
+      "id": "plan-b-integer-contract",
+      "desc": "方案乙：mass_mg 全为 INTEGER、合计 8240、10 个非空、'010' 为空、值与规范文本一致",
+      "ok": true,
+      "detail": {
+        "sum": 8240,
+        "nonnull": 10,
+        "bad_type": 0,
+        "null_010": null,
+        "bad_value": 0,
+        "tag_gap": 0,
+        "integrity": {
+          "integrity": [
+            "ok"
+          ],
+          "fk_violations": []
+        }
+      }
+    },
+    {
+      "id": "plan-b-id-unchanged",
+      "desc": "方案乙只改重量契约：piece_no 仍是 TEXT，'001' 与 '1' 保持两个标识",
+      "ok": true,
+      "detail": {
+        "pair": [
+          {
+            "piece_no": "001",
+            "id_type": "text"
+          },
+          {
+            "piece_no": "1",
+            "id_type": "text"
+          }
+        ]
+      }
+    },
+    {
+      "id": "plan-b-receipt-passed",
+      "desc": "方案乙凭证 status=passed 且行数 3/11/5",
+      "ok": true,
+      "detail": {
+        "status": "passed",
+        "rows": {
+          "heat_cell": 3,
+          "cast_piece": 11,
+          "assay_log": 5
+        }
+      }
+    },
+    {
+      "id": "compare-ab",
+      "desc": "对照结果：heat_cell=equal、assay_log=equal、cast_piece=changed，同来源不同字节",
+      "ok": true,
+      "detail": {
+        "states": {
+          "assay_log": "equal",
+          "cast_piece": "changed",
+          "heat_cell": "equal"
+        },
+        "same_source": true,
+        "same_bytes": false
+      }
+    },
+    {
+      "id": "probe-id-keep",
+      "desc": "标识 keep 探针通过且 '001'/'1'/'002' 三个 TEXT 键并存",
+      "ok": true,
+      "detail": {
+        "rows": [
+          {
+            "tag": "001",
+            "tc": "text"
+          },
+          {
+            "tag": "002",
+            "tc": "text"
+          },
+          {
+            "tag": "1",
+            "tc": "text"
+          }
+        ]
+      }
+    },
+    {
+      "id": "probe-id-integer-blocked",
+      "desc": "标识整数主键探针被 cast_text 阻塞，定位到目标列 tag_id 与来源键 ['text','001']",
+      "ok": true,
+      "detail": {
+        "error": {
+          "code": "cast_text",
+          "details": {
+            "column": "tag_id",
+            "source": "piece_tag",
+            "source_key": [
+              [
+                "text",
+                "001"
+              ]
+            ],
+            "target": "piece_tag_int"
+          },
+          "message": "文本不是规范十进制整数。",
+          "stage": "copy"
+        }
+      }
+    },
+    {
+      "id": "probe-weight-keep",
+      "desc": "重量原样探针保留全部六种写法（含空格/逗号/中文/NULL）",
+      "ok": true,
+      "detail": {
+        "rows": {
+          "W-DEC": [
+            "1250.0",
+            "text"
+          ],
+          "W-NUL": [
+            null,
+            "null"
+          ],
+          "W-OK": [
+            "1250",
+            "text"
+          ],
+          "W-SEP": [
+            "1,500",
+            "text"
+          ],
+          "W-SPC": [
+            " 990 ",
+            "text"
+          ],
+          "W-TXT": [
+            "待定",
+            "text"
+          ]
+        }
+      }
+    },
+    {
+      "id": "probe-weight-integer-blocked",
+      "desc": "重量整数探针在首个非规范行 W-DEC('1250.0') 被 cast_text 阻塞，定位 mass_mg",
+      "ok": true,
+      "detail": {
+        "error": {
+          "code": "cast_text",
+          "details": {
+            "column": "mass_mg",
+            "source": "weight_writing",
+            "source_key": [
+              [
+                "text",
+                "W-DEC"
+              ]
+            ],
+            "target": "weight_writing_int"
+          },
+          "message": "文本不是规范十进制整数。",
+          "stage": "copy"
+        }
+      }
+    },
+    {
+      "id": "id-facts-byte-level",
+      "desc": "事实文件记录 '001'≠'1'（默认/BINARY 比较均为假）且各一行",
+      "ok": true,
+      "detail": {
+        "eq_default": 0,
+        "is_distinct": 0,
+        "lt_default_collation": 1,
+        "eq_binary": 0,
+        "count_001": 1,
+        "count_1": 1,
+        "distinct_tags": 11,
+        "cast_rows": 11
+      }
+    },
+    {
+      "id": "id-facts-projection-rules",
+      "desc": "规则回放：keep 保留 '001'；text_integer 下 '1'→1、'001' 报 cast_text",
+      "ok": true,
+      "detail": {
+        "keep": {
+          "001": {
+            "ok": true,
+            "value": "001"
+          },
+          "1": {
+            "ok": true,
+            "value": "1"
+          }
+        },
+        "text_integer": {
+          "001": {
+            "ok": false,
+            "error_code": "cast_text",
+            "message": "文本不是规范十进制整数。",
+            "details": {}
+          },
+          "1": {
+            "ok": true,
+            "value": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "id-facts-coincidence",
+      "desc": "事实文件确认两行除编号/班组外属性签名相同（疑似同一铸样）",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "id": "id-naive-collision",
+      "desc": "朴素 int 归一使 '001' 与 '1' 竞争同一 INTEGER 主键并触发唯一约束冲突",
+      "ok": true,
+      "detail": {
+        "generated_at": "2026-12-02T06:52:31Z",
+        "branch": "若业务确认 '001' 与 '1' 是同一铸样并要求按数值作为核对标识",
+        "method": "对文本编号做 int(tag) 朴素归一后写入 INTEGER PRIMARY KEY 目标",
+        "attempts": [
+          {
+            "tag": "001",
+            "normalized_id": 1,
+            "inserted": true
+          },
+          {
+            "tag": "1",
+            "normalized_id": 1,
+            "inserted": false,
+            "error_type": "IntegrityError",
+            "sqlite_message": "UNIQUE constraint failed: normalized_piece.piece_id",
+            "sqlite_errorcode": 1555
+          },
+          {
+            "tag": "002",
+            "normalized_id": 2,
+            "inserted": true
+          }
+        ],
+        "rows_that_loaded": [
+          [
+            1,
+            "001"
+          ],
+          [
+            2,
+            "002"
+          ]
+        ],
+        "mechanical_result": "001 与 1 都归一为 1，第二条插入触发 UNIQUE/PRIMARY KEY 冲突；因此归一不能只靠投影规则，必须先有业务批准的编号对照表/合并清洗。"
+      }
+    },
+    {
+      "id": "control-db-history",
+      "desc": "交接控制库保留 4 登记/7 计划/7 演练/5 封存基线，且清单记录可按编号读回",
+      "ok": true,
+      "detail": {
+        "counts": {
+          "cartridge": 4,
+          "blueprint": 7,
+          "rehearsal": 7,
+          "imprint": 5
+        },
+        "missing": []
+      }
+    }
+  ]
+}

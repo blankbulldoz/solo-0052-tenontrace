@@ -35,3 +35,7 @@
 ## 复现与边界
 
 `python3 -m compileall -q tenontrace examples` 编译检查。运行 `python3 -m examples.walkthrough rehearse` 可观察通过结果、转换错误、目标唯一性冲突和实际外键失败。`python3 -m examples.walkthrough history` 驱动两次并发切换请求、回退并重启服务查看持久化履历。其他演示入口见 `.project-runtime.json`。这些操作都在临时控制库中运行。自动化测试套件延后。
+
+## 铸样迁移交接件
+
+面向另一个班组的铸样迁移接手包在 [`handover/`](handover/README.md)：以本仓库锭样示例方案为基线，把「旧重量显示保留原文本」「新库重量只能是整数」两条口径落成两份各自可运行的计划（`handover/plans/plan-a-text-preserve.json`、`handover/plans/plan-b-integer-only.json`），并含 `001` 与 `1` 标识现场的字节级取证、整数键阻塞与朴素归一冲突复现、37 项独立核验和规则确认路由。入口：`python3 handover/run_handover.py all`，复核：`python3 handover/verify_handover.py`；完整说明见 [`handover/交接手册.md`](handover/交接手册.md)。

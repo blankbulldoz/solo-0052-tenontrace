@@ -1,0 +1,18 @@
+{
+  "source": "PENDING_BIND",
+  "title": "探针重量-keep·所有旧重量写法原样保留",
+  "targets": [
+    {
+      "name": "weight_writing_keep",
+      "source": "weight_writing",
+      "key": ["tag"],
+      "columns": [
+        {"name": "tag", "kind": "TEXT", "from": {"column": "tag", "cast": "keep"}},
+        {"name": "mass_text", "kind": "TEXT", "from": {"column": "mass_text", "cast": "keep"}},
+        {"name": "writing_kind", "kind": "TEXT", "from": {"column": "writing_kind", "cast": "keep"}},
+        {"name": "note", "kind": "TEXT", "from": {"column": "note", "cast": "keep"}}
+      ]
+    }
+  ],
+  "omit": []
+}

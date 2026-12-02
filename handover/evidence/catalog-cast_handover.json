@@ -1,0 +1,242 @@
+{
+  "tables": [
+    {
+      "columns": [
+        {
+          "declared": "TEXT",
+          "default_sql": null,
+          "name": "piece_no",
+          "not_null": true,
+          "pk_position": 1
+        },
+        {
+          "declared": "INTEGER",
+          "default_sql": null,
+          "name": "reading",
+          "not_null": true,
+          "pk_position": 2
+        },
+        {
+          "declared": "TEXT",
+          "default_sql": null,
+          "name": "memo",
+          "not_null": false,
+          "pk_position": 0
+        }
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "piece_no"
+          ],
+          "id": 0,
+          "on_delete": "NO ACTION",
+          "on_update": "NO ACTION",
+          "parent": "cast_piece",
+          "references": [
+            "piece_no"
+          ]
+        }
+      ],
+      "indexes": [
+        {
+          "columns": [
+            {
+              "collation": "BINARY",
+              "column": "piece_no",
+              "descending": false,
+              "expression": false
+            },
+            {
+              "collation": "BINARY",
+              "column": "reading",
+              "descending": false,
+              "expression": false
+            }
+          ],
+          "name": "sqlite_autoindex_assay_1",
+          "origin": "pk",
+          "partial": false,
+          "unique": true
+        }
+      ],
+      "name": "assay",
+      "primary_key": [
+        "piece_no",
+        "reading"
+      ],
+      "row_count": 5,
+      "strict": false,
+      "without_rowid": true
+    },
+    {
+      "columns": [
+        {
+          "declared": "TEXT",
+          "default_sql": null,
+          "name": "piece_no",
+          "not_null": false,
+          "pk_position": 1
+        },
+        {
+          "declared": "TEXT",
+          "default_sql": null,
+          "name": "cell",
+          "not_null": false,
+          "pk_position": 0
+        },
+        {
+          "declared": "INTEGER",
+          "default_sql": null,
+          "name": "epoch",
+          "not_null": false,
+          "pk_position": 0
+        },
+        {
+          "declared": "TEXT",
+          "default_sql": null,
+          "name": "mass_text",
+          "not_null": false,
+          "pk_position": 0
+        },
+        {
+          "declared": "TEXT",
+          "default_sql": null,
+          "name": "batch_ref",
+          "not_null": false,
+          "pk_position": 0
+        },
+        {
+          "declared": "BLOB",
+          "default_sql": null,
+          "name": "coating",
+          "not_null": false,
+          "pk_position": 0
+        },
+        {
+          "declared": "TEXT",
+          "default_sql": null,
+          "name": "shift",
+          "not_null": false,
+          "pk_position": 0
+        }
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "cell",
+            "epoch"
+          ],
+          "id": 0,
+          "on_delete": "NO ACTION",
+          "on_update": "NO ACTION",
+          "parent": "furnace",
+          "references": [
+            "cell",
+            "epoch"
+          ]
+        }
+      ],
+      "indexes": [
+        {
+          "columns": [
+            {
+              "collation": "BINARY",
+              "column": "cell",
+              "descending": false,
+              "expression": false
+            },
+            {
+              "collation": "BINARY",
+              "column": "epoch",
+              "descending": false,
+              "expression": false
+            }
+          ],
+          "name": "cast_piece_heat",
+          "origin": "c",
+          "partial": false,
+          "unique": false
+        },
+        {
+          "columns": [
+            {
+              "collation": "BINARY",
+              "column": "piece_no",
+              "descending": false,
+              "expression": false
+            }
+          ],
+          "name": "sqlite_autoindex_cast_piece_1",
+          "origin": "pk",
+          "partial": false,
+          "unique": true
+        }
+      ],
+      "name": "cast_piece",
+      "primary_key": [
+        "piece_no"
+      ],
+      "row_count": 11,
+      "strict": false,
+      "without_rowid": false
+    },
+    {
+      "columns": [
+        {
+          "declared": "TEXT",
+          "default_sql": null,
+          "name": "cell",
+          "not_null": true,
+          "pk_position": 1
+        },
+        {
+          "declared": "INTEGER",
+          "default_sql": null,
+          "name": "epoch",
+          "not_null": true,
+          "pk_position": 2
+        },
+        {
+          "declared": "TEXT",
+          "default_sql": null,
+          "name": "note",
+          "not_null": false,
+          "pk_position": 0
+        }
+      ],
+      "foreign_keys": [],
+      "indexes": [
+        {
+          "columns": [
+            {
+              "collation": "BINARY",
+              "column": "cell",
+              "descending": false,
+              "expression": false
+            },
+            {
+              "collation": "BINARY",
+              "column": "epoch",
+              "descending": false,
+              "expression": false
+            }
+          ],
+          "name": "sqlite_autoindex_furnace_1",
+          "origin": "pk",
+          "partial": false,
+          "unique": true
+        }
+      ],
+      "name": "furnace",
+      "primary_key": [
+        "cell",
+        "epoch"
+      ],
+      "row_count": 3,
+      "strict": false,
+      "without_rowid": true
+    }
+  ],
+  "total_rows": 19
+}

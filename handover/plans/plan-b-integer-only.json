@@ -1,0 +1,50 @@
+{
+  "source": "PENDING_BIND",
+  "title": "铸样交接方案乙·新库重量只能是整数",
+  "targets": [
+    {
+      "name": "heat_cell",
+      "source": "furnace",
+      "key": ["cell", "epoch"],
+      "columns": [
+        {"name": "cell", "kind": "TEXT", "from": {"column": "cell", "cast": "keep"}},
+        {"name": "epoch", "kind": "INTEGER", "from": {"column": "epoch", "cast": "keep"}},
+        {"name": "note", "kind": "TEXT", "from": {"column": "note", "cast": "keep"}}
+      ],
+      "indexes": [{"name": "heat_epoch", "columns": ["epoch"]}]
+    },
+    {
+      "name": "cast_piece",
+      "source": "cast_piece",
+      "key": ["piece_no"],
+      "columns": [
+        {"name": "piece_no", "kind": "TEXT", "from": {"column": "piece_no", "cast": "keep"}},
+        {"name": "cell", "kind": "TEXT", "from": {"column": "cell", "cast": "keep"}},
+        {"name": "epoch", "kind": "INTEGER", "from": {"column": "epoch", "cast": "keep"}},
+        {"name": "mass_mg", "kind": "INTEGER", "from": {"column": "mass_text", "cast": "text_integer"}},
+        {"name": "batch_ref", "kind": "TEXT", "from": {"column": "batch_ref", "cast": "keep"}},
+        {"name": "coating", "kind": "BLOB", "from": {"column": "coating", "cast": "keep"}},
+        {"name": "shift", "kind": "TEXT", "from": {"column": "shift", "cast": "keep"}},
+        {"name": "weight_basis", "kind": "TEXT", "from": {"literal": "integer_mg_canonical"}}
+      ],
+      "indexes": [{"name": "piece_heat", "columns": ["cell", "epoch"]}],
+      "foreign": [
+        {"columns": ["cell", "epoch"], "table": "heat_cell", "references": ["cell", "epoch"]}
+      ]
+    },
+    {
+      "name": "assay_log",
+      "source": "assay",
+      "key": ["piece_no", "reading"],
+      "columns": [
+        {"name": "piece_no", "kind": "TEXT", "from": {"column": "piece_no", "cast": "keep"}},
+        {"name": "reading", "kind": "INTEGER", "from": {"column": "reading", "cast": "keep"}},
+        {"name": "memo", "kind": "TEXT", "from": {"column": "memo", "cast": "keep"}}
+      ],
+      "foreign": [
+        {"columns": ["piece_no"], "table": "cast_piece", "references": ["piece_no"]}
+      ]
+    }
+  ],
+  "omit": []
+}

@@ -1,0 +1,19 @@
+{
+  "source": "PENDING_BIND",
+  "title": "探针ID-integer-key·001与1按规范整数作主键（预期阻塞）",
+  "targets": [
+    {
+      "name": "piece_tag_int",
+      "source": "piece_tag",
+      "key": ["tag_id"],
+      "columns": [
+        {"name": "tag_id", "kind": "INTEGER", "from": {"column": "tag", "cast": "text_integer"}},
+        {"name": "tag_text", "kind": "TEXT", "from": {"column": "tag", "cast": "keep"}},
+        {"name": "tag_format", "kind": "TEXT", "from": {"column": "tag_format", "cast": "keep"}},
+        {"name": "recorded_by", "kind": "TEXT", "from": {"column": "recorded_by", "cast": "keep"}},
+        {"name": "note", "kind": "TEXT", "from": {"column": "note", "cast": "keep"}}
+      ]
+    }
+  ],
+  "omit": []
+}

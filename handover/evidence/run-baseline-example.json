@@ -1,0 +1,276 @@
+{
+  "label": "baseline-example",
+  "plan_file": "tenontrace/sample_data.py::example_blueprint（仓库自带示例方案）",
+  "blueprint_id": 1,
+  "rehearsal_id": 1,
+  "source_digest": "c88b89d21046838b92ef379b4d1dfb3d6b6362932ab47e700b67eb02fda0c710",
+  "frozen_plan": {
+    "omit": [],
+    "source": "c88b89d21046838b92ef379b4d1dfb3d6b6362932ab47e700b67eb02fda0c710",
+    "targets": [
+      {
+        "columns": [
+          {
+            "from": {
+              "cast": "keep",
+              "column": "cell"
+            },
+            "kind": "TEXT",
+            "name": "cell",
+            "required": false
+          },
+          {
+            "from": {
+              "cast": "keep",
+              "column": "epoch"
+            },
+            "kind": "INTEGER",
+            "name": "epoch",
+            "required": false
+          },
+          {
+            "from": {
+              "cast": "keep",
+              "column": "note"
+            },
+            "kind": "TEXT",
+            "name": "note",
+            "required": false
+          }
+        ],
+        "foreign": [],
+        "indexes": [
+          {
+            "columns": [
+              "epoch"
+            ],
+            "name": "heat_epoch",
+            "unique": false
+          }
+        ],
+        "key": [
+          "cell",
+          "epoch"
+        ],
+        "name": "heat_cell",
+        "source": "furnace"
+      },
+      {
+        "columns": [
+          {
+            "from": {
+              "cast": "keep",
+              "column": "serial"
+            },
+            "kind": "INTEGER",
+            "name": "serial",
+            "required": false
+          },
+          {
+            "from": {
+              "cast": "keep",
+              "column": "cell"
+            },
+            "kind": "TEXT",
+            "name": "cell",
+            "required": false
+          },
+          {
+            "from": {
+              "cast": "keep",
+              "column": "epoch"
+            },
+            "kind": "INTEGER",
+            "name": "epoch",
+            "required": false
+          },
+          {
+            "from": {
+              "cast": "text_integer",
+              "column": "mass_text"
+            },
+            "kind": "INTEGER",
+            "name": "mass_mg",
+            "required": false
+          },
+          {
+            "from": {
+              "cast": "keep",
+              "column": "batch_ref"
+            },
+            "kind": "TEXT",
+            "name": "batch_ref",
+            "required": false
+          },
+          {
+            "from": {
+              "cast": "keep",
+              "column": "coating"
+            },
+            "kind": "BLOB",
+            "name": "coating",
+            "required": false
+          },
+          {
+            "from": {
+              "literal": "mg"
+            },
+            "kind": "TEXT",
+            "name": "unit",
+            "required": false
+          }
+        ],
+        "foreign": [
+          {
+            "columns": [
+              "cell",
+              "epoch"
+            ],
+            "references": [
+              "cell",
+              "epoch"
+            ],
+            "table": "heat_cell"
+          }
+        ],
+        "indexes": [
+          {
+            "columns": [
+              "cell",
+              "epoch"
+            ],
+            "name": "piece_heat",
+            "unique": false
+          }
+        ],
+        "key": [
+          "serial"
+        ],
+        "name": "cast_piece",
+        "source": "ingot"
+      },
+      {
+        "columns": [
+          {
+            "from": {
+              "cast": "keep",
+              "column": "serial"
+            },
+            "kind": "INTEGER",
+            "name": "serial",
+            "required": false
+          },
+          {
+            "from": {
+              "cast": "keep",
+              "column": "reading"
+            },
+            "kind": "INTEGER",
+            "name": "reading",
+            "required": false
+          },
+          {
+            "from": {
+              "cast": "keep",
+              "column": "memo"
+            },
+            "kind": "TEXT",
+            "name": "memo",
+            "required": false
+          }
+        ],
+        "foreign": [
+          {
+            "columns": [
+              "serial"
+            ],
+            "references": [
+              "serial"
+            ],
+            "table": "cast_piece"
+          }
+        ],
+        "indexes": [],
+        "key": [
+          "serial",
+          "reading"
+        ],
+        "name": "assay_log",
+        "source": "assay"
+      }
+    ],
+    "title": "锭样库第二版"
+  },
+  "receipt": {
+    "candidate": "5e29ffadbadf9d6340730c7eca1e5c47fda9bd3e5f2fa000dce2987c440607a2",
+    "error": null,
+    "plan_sha256": "b6443768f0f965d4054d660339ba86230691a307af0951ef85ec6704037ffeed",
+    "source": "c88b89d21046838b92ef379b4d1dfb3d6b6362932ab47e700b67eb02fda0c710",
+    "status": "passed",
+    "tables": [
+      {
+        "content_sha256": "f24ab5ef65973281a9a6f1d6c8169e31036302432f9e295755775e011202f675",
+        "rows": 3,
+        "schema_sha256": "789849eddfa92a902fed030a4e5da431af8ad4a10b46e9bd9df64ec163db2fd4",
+        "table": "heat_cell"
+      },
+      {
+        "content_sha256": "55682f9b2d7cc1cd7aeab8d44c9e87e81c87ebc87f5258c5622be09ac82208e9",
+        "rows": 4,
+        "schema_sha256": "027e834bf239ac9668be036e628e33abff22e253832610fb36cd2862163fefcc",
+        "table": "cast_piece"
+      },
+      {
+        "content_sha256": "d841d2875485b6cc5ba61425d4ed20606c5519f335f09910cdcbb9487b170764",
+        "rows": 3,
+        "schema_sha256": "7cb937a7a6fccc415f24592124d3c1adb7278b5d470f17a023fd7c7ad79a9b6d",
+        "table": "assay_log"
+      }
+    ]
+  },
+  "seal": {
+    "imprint_id": 1,
+    "checksum": "5e29ffadbadf9d6340730c7eca1e5c47fda9bd3e5f2fa000dce2987c440607a2",
+    "certificate": {
+      "blueprint": 1,
+      "candidate": "5e29ffadbadf9d6340730c7eca1e5c47fda9bd3e5f2fa000dce2987c440607a2",
+      "certificate_sha256": "5e9756011504b491c56326536e3a88c9d71eeb8a95d332d53fddfc94abd97843",
+      "error": null,
+      "format": 1,
+      "plan_sha256": "b6443768f0f965d4054d660339ba86230691a307af0951ef85ec6704037ffeed",
+      "rehearsal": 1,
+      "source": "c88b89d21046838b92ef379b4d1dfb3d6b6362932ab47e700b67eb02fda0c710",
+      "status": "passed",
+      "tables": [
+        {
+          "content_sha256": "f24ab5ef65973281a9a6f1d6c8169e31036302432f9e295755775e011202f675",
+          "rows": 3,
+          "schema_sha256": "789849eddfa92a902fed030a4e5da431af8ad4a10b46e9bd9df64ec163db2fd4",
+          "table": "heat_cell"
+        },
+        {
+          "content_sha256": "55682f9b2d7cc1cd7aeab8d44c9e87e81c87ebc87f5258c5622be09ac82208e9",
+          "rows": 4,
+          "schema_sha256": "027e834bf239ac9668be036e628e33abff22e253832610fb36cd2862163fefcc",
+          "table": "cast_piece"
+        },
+        {
+          "content_sha256": "d841d2875485b6cc5ba61425d4ed20606c5519f335f09910cdcbb9487b170764",
+          "rows": 3,
+          "schema_sha256": "7cb937a7a6fccc415f24592124d3c1adb7278b5d470f17a023fd7c7ad79a9b6d",
+          "table": "assay_log"
+        }
+      ]
+    }
+  },
+  "artifact": {
+    "file": "artifacts/baseline-example-candidate.sqlite",
+    "bytes": 24576,
+    "sha256": "5e29ffadbadf9d6340730c7eca1e5c47fda9bd3e5f2fa000dce2987c440607a2"
+  },
+  "queries": {
+    "sum_mass_mg": 3840,
+    "fk_check": [],
+    "source_mass_text_401": "1250"
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "omit": [],
+  "source": "12293ca3c19365f11c3a7e52d182285d2480285aaaefe37ecd7c47c34621c877",
+  "targets": [
+    {
+      "columns": [
+        {
+          "from": {
+            "cast": "keep",
+            "column": "tag"
+          },
+          "kind": "TEXT",
+          "name": "tag",
+          "required": false
+        },
+        {
+          "from": {
+            "cast": "keep",
+            "column": "tag_format"
+          },
+          "kind": "TEXT",
+          "name": "tag_format",
+          "required": false
+        },
+        {
+          "from": {
+            "cast": "keep",
+            "column": "recorded_by"
+          },
+          "kind": "TEXT",
+          "name": "recorded_by",
+          "required": false
+        },
+        {
+          "from": {
+            "cast": "keep",
+            "column": "note"
+          },
+          "kind": "TEXT",
+          "name": "note",
+          "required": false
+        }
+      ],
+      "foreign": [],
+      "indexes": [],
+      "key": [
+        "tag"
+      ],
+      "name": "piece_tag_keep",
+      "source": "piece_tag"
+    }
+  ],
+  "title": "探针ID-keep·001与1按原文本作为标识"
+}

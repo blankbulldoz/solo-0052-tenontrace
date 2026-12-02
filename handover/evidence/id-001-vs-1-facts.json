@@ -1,0 +1,179 @@
+{
+  "generated_at": "2026-12-02T06:52:31Z",
+  "question": "带 001 与 1 的现场，它们在展示和用于核对的标识上是否应该相同？",
+  "main_field_source": "snapshots/cast_handover.sqlite",
+  "identifier_column": "cast_piece.piece_no（声明类型 TEXT，来源主键）",
+  "column_declaration": [
+    {
+      "cid": 0,
+      "name": "piece_no",
+      "type": "TEXT",
+      "notnull": 0,
+      "dflt_value": null,
+      "pk": 1
+    },
+    {
+      "cid": 1,
+      "name": "cell",
+      "type": "TEXT",
+      "notnull": 0,
+      "dflt_value": null,
+      "pk": 0
+    },
+    {
+      "cid": 2,
+      "name": "epoch",
+      "type": "INTEGER",
+      "notnull": 0,
+      "dflt_value": null,
+      "pk": 0
+    },
+    {
+      "cid": 3,
+      "name": "mass_text",
+      "type": "TEXT",
+      "notnull": 0,
+      "dflt_value": null,
+      "pk": 0
+    },
+    {
+      "cid": 4,
+      "name": "batch_ref",
+      "type": "TEXT",
+      "notnull": 0,
+      "dflt_value": null,
+      "pk": 0
+    },
+    {
+      "cid": 5,
+      "name": "coating",
+      "type": "BLOB",
+      "notnull": 0,
+      "dflt_value": null,
+      "pk": 0
+    },
+    {
+      "cid": 6,
+      "name": "shift",
+      "type": "TEXT",
+      "notnull": 0,
+      "dflt_value": null,
+      "pk": 0
+    }
+  ],
+  "pair_rows_raw": [
+    {
+      "piece_no": "001",
+      "cell": "r04",
+      "epoch": 3,
+      "mass_text": "1250",
+      "batch_ref": "slate",
+      "coating": {
+        "__blob_hex__": "00f3"
+      },
+      "shift": "甲班",
+      "storage_class": "text",
+      "char_len": 3,
+      "hex_bytes": "303031"
+    },
+    {
+      "piece_no": "1",
+      "cell": "r04",
+      "epoch": 3,
+      "mass_text": "1250",
+      "batch_ref": "slate",
+      "coating": {
+        "__blob_hex__": "00f3"
+      },
+      "shift": "丙班补录",
+      "storage_class": "text",
+      "char_len": 1,
+      "hex_bytes": "31"
+    }
+  ],
+  "equality_probes": {
+    "eq_default": 0,
+    "is_distinct": 0,
+    "lt_default_collation": 1,
+    "eq_binary": 0,
+    "count_001": 1,
+    "count_1": 1,
+    "distinct_tags": 11,
+    "cast_rows": 11
+  },
+  "assay_links_for_pair": [
+    {
+      "piece_no": "001",
+      "reading": 1,
+      "memo": "挂牌首称留痕"
+    },
+    {
+      "piece_no": "001",
+      "reading": 2,
+      "memo": null
+    },
+    {
+      "piece_no": "1",
+      "reading": 1,
+      "memo": "丙班按简写编号复测"
+    }
+  ],
+  "pair_attribute_signature_equal_except_tag_and_shift": true,
+  "dedicated_id_scene_rows": [
+    {
+      "tag": "001",
+      "storage_class": "text",
+      "char_len": 3,
+      "hex_bytes": "303031",
+      "tag_format": "三位补零挂牌",
+      "recorded_by": "甲班"
+    },
+    {
+      "tag": "002",
+      "storage_class": "text",
+      "char_len": 3,
+      "hex_bytes": "303032",
+      "tag_format": "三位补零挂牌",
+      "recorded_by": "甲班"
+    },
+    {
+      "tag": "1",
+      "storage_class": "text",
+      "char_len": 1,
+      "hex_bytes": "31",
+      "tag_format": "手写简写",
+      "recorded_by": "丙班"
+    }
+  ],
+  "projection_rule_outcomes": {
+    "keep": {
+      "001": {
+        "ok": true,
+        "value": "001"
+      },
+      "1": {
+        "ok": true,
+        "value": "1"
+      }
+    },
+    "text_integer": {
+      "001": {
+        "ok": false,
+        "error_code": "cast_text",
+        "message": "文本不是规范十进制整数。",
+        "details": {}
+      },
+      "1": {
+        "ok": true,
+        "value": 1
+      }
+    }
+  },
+  "mechanical_findings": [
+    "源目录事实：piece_no 声明为 TEXT 且是显式主键；'001' 与 '1' 是不同字节串（hex 303031 vs 31，长度 3 vs 1），BINARY 排序下 '001' < '1'。",
+    "SQLite 默认比较与 BINARY 排序均判定二者不相等；源表中各有 1 行，化验表分别挂载在 ('001', reading) 与 ('1', reading) 两个复合主键下。",
+    "两行的炉位/epoch/重量文本/批次/涂层签名完全相同，仅编号与登记班组不同，提示可能是同一铸样的两次挂牌，但这属于业务身份事实，源目录与凭证不能裁定。",
+    "keep 投影（方案甲口径）逐字保留二者：目标库中仍是两个不同 TEXT 主键，展示与旧屏幕一致，核对标识按原文区分。",
+    "text_integer 投影（方案乙对编号同样要求整数时）只接受规范十进制：'1'→1，'001' 触发 cast_text 阻塞；若用 Python int() 朴素归一，二者都变成 1，在 INTEGER PRIMARY KEY 上发生唯一键冲突（见 id-normalize-collision.json）。"
+  ]
+}

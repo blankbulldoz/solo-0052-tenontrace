@@ -1,0 +1,206 @@
+{
+  "omit": [],
+  "source": "2aef8e3cec473c0f4c6ac19d2930cd34868c8e93b6ca6506ef2060a5214263be",
+  "targets": [
+    {
+      "columns": [
+        {
+          "from": {
+            "cast": "keep",
+            "column": "cell"
+          },
+          "kind": "TEXT",
+          "name": "cell",
+          "required": false
+        },
+        {
+          "from": {
+            "cast": "keep",
+            "column": "epoch"
+          },
+          "kind": "INTEGER",
+          "name": "epoch",
+          "required": false
+        },
+        {
+          "from": {
+            "cast": "keep",
+            "column": "note"
+          },
+          "kind": "TEXT",
+          "name": "note",
+          "required": false
+        }
+      ],
+      "foreign": [],
+      "indexes": [
+        {
+          "columns": [
+            "epoch"
+          ],
+          "name": "heat_epoch",
+          "unique": false
+        }
+      ],
+      "key": [
+        "cell",
+        "epoch"
+      ],
+      "name": "heat_cell",
+      "source": "furnace"
+    },
+    {
+      "columns": [
+        {
+          "from": {
+            "cast": "keep",
+            "column": "piece_no"
+          },
+          "kind": "TEXT",
+          "name": "piece_no",
+          "required": false
+        },
+        {
+          "from": {
+            "cast": "keep",
+            "column": "cell"
+          },
+          "kind": "TEXT",
+          "name": "cell",
+          "required": false
+        },
+        {
+          "from": {
+            "cast": "keep",
+            "column": "epoch"
+          },
+          "kind": "INTEGER",
+          "name": "epoch",
+          "required": false
+        },
+        {
+          "from": {
+            "cast": "keep",
+            "column": "mass_text"
+          },
+          "kind": "TEXT",
+          "name": "mass_text",
+          "required": false
+        },
+        {
+          "from": {
+            "cast": "keep",
+            "column": "batch_ref"
+          },
+          "kind": "TEXT",
+          "name": "batch_ref",
+          "required": false
+        },
+        {
+          "from": {
+            "cast": "keep",
+            "column": "coating"
+          },
+          "kind": "BLOB",
+          "name": "coating",
+          "required": false
+        },
+        {
+          "from": {
+            "cast": "keep",
+            "column": "shift"
+          },
+          "kind": "TEXT",
+          "name": "shift",
+          "required": false
+        },
+        {
+          "from": {
+            "literal": "old_display_text"
+          },
+          "kind": "TEXT",
+          "name": "weight_basis",
+          "required": false
+        }
+      ],
+      "foreign": [
+        {
+          "columns": [
+            "cell",
+            "epoch"
+          ],
+          "references": [
+            "cell",
+            "epoch"
+          ],
+          "table": "heat_cell"
+        }
+      ],
+      "indexes": [
+        {
+          "columns": [
+            "cell",
+            "epoch"
+          ],
+          "name": "piece_heat",
+          "unique": false
+        }
+      ],
+      "key": [
+        "piece_no"
+      ],
+      "name": "cast_piece",
+      "source": "cast_piece"
+    },
+    {
+      "columns": [
+        {
+          "from": {
+            "cast": "keep",
+            "column": "piece_no"
+          },
+          "kind": "TEXT",
+          "name": "piece_no",
+          "required": false
+        },
+        {
+          "from": {
+            "cast": "keep",
+            "column": "reading"
+          },
+          "kind": "INTEGER",
+          "name": "reading",
+          "required": false
+        },
+        {
+          "from": {
+            "cast": "keep",
+            "column": "memo"
+          },
+          "kind": "TEXT",
+          "name": "memo",
+          "required": false
+        }
+      ],
+      "foreign": [
+        {
+          "columns": [
+            "piece_no"
+          ],
+          "references": [
+            "piece_no"
+          ],
+          "table": "cast_piece"
+        }
+      ],
+      "indexes": [],
+      "key": [
+        "piece_no",
+        "reading"
+      ],
+      "name": "assay_log",
+      "source": "assay"
+    }
+  ],
+  "title": "铸样交接方案甲·旧重量显示保留原文本"
+}

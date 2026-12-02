@@ -1,0 +1,18 @@
+{
+  "source": "PENDING_BIND",
+  "title": "探针ID-keep·001与1按原文本作为标识",
+  "targets": [
+    {
+      "name": "piece_tag_keep",
+      "source": "piece_tag",
+      "key": ["tag"],
+      "columns": [
+        {"name": "tag", "kind": "TEXT", "from": {"column": "tag", "cast": "keep"}},
+        {"name": "tag_format", "kind": "TEXT", "from": {"column": "tag_format", "cast": "keep"}},
+        {"name": "recorded_by", "kind": "TEXT", "from": {"column": "recorded_by", "cast": "keep"}},
+        {"name": "note", "kind": "TEXT", "from": {"column": "note", "cast": "keep"}}
+      ]
+    }
+  ],
+  "omit": []
+}

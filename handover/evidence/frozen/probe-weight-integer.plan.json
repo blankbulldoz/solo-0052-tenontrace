@@ -1,0 +1,54 @@
+{
+  "omit": [],
+  "source": "d738ded796a6f109f1d7f7b5017abe64485c6f8b69f8a9686a3d12282481213c",
+  "targets": [
+    {
+      "columns": [
+        {
+          "from": {
+            "cast": "keep",
+            "column": "tag"
+          },
+          "kind": "TEXT",
+          "name": "tag",
+          "required": false
+        },
+        {
+          "from": {
+            "cast": "text_integer",
+            "column": "mass_text"
+          },
+          "kind": "INTEGER",
+          "name": "mass_mg",
+          "required": false
+        },
+        {
+          "from": {
+            "cast": "keep",
+            "column": "writing_kind"
+          },
+          "kind": "TEXT",
+          "name": "writing_kind",
+          "required": false
+        },
+        {
+          "from": {
+            "cast": "keep",
+            "column": "note"
+          },
+          "kind": "TEXT",
+          "name": "note",
+          "required": false
+        }
+      ],
+      "foreign": [],
+      "indexes": [],
+      "key": [
+        "tag"
+      ],
+      "name": "weight_writing_int",
+      "source": "weight_writing"
+    }
+  ],
+  "title": "探针重量-integer·新库重量只能是整数（预期在首个非规范文本阻塞）"
+}

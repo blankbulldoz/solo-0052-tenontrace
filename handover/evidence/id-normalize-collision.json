@@ -1,0 +1,36 @@
+{
+  "generated_at": "2026-12-02T06:52:31Z",
+  "branch": "若业务确认 '001' 与 '1' 是同一铸样并要求按数值作为核对标识",
+  "method": "对文本编号做 int(tag) 朴素归一后写入 INTEGER PRIMARY KEY 目标",
+  "attempts": [
+    {
+      "tag": "001",
+      "normalized_id": 1,
+      "inserted": true
+    },
+    {
+      "tag": "1",
+      "normalized_id": 1,
+      "inserted": false,
+      "error_type": "IntegrityError",
+      "sqlite_message": "UNIQUE constraint failed: normalized_piece.piece_id",
+      "sqlite_errorcode": 1555
+    },
+    {
+      "tag": "002",
+      "normalized_id": 2,
+      "inserted": true
+    }
+  ],
+  "rows_that_loaded": [
+    [
+      1,
+      "001"
+    ],
+    [
+      2,
+      "002"
+    ]
+  ],
+  "mechanical_result": "001 与 1 都归一为 1，第二条插入触发 UNIQUE/PRIMARY KEY 冲突；因此归一不能只靠投影规则，必须先有业务批准的编号对照表/合并清洗。"
+}

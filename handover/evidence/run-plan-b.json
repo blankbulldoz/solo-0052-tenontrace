@@ -1,0 +1,331 @@
+{
+  "label": "plan-b",
+  "plan_file": "plans/plan-b-integer-only.json",
+  "blueprint_id": 3,
+  "rehearsal_id": 3,
+  "source_digest": "2aef8e3cec473c0f4c6ac19d2930cd34868c8e93b6ca6506ef2060a5214263be",
+  "frozen_plan": {
+    "omit": [],
+    "source": "2aef8e3cec473c0f4c6ac19d2930cd34868c8e93b6ca6506ef2060a5214263be",
+    "targets": [
+      {
+        "columns": [
+          {
+            "from": {
+              "cast": "keep",
+              "column": "cell"
+            },
+            "kind": "TEXT",
+            "name": "cell",
+            "required": false
+          },
+          {
+            "from": {
+              "cast": "keep",
+              "column": "epoch"
+            },
+            "kind": "INTEGER",
+            "name": "epoch",
+            "required": false
+          },
+          {
+            "from": {
+              "cast": "keep",
+              "column": "note"
+            },
+            "kind": "TEXT",
+            "name": "note",
+            "required": false
+          }
+        ],
+        "foreign": [],
+        "indexes": [
+          {
+            "columns": [
+              "epoch"
+            ],
+            "name": "heat_epoch",
+            "unique": false
+          }
+        ],
+        "key": [
+          "cell",
+          "epoch"
+        ],
+        "name": "heat_cell",
+        "source": "furnace"
+      },
+      {
+        "columns": [
+          {
+            "from": {
+              "cast": "keep",
+              "column": "piece_no"
+            },
+            "kind": "TEXT",
+            "name": "piece_no",
+            "required": false
+          },
+          {
+            "from": {
+              "cast": "keep",
+              "column": "cell"
+            },
+            "kind": "TEXT",
+            "name": "cell",
+            "required": false
+          },
+          {
+            "from": {
+              "cast": "keep",
+              "column": "epoch"
+            },
+            "kind": "INTEGER",
+            "name": "epoch",
+            "required": false
+          },
+          {
+            "from": {
+              "cast": "text_integer",
+              "column": "mass_text"
+            },
+            "kind": "INTEGER",
+            "name": "mass_mg",
+            "required": false
+          },
+          {
+            "from": {
+              "cast": "keep",
+              "column": "batch_ref"
+            },
+            "kind": "TEXT",
+            "name": "batch_ref",
+            "required": false
+          },
+          {
+            "from": {
+              "cast": "keep",
+              "column": "coating"
+            },
+            "kind": "BLOB",
+            "name": "coating",
+            "required": false
+          },
+          {
+            "from": {
+              "cast": "keep",
+              "column": "shift"
+            },
+            "kind": "TEXT",
+            "name": "shift",
+            "required": false
+          },
+          {
+            "from": {
+              "literal": "integer_mg_canonical"
+            },
+            "kind": "TEXT",
+            "name": "weight_basis",
+            "required": false
+          }
+        ],
+        "foreign": [
+          {
+            "columns": [
+              "cell",
+              "epoch"
+            ],
+            "references": [
+              "cell",
+              "epoch"
+            ],
+            "table": "heat_cell"
+          }
+        ],
+        "indexes": [
+          {
+            "columns": [
+              "cell",
+              "epoch"
+            ],
+            "name": "piece_heat",
+            "unique": false
+          }
+        ],
+        "key": [
+          "piece_no"
+        ],
+        "name": "cast_piece",
+        "source": "cast_piece"
+      },
+      {
+        "columns": [
+          {
+            "from": {
+              "cast": "keep",
+              "column": "piece_no"
+            },
+            "kind": "TEXT",
+            "name": "piece_no",
+            "required": false
+          },
+          {
+            "from": {
+              "cast": "keep",
+              "column": "reading"
+            },
+            "kind": "INTEGER",
+            "name": "reading",
+            "required": false
+          },
+          {
+            "from": {
+              "cast": "keep",
+              "column": "memo"
+            },
+            "kind": "TEXT",
+            "name": "memo",
+            "required": false
+          }
+        ],
+        "foreign": [
+          {
+            "columns": [
+              "piece_no"
+            ],
+            "references": [
+              "piece_no"
+            ],
+            "table": "cast_piece"
+          }
+        ],
+        "indexes": [],
+        "key": [
+          "piece_no",
+          "reading"
+        ],
+        "name": "assay_log",
+        "source": "assay"
+      }
+    ],
+    "title": "铸样交接方案乙·新库重量只能是整数"
+  },
+  "impact": {
+    "omitted": [],
+    "rows_copied": 19,
+    "rows_omitted": 0,
+    "tables": [
+      {
+        "casts": [],
+        "dropped_columns": [],
+        "key_changes": false,
+        "rows": 3,
+        "source": "furnace",
+        "source_indexes": 1,
+        "source_references": 0,
+        "target": "heat_cell",
+        "target_indexes": 1,
+        "target_references": 0
+      },
+      {
+        "casts": [
+          {
+            "from": {
+              "cast": "text_integer",
+              "column": "mass_text"
+            },
+            "target": "mass_mg"
+          }
+        ],
+        "dropped_columns": [],
+        "key_changes": false,
+        "rows": 11,
+        "source": "cast_piece",
+        "source_indexes": 2,
+        "source_references": 1,
+        "target": "cast_piece",
+        "target_indexes": 1,
+        "target_references": 1
+      },
+      {
+        "casts": [],
+        "dropped_columns": [],
+        "key_changes": false,
+        "rows": 5,
+        "source": "assay",
+        "source_indexes": 1,
+        "source_references": 1,
+        "target": "assay_log",
+        "target_indexes": 0,
+        "target_references": 1
+      }
+    ]
+  },
+  "receipt": {
+    "candidate": "63bb62c5574eadf9595e4c439b9180e502131449bce6a562e06ed35817785627",
+    "error": null,
+    "plan_sha256": "f35dc23eb50e81daf6af71ca1303eb80ddee9263cb36483cfc9260ed2108fea7",
+    "source": "2aef8e3cec473c0f4c6ac19d2930cd34868c8e93b6ca6506ef2060a5214263be",
+    "status": "passed",
+    "tables": [
+      {
+        "content_sha256": "f24ab5ef65973281a9a6f1d6c8169e31036302432f9e295755775e011202f675",
+        "rows": 3,
+        "schema_sha256": "789849eddfa92a902fed030a4e5da431af8ad4a10b46e9bd9df64ec163db2fd4",
+        "table": "heat_cell"
+      },
+      {
+        "content_sha256": "55576fce63e557f4530db76f7ca3020d3270b5866dac21942b591512d274bb9c",
+        "rows": 11,
+        "schema_sha256": "95b4054b9ed1dd4c576be16d38311106f88a9655a4538b58a9a9d60ca6bd63dc",
+        "table": "cast_piece"
+      },
+      {
+        "content_sha256": "e206fb7979e8ef190fd3d72835d8b75653f885c85dca82567bc98d91b788a432",
+        "rows": 5,
+        "schema_sha256": "bca05f18652a69d2479cd09133c5142b7e635ed27fac2d43694240fa17f39f5f",
+        "table": "assay_log"
+      }
+    ]
+  },
+  "seal": {
+    "imprint_id": 3,
+    "checksum": "63bb62c5574eadf9595e4c439b9180e502131449bce6a562e06ed35817785627",
+    "certificate": {
+      "blueprint": 3,
+      "candidate": "63bb62c5574eadf9595e4c439b9180e502131449bce6a562e06ed35817785627",
+      "certificate_sha256": "e01fd3e29a68b70e600ba14b3e96753007eb93694804076fbae2b5a930213ba7",
+      "error": null,
+      "format": 1,
+      "plan_sha256": "f35dc23eb50e81daf6af71ca1303eb80ddee9263cb36483cfc9260ed2108fea7",
+      "rehearsal": 3,
+      "source": "2aef8e3cec473c0f4c6ac19d2930cd34868c8e93b6ca6506ef2060a5214263be",
+      "status": "passed",
+      "tables": [
+        {
+          "content_sha256": "f24ab5ef65973281a9a6f1d6c8169e31036302432f9e295755775e011202f675",
+          "rows": 3,
+          "schema_sha256": "789849eddfa92a902fed030a4e5da431af8ad4a10b46e9bd9df64ec163db2fd4",
+          "table": "heat_cell"
+        },
+        {
+          "content_sha256": "55576fce63e557f4530db76f7ca3020d3270b5866dac21942b591512d274bb9c",
+          "rows": 11,
+          "schema_sha256": "95b4054b9ed1dd4c576be16d38311106f88a9655a4538b58a9a9d60ca6bd63dc",
+          "table": "cast_piece"
+        },
+        {
+          "content_sha256": "e206fb7979e8ef190fd3d72835d8b75653f885c85dca82567bc98d91b788a432",
+          "rows": 5,
+          "schema_sha256": "bca05f18652a69d2479cd09133c5142b7e635ed27fac2d43694240fa17f39f5f",
+          "table": "assay_log"
+        }
+      ]
+    }
+  },
+  "artifact": {
+    "file": "artifacts/plan-b-integer-candidate.sqlite",
+    "bytes": 24576,
+    "sha256": "63bb62c5574eadf9595e4c439b9180e502131449bce6a562e06ed35817785627"
+  }
+}

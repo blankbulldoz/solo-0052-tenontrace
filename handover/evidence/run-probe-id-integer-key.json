@@ -1,0 +1,122 @@
+{
+  "label": "probe-id-integer-key",
+  "plan_file": "plans/probe-id-integer-key.json",
+  "blueprint_id": 5,
+  "rehearsal_id": 5,
+  "source_digest": "12293ca3c19365f11c3a7e52d182285d2480285aaaefe37ecd7c47c34621c877",
+  "frozen_plan": {
+    "omit": [],
+    "source": "12293ca3c19365f11c3a7e52d182285d2480285aaaefe37ecd7c47c34621c877",
+    "targets": [
+      {
+        "columns": [
+          {
+            "from": {
+              "cast": "text_integer",
+              "column": "tag"
+            },
+            "kind": "INTEGER",
+            "name": "tag_id",
+            "required": false
+          },
+          {
+            "from": {
+              "cast": "keep",
+              "column": "tag"
+            },
+            "kind": "TEXT",
+            "name": "tag_text",
+            "required": false
+          },
+          {
+            "from": {
+              "cast": "keep",
+              "column": "tag_format"
+            },
+            "kind": "TEXT",
+            "name": "tag_format",
+            "required": false
+          },
+          {
+            "from": {
+              "cast": "keep",
+              "column": "recorded_by"
+            },
+            "kind": "TEXT",
+            "name": "recorded_by",
+            "required": false
+          },
+          {
+            "from": {
+              "cast": "keep",
+              "column": "note"
+            },
+            "kind": "TEXT",
+            "name": "note",
+            "required": false
+          }
+        ],
+        "foreign": [],
+        "indexes": [],
+        "key": [
+          "tag_id"
+        ],
+        "name": "piece_tag_int",
+        "source": "piece_tag"
+      }
+    ],
+    "title": "探针ID-integer-key·001与1按规范整数作主键（预期阻塞）"
+  },
+  "impact": {
+    "omitted": [],
+    "rows_copied": 3,
+    "rows_omitted": 0,
+    "tables": [
+      {
+        "casts": [
+          {
+            "from": {
+              "cast": "text_integer",
+              "column": "tag"
+            },
+            "target": "tag_id"
+          }
+        ],
+        "dropped_columns": [],
+        "key_changes": true,
+        "rows": 3,
+        "source": "piece_tag",
+        "source_indexes": 1,
+        "source_references": 0,
+        "target": "piece_tag_int",
+        "target_indexes": 0,
+        "target_references": 0
+      }
+    ]
+  },
+  "receipt": {
+    "candidate": null,
+    "error": {
+      "code": "cast_text",
+      "details": {
+        "column": "tag_id",
+        "source": "piece_tag",
+        "source_key": [
+          [
+            "text",
+            "001"
+          ]
+        ],
+        "target": "piece_tag_int"
+      },
+      "message": "文本不是规范十进制整数。",
+      "stage": "copy"
+    },
+    "plan_sha256": "5db9ca308ffdd6c2b83587878236b259bafc709ced0569d20c549bfc9305caee",
+    "source": "12293ca3c19365f11c3a7e52d182285d2480285aaaefe37ecd7c47c34621c877",
+    "status": "blocked",
+    "tables": []
+  },
+  "seal": null,
+  "artifact": null
+}

@@ -1,0 +1,123 @@
+{
+  "label": "probe-id-keep",
+  "plan_file": "plans/probe-id-keep.json",
+  "blueprint_id": 4,
+  "rehearsal_id": 4,
+  "source_digest": "12293ca3c19365f11c3a7e52d182285d2480285aaaefe37ecd7c47c34621c877",
+  "frozen_plan": {
+    "omit": [],
+    "source": "12293ca3c19365f11c3a7e52d182285d2480285aaaefe37ecd7c47c34621c877",
+    "targets": [
+      {
+        "columns": [
+          {
+            "from": {
+              "cast": "keep",
+              "column": "tag"
+            },
+            "kind": "TEXT",
+            "name": "tag",
+            "required": false
+          },
+          {
+            "from": {
+              "cast": "keep",
+              "column": "tag_format"
+            },
+            "kind": "TEXT",
+            "name": "tag_format",
+            "required": false
+          },
+          {
+            "from": {
+              "cast": "keep",
+              "column": "recorded_by"
+            },
+            "kind": "TEXT",
+            "name": "recorded_by",
+            "required": false
+          },
+          {
+            "from": {
+              "cast": "keep",
+              "column": "note"
+            },
+            "kind": "TEXT",
+            "name": "note",
+            "required": false
+          }
+        ],
+        "foreign": [],
+        "indexes": [],
+        "key": [
+          "tag"
+        ],
+        "name": "piece_tag_keep",
+        "source": "piece_tag"
+      }
+    ],
+    "title": "探针ID-keep·001与1按原文本作为标识"
+  },
+  "impact": {
+    "omitted": [],
+    "rows_copied": 3,
+    "rows_omitted": 0,
+    "tables": [
+      {
+        "casts": [],
+        "dropped_columns": [],
+        "key_changes": false,
+        "rows": 3,
+        "source": "piece_tag",
+        "source_indexes": 1,
+        "source_references": 0,
+        "target": "piece_tag_keep",
+        "target_indexes": 0,
+        "target_references": 0
+      }
+    ]
+  },
+  "receipt": {
+    "candidate": "e40c2bb9e9d37b5f969e19a5d90f8dac87dd072842d24671a013d6df30e1f6c6",
+    "error": null,
+    "plan_sha256": "0a7645ee105e414ae9de31dc22353bb5c6e2ae3cb846ca8b77d9a644ad045f6e",
+    "source": "12293ca3c19365f11c3a7e52d182285d2480285aaaefe37ecd7c47c34621c877",
+    "status": "passed",
+    "tables": [
+      {
+        "content_sha256": "f9c961d23b85927442d4c6c86b401baea0a2b8aa50f805df68f152dbfafa2216",
+        "rows": 3,
+        "schema_sha256": "cfe817da5b33fb3bb14eb812f29ede584c05d5991378d28da9b487df763781fb",
+        "table": "piece_tag_keep"
+      }
+    ]
+  },
+  "seal": {
+    "imprint_id": 4,
+    "checksum": "e40c2bb9e9d37b5f969e19a5d90f8dac87dd072842d24671a013d6df30e1f6c6",
+    "certificate": {
+      "blueprint": 4,
+      "candidate": "e40c2bb9e9d37b5f969e19a5d90f8dac87dd072842d24671a013d6df30e1f6c6",
+      "certificate_sha256": "f0c9e59f20b943a96c6685002a393dbff0596bcd0dbe1bc41d534b9c41bd31b9",
+      "error": null,
+      "format": 1,
+      "plan_sha256": "0a7645ee105e414ae9de31dc22353bb5c6e2ae3cb846ca8b77d9a644ad045f6e",
+      "rehearsal": 4,
+      "source": "12293ca3c19365f11c3a7e52d182285d2480285aaaefe37ecd7c47c34621c877",
+      "status": "passed",
+      "tables": [
+        {
+          "content_sha256": "f9c961d23b85927442d4c6c86b401baea0a2b8aa50f805df68f152dbfafa2216",
+          "rows": 3,
+          "schema_sha256": "cfe817da5b33fb3bb14eb812f29ede584c05d5991378d28da9b487df763781fb",
+          "table": "piece_tag_keep"
+        }
+      ]
+    }
+  },
+  "artifact": {
+    "file": "artifacts/probe-id-keep-candidate.sqlite",
+    "bytes": 8192,
+    "sha256": "e40c2bb9e9d37b5f969e19a5d90f8dac87dd072842d24671a013d6df30e1f6c6"
+  }
+}

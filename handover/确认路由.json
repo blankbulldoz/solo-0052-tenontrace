@@ -1,0 +1,144 @@
+{
+  "package": "铸样迁移 TenonTrace 接手件 · 规则确认路由",
+  "version": "1.0",
+  "issued": "2026-12-02",
+  "how_to_use": "两份方案跑出不同结果、或核验出现 FAIL 时，按 divergence_id 在本表找到触发的规则与负责人角色，带上 evidence 字段指向的凭证/证据文件去确认；确认结论写回 decisions 后，按 decision_effect 重跑对应命令。联系人姓名与电话在交接会上补齐 roles[].contact。",
+  "roles": [
+    {
+      "role_id": "old-shop-lead",
+      "role": "铸样车间值班工长（旧台账 / 挂牌编号 / 旧重量显示口径的业务 owner）",
+      "name": "【交接会填写真实姓名】",
+      "contact": "【班组交接群 / 内线电话，交接时填写】",
+      "owns": ["R1-old-text-display", "ID-identity-001-1", "D3-weight-writing-cleanse"]
+    },
+    {
+      "role_id": "new-db-owner",
+      "role": "数据迁移负责人（新库契约 owner、TenonTrace 计划冻结与封存审批人）",
+      "name": "【交接会填写真实姓名】",
+      "contact": "【数据平台值班 / 工单系统，交接时填写】",
+      "owns": ["R2-new-integer-weight", "ID-reconcile-key-normalization", "D4-unit-and-rounding"]
+    },
+    {
+      "role_id": "assay-checker",
+      "role": "质量化验班核对员（凭证、内容指纹与核对台账的复核执行方）",
+      "name": "【交接会填写真实姓名】",
+      "contact": "【质量群 / 化验室，交接时填写】",
+      "owns": ["evidence-reconciliation", "D2-assay-linkage"]
+    },
+    {
+      "role_id": "migration-engineer",
+      "role": "迁移执行工程师（接手班组操作人，负责重跑与产出证据）",
+      "name": "【接手班组指定】",
+      "contact": "【本任务接手人】",
+      "owns": ["rerun", "evidence-packaging"]
+    }
+  ],
+  "rules": [
+    {
+      "rule_id": "R1-old-text-display",
+      "stated_text": "旧重量显示保留原文本",
+      "meaning": "迁移后的展示层必须逐字节保留旧系统重量文本（含小数、千分位、空格、中文状态等写法），不得在迁移链路中静默改写。",
+      "implemented_by_plan": "plans/plan-a-text-preserve.json（目标列 cast_piece.mass_text TEXT，投影 keep，另有 weight_basis='old_display_text' 自描述）",
+      "run_command": "python3 handover/run_handover.py plan-a",
+      "expected_result_on_field": "passed；候选 artifacts/plan-a-text-candidate.sqlite；11 行；与源 mass_text 逐行 IS 相等（含 NULL）",
+      "evidence": ["evidence/run-plan-a.json", "evidence/verification-report.json#plan-a-text-contract", "artifacts/plan-a-text-candidate.sqlite"],
+      "confirm_with": "old-shop-lead",
+      "questions": [
+        "新库/新终端的重量展示是否要求与旧秤屏幕、旧台账完全一致（包括 '1250.0'、'1,500'、' 990 '、'待定' 这类写法）？",
+        "原文文本是否同时要作为长期留痕列保留，即使新库另有整数重量列？"
+      ],
+      "if_confirmed": "采用方案甲封存候选作为切换制品；若还需要整数重量列，在方案甲计划上增加 mass_mg 列（text_integer）并对非规范行先定清洗规则，重新冻结演练。"
+    },
+    {
+      "rule_id": "R2-new-integer-weight",
+      "stated_text": "新库重量只能是整数",
+      "meaning": "新库重量列必须是 SQLite INTEGER；只接受规范十进制整数文本（正则 0|-?[1-9][0-9]{0,18}），非规范文本一律阻塞凭证，不做静默四舍五入或去符号。",
+      "implemented_by_plan": "plans/plan-b-integer-only.json（目标列 cast_piece.mass_mg INTEGER，投影 text_integer，weight_basis='integer_mg_canonical'）；与仓库自带示例方案 tenontrace/sample_data.py::example_blueprint 同一契约",
+      "run_command": "python3 handover/run_handover.py plan-b",
+      "expected_result_on_field": "passed；候选 artifacts/plan-b-integer-candidate.sqlite；sum(mass_mg)=8240；基线示例同契约合计 3840",
+      "evidence": ["evidence/run-plan-b.json", "evidence/run-baseline-example.json", "evidence/compare-plan-a-plan-b.json", "artifacts/plan-b-integer-candidate.sqlite"],
+      "confirm_with": "new-db-owner",
+      "questions": [
+        "整数的单位是否统一为毫克（沿用示例 mass_mg 约定）？旧现场若出现 '1250.0' 这类小数文本，是换算、四舍五入还是退回称重岗补录？",
+        "新库下游（核对/统计/接口）是否只接受整数，是否允许另设文本留痕列？"
+      ],
+      "if_confirmed": "采用方案乙封存候选；对真实旧库先跑 probes 同款整数演练，若出现 cast_text 阻塞，按凭证 details.source_key 逐行形成清洗/补录清单，业务确认后再重跑。"
+    },
+    {
+      "rule_id": "ID-001-1-display",
+      "stated_text": "（新增现场）带 001 与 1，确认它们在展示上是否应该相同",
+      "meaning": "展示是否把前导零补齐或把编号数值化后显示为同一个 '1'。源目录证明旧展示令牌是两个不同文本 '001' 与 '1'。",
+      "mechanical_finding": "keep 下二者逐字保留为不同 TEXT；text_integer 下 '001' 被 cast_text 拒绝；没有任何内置投影会把它们显示成同一个值。",
+      "evidence": ["evidence/id-001-vs-1-facts.json", "evidence/run-probe-id-keep.json", "evidence/run-probe-id-integer-key.json"],
+      "confirm_with": "old-shop-lead",
+      "questions": [
+        "旧现场的挂牌号规则是否为固定三位补零？'1' 是不是夜班手写漏补零的同一编号？",
+        "迁移后屏幕/单据上编号是否要求保留挂牌原文（建议是），还是统一显示为补零后的 '001'？"
+      ],
+      "if_confirmed_keep_original": "两方案均保持 piece_no TEXT/keep（当前交付状态），展示与旧现场一致；在核对台账中把 '1' 标注为 '001' 的待核别名。",
+      "if_confirmed_normalize_display": "由 old-shop-lead 出具编号规范（补零位数或对照表），migration-engineer 在投影前增加清洗步骤/新 cast，不得直接用 int() 静默归一。"
+    },
+    {
+      "rule_id": "ID-001-1-reconcile-key",
+      "stated_text": "（新增现场）确认它们在用于核对的标识上是否应该相同",
+      "meaning": "核对（与化验表、称重记录、新库对账）时，'001' 与 '1' 是否应视为同一铸样标识。",
+      "mechanical_finding": "源库中二者是两个主键行，化验分别挂在 ('001',reading) 与 ('1',reading)；朴素 int 归一在 INTEGER PRIMARY KEY 上必然冲突（evidence/id-normalize-collision.json）；严格 text_integer 对 '001' 直接阻塞。两行炉位/epoch/重量/批次/涂层签名完全相同，仅编号与班组不同，疑似同一铸样但凭证不能认定。",
+      "evidence": ["evidence/id-001-vs-1-facts.json#pair_rows_raw", "evidence/id-normalize-collision.json", "evidence/run-probe-id-integer-key.json"],
+      "confirm_with": "old-shop-lead + assay-checker（业务身份由车间认定，核对班验证化验/称重链条）",
+      "questions": [
+        "('001', 甲班) 与 ('1', 丙班补录) 是否为同一物理铸样？若是，以哪个编号为核对主键、另一个如何作为别名/重号处理？",
+        "合并后化验记录 ('001',1/2) 与 ('1',1) 如何归并，是否存在重复化验？"
+      ],
+      "if_confirmed_same": "先做业务批准的编号对照表与合并清洗（去重/改挂外键），生成清洗后快照再走计划；当前两份方案都不擅自合并。",
+      "if_confirmed_distinct": "维持 TEXT 原文主键（方案甲/乙现状），由核对班在对账规则中把相似属性行列为人工复核项。"
+    },
+    {
+      "rule_id": "D3-weight-writing-cleanse",
+      "stated_text": "（边界现场）非规范重量文本如何进入整数新库",
+      "meaning": "'1250.0'、'1,500'、' 990 '、'待定' 等写法在 R2 下会使演练阻塞（探针已复现首个阻塞行 W-DEC）。",
+      "evidence": ["evidence/run-probe-weight-integer.json", "evidence/run-probe-weight-keep.json"],
+      "confirm_with": "old-shop-lead（写法真实性）+ new-db-owner（入库规则）",
+      "questions": ["哪些写法允许机械清洗（去空格/去千分位/小数取整规则）？哪些必须退回补录（'待定'）？", "清洗规则谁审批、清洗前后对照是否要进凭证？"],
+      "if_confirmed": "把清洗实现为显式、可重演的预处理或新增 cast，并在计划中保留原文列做对照；重跑 probes 与 plan-b 直至凭证 passed。"
+    }
+  ],
+  "divergence_matrix": [
+    {
+      "signal": "`run_handover.py all` 中方案甲 passed 而方案乙 blocked（真实库出现非规范重量文本时）",
+      "result_difference": "甲保留全部原文行并出候选；乙在 copy 阶段 cast_text 阻塞、无候选",
+      "which_rule": ["R1-old-text-display", "R2-new-integer-weight", "D3-weight-writing-cleanse"],
+      "who_to_ask": "先找 new-db-owner 确认 R2 整数契约与清洗授权；涉及旧写法含义时同时找 old-shop-lead",
+      "bring_evidence": ["evidence/run-plan-b.json", "evidence/run-probe-weight-integer.json"],
+      "do_not": "不要为了让乙通过而手工改凭证、删行或用 int()/float() 静默转换"
+    },
+    {
+      "signal": "核验 verifier 报 probe-id-integer-blocked 或 id-naive-collision 与预期不符",
+      "result_difference": "001/1 在文本键下是两行，在整数归一/整数键下要么阻塞要么主键冲突",
+      "which_rule": ["ID-001-1-display", "ID-001-1-reconcile-key"],
+      "who_to_ask": "old-shop-lead 认定是否同一铸样；assay-checker 核对化验链；new-db-owner 定核对键契约",
+      "bring_evidence": ["evidence/id-001-vs-1-facts.json", "evidence/id-normalize-collision.json"],
+      "do_not": "不要把 '001' 与 '1' 在新库里直接合并成一个整数主键而不留对照表"
+    },
+    {
+      "signal": "compare-plan-a-plan-b 显示 cast_piece=changed 而 heat_cell/assay_log=equal",
+      "result_difference": "这是预期内的契约差异：只有重量列存储类/指纹与 weight_basis 字面值不同，关系骨架与标识未变",
+      "which_rule": ["R1-old-text-display", "R2-new-integer-weight"],
+      "who_to_ask": "接手班组内部即可解释；若业务方质疑‘为什么两份库不一样’，按 R1/R2 分别找对应 owner 确认采用哪份",
+      "bring_evidence": ["evidence/compare-plan-a-plan-b.json", "evidence/evidence-report.md#4"],
+      "do_not": "不要把对照 changed 当成数据丢失；行数与其余两表指纹一致"
+    },
+    {
+      "signal": "verification-report.json 出现 FAIL",
+      "result_difference": "证据与结论不一致（文件被改动、摘要不符或控制库履历缺失）",
+      "which_rule": ["evidence-reconciliation"],
+      "who_to_ask": "migration-engineer 重跑 `python3 handover/run_handover.py all`；仍失败则找 assay-checker 与包维护人核对是否有人手改 evidence/artifacts",
+      "bring_evidence": ["evidence/verification-report.json"],
+      "do_not": "不要编辑 verification-report.json 来消掉 FAIL"
+    }
+  ],
+  "decision_log_template": [
+    {"date": "", "decision_id": "D1-weight-contract", "choice": "plan-a | plan-b | dual-column", "decided_by": "", "confirmed_rules": ["R1", "R2"], "evidence_reviewed": [], "follow_up": ""},
+    {"date": "", "decision_id": "D2-001-vs-1-identity", "choice": "distinct-text-keys | same-piece-with-crosswalk", "decided_by": "", "confirmed_rules": ["ID-001-1-display", "ID-001-1-reconcile-key"], "evidence_reviewed": [], "follow_up": ""},
+    {"date": "", "decision_id": "D3-noncanonical-weight", "choice": "preserve-text | cleanse-with-rules | reject-and-rerecord", "decided_by": "", "confirmed_rules": ["R2", "D3"], "evidence_reviewed": [], "follow_up": ""}
+  ]
+}

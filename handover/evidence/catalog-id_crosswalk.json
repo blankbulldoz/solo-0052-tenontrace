@@ -1,0 +1,61 @@
+{
+  "tables": [
+    {
+      "columns": [
+        {
+          "declared": "TEXT",
+          "default_sql": null,
+          "name": "tag",
+          "not_null": true,
+          "pk_position": 1
+        },
+        {
+          "declared": "TEXT",
+          "default_sql": null,
+          "name": "tag_format",
+          "not_null": false,
+          "pk_position": 0
+        },
+        {
+          "declared": "TEXT",
+          "default_sql": null,
+          "name": "recorded_by",
+          "not_null": false,
+          "pk_position": 0
+        },
+        {
+          "declared": "TEXT",
+          "default_sql": null,
+          "name": "note",
+          "not_null": false,
+          "pk_position": 0
+        }
+      ],
+      "foreign_keys": [],
+      "indexes": [
+        {
+          "columns": [
+            {
+              "collation": "BINARY",
+              "column": "tag",
+              "descending": false,
+              "expression": false
+            }
+          ],
+          "name": "sqlite_autoindex_piece_tag_1",
+          "origin": "pk",
+          "partial": false,
+          "unique": true
+        }
+      ],
+      "name": "piece_tag",
+      "primary_key": [
+        "tag"
+      ],
+      "row_count": 3,
+      "strict": false,
+      "without_rowid": true
+    }
+  ],
+  "total_rows": 3
+}
