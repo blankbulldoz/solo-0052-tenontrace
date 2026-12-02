@@ -1,0 +1,104 @@
+{
+  "backends": {
+    "A_in_db_blob": {
+      "backup_cost": {
+        "artifact_backup_bytes": 0,
+        "backup_pair_total_bytes": 102400,
+        "control_backup_bytes": 102400
+      },
+      "root": "/tmp/tenon-A_in_db_blob-51s099yj",
+      "scenario1_crash_after_blob_write": {
+        "candidate_blob_present_after_crash": false,
+        "candidate_pointer_committed_after_crash": false,
+        "crash_elapsed_ms": 13.503,
+        "dangling_pointer": false,
+        "orphan_artifact": false,
+        "post_recovery_active": "5e29ffadbadf9d6340730c7eca1e5c47fda9bd3e5f2fa000dce2987c440607a2",
+        "post_recovery_generation": 1,
+        "post_recovery_orphans": [],
+        "recovery_mode": "replay_full_pipeline_tx_atomic",
+        "recovery_ms": 35.738
+      },
+      "scenario2_gc_while_rollbackable": {
+        "final_active": "c88b89d21046838b92ef379b4d1dfb3d6b6362932ab47e700b67eb02fda0c710",
+        "final_bytes_match_digest": true,
+        "final_generation": 2,
+        "recovery_mode": "restore_blob_from_full_control_backup",
+        "restore_input_bytes": 102400,
+        "restore_ms": 5.722,
+        "rollback_attempt_ms": 0.284,
+        "rollback_error": "IntegrityError: FOREIGN KEY constraint failed",
+        "rollback_ok_before_restore": false,
+        "safe_gc_removed": 0,
+        "unsafe_gc_ms": 5.234
+      },
+      "steady_state": {
+        "control_db_bytes": 102400,
+        "db_digests": [
+          "5e29ffadbadf9d6340730c7eca1e5c47fda9bd3e5f2fa000dce2987c440607a2",
+          "c88b89d21046838b92ef379b4d1dfb3d6b6362932ab47e700b67eb02fda0c710"
+        ],
+        "orphan_blobs": [],
+        "sidecar_artifact_bytes": 0,
+        "stored_blobs": [
+          "5e29ffadbadf9d6340730c7eca1e5c47fda9bd3e5f2fa000dce2987c440607a2",
+          "c88b89d21046838b92ef379b4d1dfb3d6b6362932ab47e700b67eb02fda0c710"
+        ],
+        "stored_count": 2
+      }
+    },
+    "B_external_artifact_store": {
+      "backup_cost": {
+        "artifact_backup_bytes": 49152,
+        "backup_pair_total_bytes": 102400,
+        "control_backup_bytes": 53248
+      },
+      "root": "/tmp/tenon-B_external_artifact_store-rr3ac05v",
+      "scenario1_crash_after_blob_write": {
+        "candidate_blob_present_after_crash": true,
+        "candidate_pointer_committed_after_crash": false,
+        "crash_elapsed_ms": 14.532,
+        "dangling_pointer": false,
+        "orphan_artifact": true,
+        "post_recovery_active": "5e29ffadbadf9d6340730c7eca1e5c47fda9bd3e5f2fa000dce2987c440607a2",
+        "post_recovery_generation": 1,
+        "post_recovery_orphans": [],
+        "recovery_mode": "replay_metadata_only_blob_dedup_hit",
+        "recovery_ms": 19.107
+      },
+      "scenario2_gc_while_rollbackable": {
+        "final_active": "c88b89d21046838b92ef379b4d1dfb3d6b6362932ab47e700b67eb02fda0c710",
+        "final_bytes_match_digest": true,
+        "final_generation": 2,
+        "recovery_mode": "restore_single_object_by_content_address",
+        "restore_input_bytes": 24576,
+        "restore_ms": 0.082,
+        "rollback_attempt_ms": 0.241,
+        "rollback_error": "FileNotFoundError: c88b89d21046838b92ef379b4d1dfb3d6b6362932ab47e700b67eb02fda0c710",
+        "rollback_ok_before_restore": false,
+        "safe_gc_removed": 0,
+        "unsafe_gc_ms": 0.029
+      },
+      "steady_state": {
+        "control_db_bytes": 53248,
+        "db_digests": [
+          "5e29ffadbadf9d6340730c7eca1e5c47fda9bd3e5f2fa000dce2987c440607a2",
+          "c88b89d21046838b92ef379b4d1dfb3d6b6362932ab47e700b67eb02fda0c710"
+        ],
+        "orphan_blobs": [],
+        "sidecar_artifact_bytes": 49152,
+        "stored_blobs": [
+          "5e29ffadbadf9d6340730c7eca1e5c47fda9bd3e5f2fa000dce2987c440607a2",
+          "c88b89d21046838b92ef379b4d1dfb3d6b6362932ab47e700b67eb02fda0c710"
+        ],
+        "stored_count": 2
+      }
+    }
+  },
+  "candidate": {
+    "candidate_bytes": 24576,
+    "candidate_sha256": "5e29ffadbadf9d6340730c7eca1e5c47fda9bd3e5f2fa000dce2987c440607a2",
+    "source_bytes": 24576,
+    "source_sha256": "c88b89d21046838b92ef379b4d1dfb3d6b6362932ab47e700b67eb02fda0c710"
+  }
+}

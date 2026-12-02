@@ -1,0 +1,39 @@
+{
+  "candidate_bytes": 24576,
+  "candidate_sha256": "5e29ffadbadf9d6340730c7eca1e5c47fda9bd3e5f2fa000dce2987c440607a2",
+  "growth_probe": {
+    "A_in_db_blob": {
+      "artifact_backup_bytes": 0,
+      "backup_pair_total_bytes": 454656,
+      "control_backup_bytes": 454656,
+      "control_db_bytes_on_disk": 454656,
+      "distinct_images": 14,
+      "logical_image_bytes": 393264,
+      "rounds": 12,
+      "sidecar_artifact_bytes": 0
+    },
+    "B_external_artifact_store": {
+      "artifact_backup_bytes": 393264,
+      "backup_pair_total_bytes": 446512,
+      "control_backup_bytes": 53248,
+      "control_db_bytes_on_disk": 53248,
+      "distinct_images": 14,
+      "logical_image_bytes": 393264,
+      "rounds": 12,
+      "sidecar_artifact_bytes": 393264
+    }
+  },
+  "guard_probe": {
+    "A_in_db_blob": {
+      "normal_delete_result": "blocked_by_foreign_key: IntegrityError",
+      "origin_still_resolves": true,
+      "safe_gc_removed": 0
+    },
+    "B_external_artifact_store": {
+      "normal_delete_result": "no_database_foreign_key_on_filesystem",
+      "origin_still_resolves": true,
+      "protection_mechanism": "application_side_reference_set_check_only",
+      "safe_gc_removed": 0
+    }
+  }
+}

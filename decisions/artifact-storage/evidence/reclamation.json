@@ -1,0 +1,26 @@
+{
+  "A_in_db_blob": {
+    "db_bytes_after_gc_delete": 339968,
+    "db_bytes_after_vacuum": 159744,
+    "db_bytes_before_gc": 339968,
+    "gc_action": "DELETE rows inside write transaction (needs full-table scan + FK checks)",
+    "gc_removed": 6,
+    "orphan_count": 6,
+    "page_count_after_vacuum": 39,
+    "page_count_before_vacuum": 83,
+    "space_returned_by_delete": 0,
+    "vacuum_required_to_return_space": true,
+    "vacuum_rewrites_whole_database": true
+  },
+  "B_external_artifact_store": {
+    "artifact_bytes_after_gc": 106504,
+    "artifact_bytes_before_gc": 278560,
+    "control_db_bytes_after": 53248,
+    "control_db_bytes_before": 53248,
+    "gc_action": "unlink content-addressed object files (no database rewrite)",
+    "gc_removed": 6,
+    "orphan_count": 6,
+    "space_returned_immediately": 172056,
+    "vacuum_required_to_return_space": false
+  }
+}
