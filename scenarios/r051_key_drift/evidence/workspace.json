@@ -1,0 +1,96 @@
+{
+  "blueprints": [
+    {
+      "created": "2026-12-02 03:08:42",
+      "id": 4,
+      "source": "3667e1c6fde9c8271df6616affc119f6e76820d8d9fbc8e2594254995c5b8d37",
+      "title": "r051-P3-规范孪生源新方案"
+    },
+    {
+      "created": "2026-12-02 03:08:42",
+      "id": 3,
+      "source": "11f0d23a7fae47b099f7bab0fb3414f96db4e1054ea9d2c7ebefb5da340da991",
+      "title": "r051-P2-前导零text_integer契约探针"
+    },
+    {
+      "created": "2026-12-02 03:08:42",
+      "id": 2,
+      "source": "11f0d23a7fae47b099f7bab0fb3414f96db4e1054ea9d2c7ebefb5da340da991",
+      "title": "r051-P1-键统一TEXT-父integer_text"
+    },
+    {
+      "created": "2026-12-02 03:08:42",
+      "id": 1,
+      "source": "11f0d23a7fae47b099f7bab0fb3414f96db4e1054ea9d2c7ebefb5da340da991",
+      "title": "r051-P0-朴素忠实-BINARY默认"
+    }
+  ],
+  "cartridges": [
+    {
+      "created": "2026-12-02 03:08:42",
+      "digest": "3667e1c6fde9c8271df6616affc119f6e76820d8d9fbc8e2594254995c5b8d37",
+      "title": "SQLite 快照",
+      "total_rows": 20
+    },
+    {
+      "created": "2026-12-02 03:08:42",
+      "digest": "11f0d23a7fae47b099f7bab0fb3414f96db4e1054ea9d2c7ebefb5da340da991",
+      "title": "SQLite 快照",
+      "total_rows": 11
+    }
+  ],
+  "imprints": [
+    {
+      "checksum": "c23c493d96f73d511f329a84fba43aaff36cdb24fa8ed6a3724a33968b2d8606",
+      "created": "2026-12-02 03:08:42",
+      "id": 1,
+      "rehearsal": 4
+    }
+  ],
+  "lanes": [
+    {
+      "active": "3667e1c6fde9c8271df6616affc119f6e76820d8d9fbc8e2594254995c5b8d37",
+      "generation": 2,
+      "head": null,
+      "name": "r051_furnace_key",
+      "origin": "3667e1c6fde9c8271df6616affc119f6e76820d8d9fbc8e2594254995c5b8d37"
+    }
+  ],
+  "rehearsals": [
+    {
+      "blueprint": 4,
+      "candidate": "c23c493d96f73d511f329a84fba43aaff36cdb24fa8ed6a3724a33968b2d8606",
+      "created": "2026-12-02 03:08:42",
+      "id": 5,
+      "status": "passed"
+    },
+    {
+      "blueprint": 4,
+      "candidate": "c23c493d96f73d511f329a84fba43aaff36cdb24fa8ed6a3724a33968b2d8606",
+      "created": "2026-12-02 03:08:42",
+      "id": 4,
+      "status": "passed"
+    },
+    {
+      "blueprint": 3,
+      "candidate": null,
+      "created": "2026-12-02 03:08:42",
+      "id": 3,
+      "status": "blocked"
+    },
+    {
+      "blueprint": 2,
+      "candidate": null,
+      "created": "2026-12-02 03:08:42",
+      "id": 2,
+      "status": "blocked"
+    },
+    {
+      "blueprint": 1,
+      "candidate": null,
+      "created": "2026-12-02 03:08:42",
+      "id": 1,
+      "status": "blocked"
+    }
+  ]
+}

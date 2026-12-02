@@ -1,0 +1,2175 @@
+{
+  "P0_naive": [
+    {
+      "target_table": "grid_case",
+      "target_column": "grid_code",
+      "source_table": "grid_nc",
+      "row_pk": [
+        "Grid-A",
+        1
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "grid_code"
+      },
+      "target_kind": "TEXT",
+      "source_value": "Grid-A",
+      "projected_value": "Grid-A",
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "grid_case",
+      "target_column": "bay_no",
+      "source_table": "grid_nc",
+      "row_pk": [
+        "Grid-A",
+        1
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "bay_no"
+      },
+      "target_kind": "INTEGER",
+      "source_value": 1,
+      "projected_value": 1,
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "grid_case",
+      "target_column": "grid_code",
+      "source_table": "grid_nc",
+      "row_pk": [
+        "Grid-B",
+        2
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "grid_code"
+      },
+      "target_kind": "TEXT",
+      "source_value": "Grid-B",
+      "projected_value": "Grid-B",
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "grid_case",
+      "target_column": "bay_no",
+      "source_table": "grid_nc",
+      "row_pk": [
+        "Grid-B",
+        2
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "bay_no"
+      },
+      "target_kind": "INTEGER",
+      "source_value": 2,
+      "projected_value": 2,
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_case",
+      "target_column": "charge_id",
+      "source_table": "charge_nc",
+      "row_pk": [
+        101
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "charge_id"
+      },
+      "target_kind": "INTEGER",
+      "source_value": 101,
+      "projected_value": 101,
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_case",
+      "target_column": "grid_code",
+      "source_table": "charge_nc",
+      "row_pk": [
+        101
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "grid_code"
+      },
+      "target_kind": "TEXT",
+      "source_value": "grid-a",
+      "projected_value": "grid-a",
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_case",
+      "target_column": "bay_no",
+      "source_table": "charge_nc",
+      "row_pk": [
+        101
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "bay_no"
+      },
+      "target_kind": "INTEGER",
+      "source_value": 1,
+      "projected_value": 1,
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_case",
+      "target_column": "charge_id",
+      "source_table": "charge_nc",
+      "row_pk": [
+        102
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "charge_id"
+      },
+      "target_kind": "INTEGER",
+      "source_value": 102,
+      "projected_value": 102,
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_case",
+      "target_column": "grid_code",
+      "source_table": "charge_nc",
+      "row_pk": [
+        102
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "grid_code"
+      },
+      "target_kind": "TEXT",
+      "source_value": "GRID-A",
+      "projected_value": "GRID-A",
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_case",
+      "target_column": "bay_no",
+      "source_table": "charge_nc",
+      "row_pk": [
+        102
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "bay_no"
+      },
+      "target_kind": "INTEGER",
+      "source_value": 1,
+      "projected_value": 1,
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_case",
+      "target_column": "charge_id",
+      "source_table": "charge_nc",
+      "row_pk": [
+        103
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "charge_id"
+      },
+      "target_kind": "INTEGER",
+      "source_value": 103,
+      "projected_value": 103,
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_case",
+      "target_column": "grid_code",
+      "source_table": "charge_nc",
+      "row_pk": [
+        103
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "grid_code"
+      },
+      "target_kind": "TEXT",
+      "source_value": "Grid-A",
+      "projected_value": "Grid-A",
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_case",
+      "target_column": "bay_no",
+      "source_table": "charge_nc",
+      "row_pk": [
+        103
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "bay_no"
+      },
+      "target_kind": "INTEGER",
+      "source_value": 1,
+      "projected_value": 1,
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_case",
+      "target_column": "charge_id",
+      "source_table": "charge_nc",
+      "row_pk": [
+        104
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "charge_id"
+      },
+      "target_kind": "INTEGER",
+      "source_value": 104,
+      "projected_value": 104,
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_case",
+      "target_column": "grid_code",
+      "source_table": "charge_nc",
+      "row_pk": [
+        104
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "grid_code"
+      },
+      "target_kind": "TEXT",
+      "source_value": "grid-b",
+      "projected_value": "grid-b",
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_case",
+      "target_column": "bay_no",
+      "source_table": "charge_nc",
+      "row_pk": [
+        104
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "bay_no"
+      },
+      "target_kind": "INTEGER",
+      "source_value": 2,
+      "projected_value": 2,
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "grid_zero",
+      "target_column": "grid_code",
+      "source_table": "grid_zp",
+      "row_pk": [
+        "ZPLANT",
+        1
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "grid_code"
+      },
+      "target_kind": "TEXT",
+      "source_value": "ZPLANT",
+      "projected_value": "ZPLANT",
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "grid_zero",
+      "target_column": "cell_no",
+      "source_table": "grid_zp",
+      "row_pk": [
+        "ZPLANT",
+        1
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "cell_no"
+      },
+      "target_kind": "INTEGER",
+      "source_value": 1,
+      "projected_value": 1,
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "grid_zero",
+      "target_column": "grid_code",
+      "source_table": "grid_zp",
+      "row_pk": [
+        "ZPLANT",
+        7
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "grid_code"
+      },
+      "target_kind": "TEXT",
+      "source_value": "ZPLANT",
+      "projected_value": "ZPLANT",
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "grid_zero",
+      "target_column": "cell_no",
+      "source_table": "grid_zp",
+      "row_pk": [
+        "ZPLANT",
+        7
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "cell_no"
+      },
+      "target_kind": "INTEGER",
+      "source_value": 7,
+      "projected_value": 7,
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_zero",
+      "target_column": "charge_id",
+      "source_table": "charge_zp",
+      "row_pk": [
+        201
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "charge_id"
+      },
+      "target_kind": "INTEGER",
+      "source_value": 201,
+      "projected_value": 201,
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_zero",
+      "target_column": "grid_code",
+      "source_table": "charge_zp",
+      "row_pk": [
+        201
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "grid_code"
+      },
+      "target_kind": "TEXT",
+      "source_value": "ZPLANT",
+      "projected_value": "ZPLANT",
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_zero",
+      "target_column": "cell_no",
+      "source_table": "charge_zp",
+      "row_pk": [
+        201
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "cell_no"
+      },
+      "target_kind": "ANY",
+      "source_value": "01",
+      "projected_value": "01",
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_zero",
+      "target_column": "charge_id",
+      "source_table": "charge_zp",
+      "row_pk": [
+        202
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "charge_id"
+      },
+      "target_kind": "INTEGER",
+      "source_value": 202,
+      "projected_value": 202,
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_zero",
+      "target_column": "grid_code",
+      "source_table": "charge_zp",
+      "row_pk": [
+        202
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "grid_code"
+      },
+      "target_kind": "TEXT",
+      "source_value": "ZPLANT",
+      "projected_value": "ZPLANT",
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_zero",
+      "target_column": "cell_no",
+      "source_table": "charge_zp",
+      "row_pk": [
+        202
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "cell_no"
+      },
+      "target_kind": "ANY",
+      "source_value": "07",
+      "projected_value": "07",
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_zero",
+      "target_column": "charge_id",
+      "source_table": "charge_zp",
+      "row_pk": [
+        203
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "charge_id"
+      },
+      "target_kind": "INTEGER",
+      "source_value": 203,
+      "projected_value": 203,
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_zero",
+      "target_column": "grid_code",
+      "source_table": "charge_zp",
+      "row_pk": [
+        203
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "grid_code"
+      },
+      "target_kind": "TEXT",
+      "source_value": "ZPLANT",
+      "projected_value": "ZPLANT",
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_zero",
+      "target_column": "cell_no",
+      "source_table": "charge_zp",
+      "row_pk": [
+        203
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "cell_no"
+      },
+      "target_kind": "ANY",
+      "source_value": "1",
+      "projected_value": "1",
+      "value_changed": false,
+      "error": null
+    }
+  ],
+  "P1_text_unify": [
+    {
+      "target_table": "grid_case",
+      "target_column": "grid_code",
+      "source_table": "grid_nc",
+      "row_pk": [
+        "Grid-A",
+        1
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "grid_code"
+      },
+      "target_kind": "TEXT",
+      "source_value": "Grid-A",
+      "projected_value": "Grid-A",
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "grid_case",
+      "target_column": "bay_no",
+      "source_table": "grid_nc",
+      "row_pk": [
+        "Grid-A",
+        1
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "bay_no"
+      },
+      "target_kind": "INTEGER",
+      "source_value": 1,
+      "projected_value": 1,
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "grid_case",
+      "target_column": "grid_code",
+      "source_table": "grid_nc",
+      "row_pk": [
+        "Grid-B",
+        2
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "grid_code"
+      },
+      "target_kind": "TEXT",
+      "source_value": "Grid-B",
+      "projected_value": "Grid-B",
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "grid_case",
+      "target_column": "bay_no",
+      "source_table": "grid_nc",
+      "row_pk": [
+        "Grid-B",
+        2
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "bay_no"
+      },
+      "target_kind": "INTEGER",
+      "source_value": 2,
+      "projected_value": 2,
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_case",
+      "target_column": "charge_id",
+      "source_table": "charge_nc",
+      "row_pk": [
+        101
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "charge_id"
+      },
+      "target_kind": "INTEGER",
+      "source_value": 101,
+      "projected_value": 101,
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_case",
+      "target_column": "grid_code",
+      "source_table": "charge_nc",
+      "row_pk": [
+        101
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "grid_code"
+      },
+      "target_kind": "TEXT",
+      "source_value": "grid-a",
+      "projected_value": "grid-a",
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_case",
+      "target_column": "bay_no",
+      "source_table": "charge_nc",
+      "row_pk": [
+        101
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "bay_no"
+      },
+      "target_kind": "INTEGER",
+      "source_value": 1,
+      "projected_value": 1,
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_case",
+      "target_column": "charge_id",
+      "source_table": "charge_nc",
+      "row_pk": [
+        102
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "charge_id"
+      },
+      "target_kind": "INTEGER",
+      "source_value": 102,
+      "projected_value": 102,
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_case",
+      "target_column": "grid_code",
+      "source_table": "charge_nc",
+      "row_pk": [
+        102
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "grid_code"
+      },
+      "target_kind": "TEXT",
+      "source_value": "GRID-A",
+      "projected_value": "GRID-A",
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_case",
+      "target_column": "bay_no",
+      "source_table": "charge_nc",
+      "row_pk": [
+        102
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "bay_no"
+      },
+      "target_kind": "INTEGER",
+      "source_value": 1,
+      "projected_value": 1,
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_case",
+      "target_column": "charge_id",
+      "source_table": "charge_nc",
+      "row_pk": [
+        103
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "charge_id"
+      },
+      "target_kind": "INTEGER",
+      "source_value": 103,
+      "projected_value": 103,
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_case",
+      "target_column": "grid_code",
+      "source_table": "charge_nc",
+      "row_pk": [
+        103
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "grid_code"
+      },
+      "target_kind": "TEXT",
+      "source_value": "Grid-A",
+      "projected_value": "Grid-A",
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_case",
+      "target_column": "bay_no",
+      "source_table": "charge_nc",
+      "row_pk": [
+        103
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "bay_no"
+      },
+      "target_kind": "INTEGER",
+      "source_value": 1,
+      "projected_value": 1,
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_case",
+      "target_column": "charge_id",
+      "source_table": "charge_nc",
+      "row_pk": [
+        104
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "charge_id"
+      },
+      "target_kind": "INTEGER",
+      "source_value": 104,
+      "projected_value": 104,
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_case",
+      "target_column": "grid_code",
+      "source_table": "charge_nc",
+      "row_pk": [
+        104
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "grid_code"
+      },
+      "target_kind": "TEXT",
+      "source_value": "grid-b",
+      "projected_value": "grid-b",
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_case",
+      "target_column": "bay_no",
+      "source_table": "charge_nc",
+      "row_pk": [
+        104
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "bay_no"
+      },
+      "target_kind": "INTEGER",
+      "source_value": 2,
+      "projected_value": 2,
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "grid_zero",
+      "target_column": "grid_code",
+      "source_table": "grid_zp",
+      "row_pk": [
+        "ZPLANT",
+        1
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "grid_code"
+      },
+      "target_kind": "TEXT",
+      "source_value": "ZPLANT",
+      "projected_value": "ZPLANT",
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "grid_zero",
+      "target_column": "cell_no",
+      "source_table": "grid_zp",
+      "row_pk": [
+        "ZPLANT",
+        1
+      ],
+      "projection": {
+        "cast": "integer_text",
+        "column": "cell_no"
+      },
+      "target_kind": "TEXT",
+      "source_value": 1,
+      "projected_value": "1",
+      "value_changed": true,
+      "error": null
+    },
+    {
+      "target_table": "grid_zero",
+      "target_column": "grid_code",
+      "source_table": "grid_zp",
+      "row_pk": [
+        "ZPLANT",
+        7
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "grid_code"
+      },
+      "target_kind": "TEXT",
+      "source_value": "ZPLANT",
+      "projected_value": "ZPLANT",
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "grid_zero",
+      "target_column": "cell_no",
+      "source_table": "grid_zp",
+      "row_pk": [
+        "ZPLANT",
+        7
+      ],
+      "projection": {
+        "cast": "integer_text",
+        "column": "cell_no"
+      },
+      "target_kind": "TEXT",
+      "source_value": 7,
+      "projected_value": "7",
+      "value_changed": true,
+      "error": null
+    },
+    {
+      "target_table": "charge_zero",
+      "target_column": "charge_id",
+      "source_table": "charge_zp",
+      "row_pk": [
+        201
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "charge_id"
+      },
+      "target_kind": "INTEGER",
+      "source_value": 201,
+      "projected_value": 201,
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_zero",
+      "target_column": "grid_code",
+      "source_table": "charge_zp",
+      "row_pk": [
+        201
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "grid_code"
+      },
+      "target_kind": "TEXT",
+      "source_value": "ZPLANT",
+      "projected_value": "ZPLANT",
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_zero",
+      "target_column": "cell_no",
+      "source_table": "charge_zp",
+      "row_pk": [
+        201
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "cell_no"
+      },
+      "target_kind": "TEXT",
+      "source_value": "01",
+      "projected_value": "01",
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_zero",
+      "target_column": "charge_id",
+      "source_table": "charge_zp",
+      "row_pk": [
+        202
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "charge_id"
+      },
+      "target_kind": "INTEGER",
+      "source_value": 202,
+      "projected_value": 202,
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_zero",
+      "target_column": "grid_code",
+      "source_table": "charge_zp",
+      "row_pk": [
+        202
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "grid_code"
+      },
+      "target_kind": "TEXT",
+      "source_value": "ZPLANT",
+      "projected_value": "ZPLANT",
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_zero",
+      "target_column": "cell_no",
+      "source_table": "charge_zp",
+      "row_pk": [
+        202
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "cell_no"
+      },
+      "target_kind": "TEXT",
+      "source_value": "07",
+      "projected_value": "07",
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_zero",
+      "target_column": "charge_id",
+      "source_table": "charge_zp",
+      "row_pk": [
+        203
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "charge_id"
+      },
+      "target_kind": "INTEGER",
+      "source_value": 203,
+      "projected_value": 203,
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_zero",
+      "target_column": "grid_code",
+      "source_table": "charge_zp",
+      "row_pk": [
+        203
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "grid_code"
+      },
+      "target_kind": "TEXT",
+      "source_value": "ZPLANT",
+      "projected_value": "ZPLANT",
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_zero",
+      "target_column": "cell_no",
+      "source_table": "charge_zp",
+      "row_pk": [
+        203
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "cell_no"
+      },
+      "target_kind": "TEXT",
+      "source_value": "1",
+      "projected_value": "1",
+      "value_changed": false,
+      "error": null
+    }
+  ],
+  "P2_cast_guard": [
+    {
+      "target_table": "grid_case",
+      "target_column": "grid_code",
+      "source_table": "grid_nc",
+      "row_pk": [
+        "Grid-A",
+        1
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "grid_code"
+      },
+      "target_kind": "TEXT",
+      "source_value": "Grid-A",
+      "projected_value": "Grid-A",
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "grid_case",
+      "target_column": "bay_no",
+      "source_table": "grid_nc",
+      "row_pk": [
+        "Grid-A",
+        1
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "bay_no"
+      },
+      "target_kind": "INTEGER",
+      "source_value": 1,
+      "projected_value": 1,
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "grid_case",
+      "target_column": "grid_code",
+      "source_table": "grid_nc",
+      "row_pk": [
+        "Grid-B",
+        2
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "grid_code"
+      },
+      "target_kind": "TEXT",
+      "source_value": "Grid-B",
+      "projected_value": "Grid-B",
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "grid_case",
+      "target_column": "bay_no",
+      "source_table": "grid_nc",
+      "row_pk": [
+        "Grid-B",
+        2
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "bay_no"
+      },
+      "target_kind": "INTEGER",
+      "source_value": 2,
+      "projected_value": 2,
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_case",
+      "target_column": "charge_id",
+      "source_table": "charge_nc",
+      "row_pk": [
+        101
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "charge_id"
+      },
+      "target_kind": "INTEGER",
+      "source_value": 101,
+      "projected_value": 101,
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_case",
+      "target_column": "grid_code",
+      "source_table": "charge_nc",
+      "row_pk": [
+        101
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "grid_code"
+      },
+      "target_kind": "TEXT",
+      "source_value": "grid-a",
+      "projected_value": "grid-a",
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_case",
+      "target_column": "bay_no",
+      "source_table": "charge_nc",
+      "row_pk": [
+        101
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "bay_no"
+      },
+      "target_kind": "INTEGER",
+      "source_value": 1,
+      "projected_value": 1,
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_case",
+      "target_column": "charge_id",
+      "source_table": "charge_nc",
+      "row_pk": [
+        102
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "charge_id"
+      },
+      "target_kind": "INTEGER",
+      "source_value": 102,
+      "projected_value": 102,
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_case",
+      "target_column": "grid_code",
+      "source_table": "charge_nc",
+      "row_pk": [
+        102
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "grid_code"
+      },
+      "target_kind": "TEXT",
+      "source_value": "GRID-A",
+      "projected_value": "GRID-A",
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_case",
+      "target_column": "bay_no",
+      "source_table": "charge_nc",
+      "row_pk": [
+        102
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "bay_no"
+      },
+      "target_kind": "INTEGER",
+      "source_value": 1,
+      "projected_value": 1,
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_case",
+      "target_column": "charge_id",
+      "source_table": "charge_nc",
+      "row_pk": [
+        103
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "charge_id"
+      },
+      "target_kind": "INTEGER",
+      "source_value": 103,
+      "projected_value": 103,
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_case",
+      "target_column": "grid_code",
+      "source_table": "charge_nc",
+      "row_pk": [
+        103
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "grid_code"
+      },
+      "target_kind": "TEXT",
+      "source_value": "Grid-A",
+      "projected_value": "Grid-A",
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_case",
+      "target_column": "bay_no",
+      "source_table": "charge_nc",
+      "row_pk": [
+        103
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "bay_no"
+      },
+      "target_kind": "INTEGER",
+      "source_value": 1,
+      "projected_value": 1,
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_case",
+      "target_column": "charge_id",
+      "source_table": "charge_nc",
+      "row_pk": [
+        104
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "charge_id"
+      },
+      "target_kind": "INTEGER",
+      "source_value": 104,
+      "projected_value": 104,
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_case",
+      "target_column": "grid_code",
+      "source_table": "charge_nc",
+      "row_pk": [
+        104
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "grid_code"
+      },
+      "target_kind": "TEXT",
+      "source_value": "grid-b",
+      "projected_value": "grid-b",
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_case",
+      "target_column": "bay_no",
+      "source_table": "charge_nc",
+      "row_pk": [
+        104
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "bay_no"
+      },
+      "target_kind": "INTEGER",
+      "source_value": 2,
+      "projected_value": 2,
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "grid_zero",
+      "target_column": "grid_code",
+      "source_table": "grid_zp",
+      "row_pk": [
+        "ZPLANT",
+        1
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "grid_code"
+      },
+      "target_kind": "TEXT",
+      "source_value": "ZPLANT",
+      "projected_value": "ZPLANT",
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "grid_zero",
+      "target_column": "cell_no",
+      "source_table": "grid_zp",
+      "row_pk": [
+        "ZPLANT",
+        1
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "cell_no"
+      },
+      "target_kind": "INTEGER",
+      "source_value": 1,
+      "projected_value": 1,
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "grid_zero",
+      "target_column": "grid_code",
+      "source_table": "grid_zp",
+      "row_pk": [
+        "ZPLANT",
+        7
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "grid_code"
+      },
+      "target_kind": "TEXT",
+      "source_value": "ZPLANT",
+      "projected_value": "ZPLANT",
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "grid_zero",
+      "target_column": "cell_no",
+      "source_table": "grid_zp",
+      "row_pk": [
+        "ZPLANT",
+        7
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "cell_no"
+      },
+      "target_kind": "INTEGER",
+      "source_value": 7,
+      "projected_value": 7,
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_zero",
+      "target_column": "charge_id",
+      "source_table": "charge_zp",
+      "row_pk": [
+        201
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "charge_id"
+      },
+      "target_kind": "INTEGER",
+      "source_value": 201,
+      "projected_value": 201,
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_zero",
+      "target_column": "grid_code",
+      "source_table": "charge_zp",
+      "row_pk": [
+        201
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "grid_code"
+      },
+      "target_kind": "TEXT",
+      "source_value": "ZPLANT",
+      "projected_value": "ZPLANT",
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_zero",
+      "target_column": "cell_no",
+      "source_table": "charge_zp",
+      "row_pk": [
+        201
+      ],
+      "projection": {
+        "cast": "text_integer",
+        "column": "cell_no"
+      },
+      "target_kind": "INTEGER",
+      "source_value": "01",
+      "projected_value": null,
+      "value_changed": null,
+      "error": {
+        "code": "cast_text",
+        "message": "文本不是规范十进制整数。",
+        "details": {}
+      }
+    },
+    {
+      "target_table": "charge_zero",
+      "target_column": "charge_id",
+      "source_table": "charge_zp",
+      "row_pk": [
+        202
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "charge_id"
+      },
+      "target_kind": "INTEGER",
+      "source_value": 202,
+      "projected_value": 202,
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_zero",
+      "target_column": "grid_code",
+      "source_table": "charge_zp",
+      "row_pk": [
+        202
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "grid_code"
+      },
+      "target_kind": "TEXT",
+      "source_value": "ZPLANT",
+      "projected_value": "ZPLANT",
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_zero",
+      "target_column": "cell_no",
+      "source_table": "charge_zp",
+      "row_pk": [
+        202
+      ],
+      "projection": {
+        "cast": "text_integer",
+        "column": "cell_no"
+      },
+      "target_kind": "INTEGER",
+      "source_value": "07",
+      "projected_value": null,
+      "value_changed": null,
+      "error": {
+        "code": "cast_text",
+        "message": "文本不是规范十进制整数。",
+        "details": {}
+      }
+    },
+    {
+      "target_table": "charge_zero",
+      "target_column": "charge_id",
+      "source_table": "charge_zp",
+      "row_pk": [
+        203
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "charge_id"
+      },
+      "target_kind": "INTEGER",
+      "source_value": 203,
+      "projected_value": 203,
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_zero",
+      "target_column": "grid_code",
+      "source_table": "charge_zp",
+      "row_pk": [
+        203
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "grid_code"
+      },
+      "target_kind": "TEXT",
+      "source_value": "ZPLANT",
+      "projected_value": "ZPLANT",
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_zero",
+      "target_column": "cell_no",
+      "source_table": "charge_zp",
+      "row_pk": [
+        203
+      ],
+      "projection": {
+        "cast": "text_integer",
+        "column": "cell_no"
+      },
+      "target_kind": "INTEGER",
+      "source_value": "1",
+      "projected_value": 1,
+      "value_changed": true,
+      "error": null
+    }
+  ],
+  "P3_canonical": [
+    {
+      "target_table": "grid_case",
+      "target_column": "grid_code",
+      "source_table": "grid_nc",
+      "row_pk": [
+        "grid-a",
+        1
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "grid_code"
+      },
+      "target_kind": "TEXT",
+      "source_value": "grid-a",
+      "projected_value": "grid-a",
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "grid_case",
+      "target_column": "bay_no",
+      "source_table": "grid_nc",
+      "row_pk": [
+        "grid-a",
+        1
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "bay_no"
+      },
+      "target_kind": "INTEGER",
+      "source_value": 1,
+      "projected_value": 1,
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "grid_case",
+      "target_column": "grid_code",
+      "source_table": "grid_nc",
+      "row_pk": [
+        "grid-b",
+        2
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "grid_code"
+      },
+      "target_kind": "TEXT",
+      "source_value": "grid-b",
+      "projected_value": "grid-b",
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "grid_case",
+      "target_column": "bay_no",
+      "source_table": "grid_nc",
+      "row_pk": [
+        "grid-b",
+        2
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "bay_no"
+      },
+      "target_kind": "INTEGER",
+      "source_value": 2,
+      "projected_value": 2,
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_case",
+      "target_column": "charge_id",
+      "source_table": "charge_nc",
+      "row_pk": [
+        101
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "charge_id"
+      },
+      "target_kind": "INTEGER",
+      "source_value": 101,
+      "projected_value": 101,
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_case",
+      "target_column": "grid_code",
+      "source_table": "charge_nc",
+      "row_pk": [
+        101
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "grid_code"
+      },
+      "target_kind": "TEXT",
+      "source_value": "grid-a",
+      "projected_value": "grid-a",
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_case",
+      "target_column": "bay_no",
+      "source_table": "charge_nc",
+      "row_pk": [
+        101
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "bay_no"
+      },
+      "target_kind": "INTEGER",
+      "source_value": 1,
+      "projected_value": 1,
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_case",
+      "target_column": "charge_id",
+      "source_table": "charge_nc",
+      "row_pk": [
+        102
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "charge_id"
+      },
+      "target_kind": "INTEGER",
+      "source_value": 102,
+      "projected_value": 102,
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_case",
+      "target_column": "grid_code",
+      "source_table": "charge_nc",
+      "row_pk": [
+        102
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "grid_code"
+      },
+      "target_kind": "TEXT",
+      "source_value": "grid-a",
+      "projected_value": "grid-a",
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_case",
+      "target_column": "bay_no",
+      "source_table": "charge_nc",
+      "row_pk": [
+        102
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "bay_no"
+      },
+      "target_kind": "INTEGER",
+      "source_value": 1,
+      "projected_value": 1,
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_case",
+      "target_column": "charge_id",
+      "source_table": "charge_nc",
+      "row_pk": [
+        103
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "charge_id"
+      },
+      "target_kind": "INTEGER",
+      "source_value": 103,
+      "projected_value": 103,
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_case",
+      "target_column": "grid_code",
+      "source_table": "charge_nc",
+      "row_pk": [
+        103
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "grid_code"
+      },
+      "target_kind": "TEXT",
+      "source_value": "grid-a",
+      "projected_value": "grid-a",
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_case",
+      "target_column": "bay_no",
+      "source_table": "charge_nc",
+      "row_pk": [
+        103
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "bay_no"
+      },
+      "target_kind": "INTEGER",
+      "source_value": 1,
+      "projected_value": 1,
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_case",
+      "target_column": "charge_id",
+      "source_table": "charge_nc",
+      "row_pk": [
+        104
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "charge_id"
+      },
+      "target_kind": "INTEGER",
+      "source_value": 104,
+      "projected_value": 104,
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_case",
+      "target_column": "grid_code",
+      "source_table": "charge_nc",
+      "row_pk": [
+        104
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "grid_code"
+      },
+      "target_kind": "TEXT",
+      "source_value": "grid-b",
+      "projected_value": "grid-b",
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_case",
+      "target_column": "bay_no",
+      "source_table": "charge_nc",
+      "row_pk": [
+        104
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "bay_no"
+      },
+      "target_kind": "INTEGER",
+      "source_value": 2,
+      "projected_value": 2,
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "grid_zero",
+      "target_column": "grid_code",
+      "source_table": "grid_zp",
+      "row_pk": [
+        "zplant",
+        "1"
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "grid_code"
+      },
+      "target_kind": "TEXT",
+      "source_value": "zplant",
+      "projected_value": "zplant",
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "grid_zero",
+      "target_column": "cell_no",
+      "source_table": "grid_zp",
+      "row_pk": [
+        "zplant",
+        "1"
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "cell_no"
+      },
+      "target_kind": "TEXT",
+      "source_value": "1",
+      "projected_value": "1",
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "grid_zero",
+      "target_column": "grid_code",
+      "source_table": "grid_zp",
+      "row_pk": [
+        "zplant",
+        "7"
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "grid_code"
+      },
+      "target_kind": "TEXT",
+      "source_value": "zplant",
+      "projected_value": "zplant",
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "grid_zero",
+      "target_column": "cell_no",
+      "source_table": "grid_zp",
+      "row_pk": [
+        "zplant",
+        "7"
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "cell_no"
+      },
+      "target_kind": "TEXT",
+      "source_value": "7",
+      "projected_value": "7",
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_zero",
+      "target_column": "charge_id",
+      "source_table": "charge_zp",
+      "row_pk": [
+        201
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "charge_id"
+      },
+      "target_kind": "INTEGER",
+      "source_value": 201,
+      "projected_value": 201,
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_zero",
+      "target_column": "grid_code",
+      "source_table": "charge_zp",
+      "row_pk": [
+        201
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "grid_code"
+      },
+      "target_kind": "TEXT",
+      "source_value": "zplant",
+      "projected_value": "zplant",
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_zero",
+      "target_column": "cell_no",
+      "source_table": "charge_zp",
+      "row_pk": [
+        201
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "cell_no"
+      },
+      "target_kind": "TEXT",
+      "source_value": "1",
+      "projected_value": "1",
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_zero",
+      "target_column": "charge_id",
+      "source_table": "charge_zp",
+      "row_pk": [
+        202
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "charge_id"
+      },
+      "target_kind": "INTEGER",
+      "source_value": 202,
+      "projected_value": 202,
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_zero",
+      "target_column": "grid_code",
+      "source_table": "charge_zp",
+      "row_pk": [
+        202
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "grid_code"
+      },
+      "target_kind": "TEXT",
+      "source_value": "zplant",
+      "projected_value": "zplant",
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_zero",
+      "target_column": "cell_no",
+      "source_table": "charge_zp",
+      "row_pk": [
+        202
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "cell_no"
+      },
+      "target_kind": "TEXT",
+      "source_value": "7",
+      "projected_value": "7",
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_zero",
+      "target_column": "charge_id",
+      "source_table": "charge_zp",
+      "row_pk": [
+        203
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "charge_id"
+      },
+      "target_kind": "INTEGER",
+      "source_value": 203,
+      "projected_value": 203,
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_zero",
+      "target_column": "grid_code",
+      "source_table": "charge_zp",
+      "row_pk": [
+        203
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "grid_code"
+      },
+      "target_kind": "TEXT",
+      "source_value": "zplant",
+      "projected_value": "zplant",
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "charge_zero",
+      "target_column": "cell_no",
+      "source_table": "charge_zp",
+      "row_pk": [
+        203
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "cell_no"
+      },
+      "target_kind": "TEXT",
+      "source_value": "1",
+      "projected_value": "1",
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "key_crosswalk",
+      "target_column": "crosswalk_id",
+      "source_table": "key_crosswalk",
+      "row_pk": [
+        1
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "crosswalk_id"
+      },
+      "target_kind": "INTEGER",
+      "source_value": 1,
+      "projected_value": 1,
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "key_crosswalk",
+      "target_column": "crosswalk_id",
+      "source_table": "key_crosswalk",
+      "row_pk": [
+        2
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "crosswalk_id"
+      },
+      "target_kind": "INTEGER",
+      "source_value": 2,
+      "projected_value": 2,
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "key_crosswalk",
+      "target_column": "crosswalk_id",
+      "source_table": "key_crosswalk",
+      "row_pk": [
+        3
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "crosswalk_id"
+      },
+      "target_kind": "INTEGER",
+      "source_value": 3,
+      "projected_value": 3,
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "key_crosswalk",
+      "target_column": "crosswalk_id",
+      "source_table": "key_crosswalk",
+      "row_pk": [
+        4
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "crosswalk_id"
+      },
+      "target_kind": "INTEGER",
+      "source_value": 4,
+      "projected_value": 4,
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "key_crosswalk",
+      "target_column": "crosswalk_id",
+      "source_table": "key_crosswalk",
+      "row_pk": [
+        5
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "crosswalk_id"
+      },
+      "target_kind": "INTEGER",
+      "source_value": 5,
+      "projected_value": 5,
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "key_crosswalk",
+      "target_column": "crosswalk_id",
+      "source_table": "key_crosswalk",
+      "row_pk": [
+        6
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "crosswalk_id"
+      },
+      "target_kind": "INTEGER",
+      "source_value": 6,
+      "projected_value": 6,
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "key_crosswalk",
+      "target_column": "crosswalk_id",
+      "source_table": "key_crosswalk",
+      "row_pk": [
+        7
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "crosswalk_id"
+      },
+      "target_kind": "INTEGER",
+      "source_value": 7,
+      "projected_value": 7,
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "key_crosswalk",
+      "target_column": "crosswalk_id",
+      "source_table": "key_crosswalk",
+      "row_pk": [
+        8
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "crosswalk_id"
+      },
+      "target_kind": "INTEGER",
+      "source_value": 8,
+      "projected_value": 8,
+      "value_changed": false,
+      "error": null
+    },
+    {
+      "target_table": "key_crosswalk",
+      "target_column": "crosswalk_id",
+      "source_table": "key_crosswalk",
+      "row_pk": [
+        9
+      ],
+      "projection": {
+        "cast": "keep",
+        "column": "crosswalk_id"
+      },
+      "target_kind": "INTEGER",
+      "source_value": 9,
+      "projected_value": 9,
+      "value_changed": false,
+      "error": null
+    }
+  ]
+}

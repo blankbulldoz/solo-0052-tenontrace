@@ -1,0 +1,45 @@
+{
+  "blueprint": 4,
+  "candidate": "c23c493d96f73d511f329a84fba43aaff36cdb24fa8ed6a3724a33968b2d8606",
+  "created": "2026-12-02 03:08:42",
+  "id": 5,
+  "receipt": {
+    "candidate": "c23c493d96f73d511f329a84fba43aaff36cdb24fa8ed6a3724a33968b2d8606",
+    "error": null,
+    "plan_sha256": "96a1e6578fd9568154c7735fa7e4c741976504e6a957207454e7e7dfdc728aad",
+    "source": "3667e1c6fde9c8271df6616affc119f6e76820d8d9fbc8e2594254995c5b8d37",
+    "status": "passed",
+    "tables": [
+      {
+        "content_sha256": "0eadf7d48804723cb6842929223d4e42797891a824861c6512be962310e8695b",
+        "rows": 2,
+        "schema_sha256": "c07f562fba19010b59151bd429e191a5d3c767f94ac09e9cfa43ac9bc024d3c4",
+        "table": "grid_case"
+      },
+      {
+        "content_sha256": "fb791b53630ef841e23ab85c7fda95270042a0209c12c0dc1eb3c2323ced3a42",
+        "rows": 4,
+        "schema_sha256": "d4e8557a808fda116a7db4fe4c3c3ef2d7138cae941ea55098b1a1a20956df14",
+        "table": "charge_case"
+      },
+      {
+        "content_sha256": "add6effff2c0121fdbe619d08e91c50b86fdd2254455f942a3245eb7c7557c5a",
+        "rows": 2,
+        "schema_sha256": "66689fd0710805e9b2328fd214b8e581670a850e91fabb59ff523a29f06d2a14",
+        "table": "grid_zero"
+      },
+      {
+        "content_sha256": "17eacce2b3327f3ad21d530d7888eb49b1c189058e43d038c8f43d4d63217a04",
+        "rows": 3,
+        "schema_sha256": "1ba9c2dfb16854bb681c0f01e7fcaf724a2c9ccdd3bc0133a55575746161e0cf",
+        "table": "charge_zero"
+      },
+      {
+        "content_sha256": "86dabea88c6f9532787964c78e24bdd7029e031aced89cf6d0dc65155ce88cde",
+        "rows": 9,
+        "schema_sha256": "5a6f7ece9dfc1daafc1c1fb6c340137d6330f1b2069bfdbb3f27872418584c7b",
+        "table": "key_crosswalk"
+      }
+    ]
+  }
+}

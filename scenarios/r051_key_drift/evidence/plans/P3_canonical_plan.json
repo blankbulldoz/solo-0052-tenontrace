@@ -1,0 +1,266 @@
+{
+  "source": "3667e1c6fde9c8271df6616affc119f6e76820d8d9fbc8e2594254995c5b8d37",
+  "title": "r051-P3-规范孪生源新方案",
+  "targets": [
+    {
+      "name": "grid_case",
+      "source": "grid_nc",
+      "key": [
+        "grid_code",
+        "bay_no"
+      ],
+      "columns": [
+        {
+          "name": "grid_code",
+          "kind": "TEXT",
+          "from": {
+            "column": "grid_code"
+          },
+          "required": false
+        },
+        {
+          "name": "bay_no",
+          "kind": "INTEGER",
+          "from": {
+            "column": "bay_no"
+          },
+          "required": false
+        },
+        {
+          "name": "label",
+          "kind": "TEXT",
+          "from": {
+            "column": "label"
+          },
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "charge_case",
+      "source": "charge_nc",
+      "key": [
+        "charge_id"
+      ],
+      "columns": [
+        {
+          "name": "charge_id",
+          "kind": "INTEGER",
+          "from": {
+            "column": "charge_id"
+          },
+          "required": true
+        },
+        {
+          "name": "grid_code",
+          "kind": "TEXT",
+          "from": {
+            "column": "grid_code"
+          },
+          "required": false
+        },
+        {
+          "name": "bay_no",
+          "kind": "INTEGER",
+          "from": {
+            "column": "bay_no"
+          },
+          "required": false
+        },
+        {
+          "name": "load_ref",
+          "kind": "TEXT",
+          "from": {
+            "column": "load_ref"
+          },
+          "required": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "charge_case_fk",
+          "columns": [
+            "grid_code",
+            "bay_no"
+          ]
+        }
+      ],
+      "foreign": [
+        {
+          "columns": [
+            "grid_code",
+            "bay_no"
+          ],
+          "table": "grid_case",
+          "references": [
+            "grid_code",
+            "bay_no"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "grid_zero",
+      "source": "grid_zp",
+      "key": [
+        "grid_code",
+        "cell_no"
+      ],
+      "columns": [
+        {
+          "name": "grid_code",
+          "kind": "TEXT",
+          "from": {
+            "column": "grid_code"
+          },
+          "required": false
+        },
+        {
+          "name": "cell_no",
+          "kind": "TEXT",
+          "from": {
+            "column": "cell_no"
+          },
+          "required": false
+        },
+        {
+          "name": "label",
+          "kind": "TEXT",
+          "from": {
+            "column": "label"
+          },
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "charge_zero",
+      "source": "charge_zp",
+      "key": [
+        "charge_id"
+      ],
+      "columns": [
+        {
+          "name": "charge_id",
+          "kind": "INTEGER",
+          "from": {
+            "column": "charge_id"
+          },
+          "required": true
+        },
+        {
+          "name": "grid_code",
+          "kind": "TEXT",
+          "from": {
+            "column": "grid_code"
+          },
+          "required": false
+        },
+        {
+          "name": "cell_no",
+          "kind": "TEXT",
+          "from": {
+            "column": "cell_no"
+          },
+          "required": false
+        },
+        {
+          "name": "load_ref",
+          "kind": "TEXT",
+          "from": {
+            "column": "load_ref"
+          },
+          "required": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "charge_zero_fk",
+          "columns": [
+            "grid_code",
+            "cell_no"
+          ]
+        }
+      ],
+      "foreign": [
+        {
+          "columns": [
+            "grid_code",
+            "cell_no"
+          ],
+          "table": "grid_zero",
+          "references": [
+            "grid_code",
+            "cell_no"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "key_crosswalk",
+      "source": "key_crosswalk",
+      "key": [
+        "crosswalk_id"
+      ],
+      "columns": [
+        {
+          "name": "crosswalk_id",
+          "kind": "INTEGER",
+          "from": {
+            "column": "crosswalk_id"
+          },
+          "required": true
+        },
+        {
+          "name": "mechanism",
+          "kind": "TEXT",
+          "from": {
+            "column": "mechanism"
+          },
+          "required": true
+        },
+        {
+          "name": "object_table",
+          "kind": "TEXT",
+          "from": {
+            "column": "object_table"
+          },
+          "required": true
+        },
+        {
+          "name": "row_ref",
+          "kind": "TEXT",
+          "from": {
+            "column": "row_ref"
+          },
+          "required": true
+        },
+        {
+          "name": "source_key_json",
+          "kind": "TEXT",
+          "from": {
+            "column": "source_key_json"
+          },
+          "required": true
+        },
+        {
+          "name": "canonical_key_json",
+          "kind": "TEXT",
+          "from": {
+            "column": "canonical_key_json"
+          },
+          "required": true
+        },
+        {
+          "name": "disposition",
+          "kind": "TEXT",
+          "from": {
+            "column": "disposition"
+          },
+          "required": true
+        }
+      ]
+    }
+  ],
+  "omit": []
+}

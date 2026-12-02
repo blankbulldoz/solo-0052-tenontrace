@@ -1,0 +1,29 @@
+{
+  "blueprint": 3,
+  "candidate": null,
+  "created": "2026-12-02 03:08:42",
+  "id": 3,
+  "receipt": {
+    "candidate": null,
+    "error": {
+      "code": "cast_text",
+      "details": {
+        "column": "cell_no",
+        "source": "charge_zp",
+        "source_key": [
+          [
+            "integer",
+            "201"
+          ]
+        ],
+        "target": "charge_zero"
+      },
+      "message": "文本不是规范十进制整数。",
+      "stage": "copy"
+    },
+    "plan_sha256": "a0ce7a89c51638b4903f3f26a2db4958827040aa357e4af0b72f7b80b89ce75a",
+    "source": "11f0d23a7fae47b099f7bab0fb3414f96db4e1054ea9d2c7ebefb5da340da991",
+    "status": "blocked",
+    "tables": []
+  }
+}

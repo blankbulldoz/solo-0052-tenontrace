@@ -1,0 +1,478 @@
+{
+  "started_utc": "2026-12-02T03:08:42.417234+00:00",
+  "sqlite_version": "3.40.1",
+  "python_version": "3.11.2",
+  "digests": {
+    "incident_d1": "11f0d23a7fae47b099f7bab0fb3414f96db4e1054ea9d2c7ebefb5da340da991",
+    "canonical_d2": "3667e1c6fde9c8271df6616affc119f6e76820d8d9fbc8e2594254995c5b8d37"
+  },
+  "checks": [
+    {
+      "name": "scene.sources_built",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "scene.d1_header",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "register.d1_digest",
+      "ok": true,
+      "detail": "11f0d23a7fae47b0"
+    },
+    {
+      "name": "register.idempotent",
+      "ok": true,
+      "detail": "catalog tables=11 rows"
+    },
+    {
+      "name": "register.d2_digest",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "register.d1_image_bytes_match",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "register.d2_image_bytes_match",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "catalog.captures_nocase_collation",
+      "ok": true,
+      "detail": "[{\"collation\": \"NOCASE\", \"column\": \"grid_code\", \"descending\": false, \"expression\": false}]"
+    },
+    {
+      "name": "catalog.composite_pk",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "catalog.composite_fk",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "freeze.P0_naive",
+      "ok": true,
+      "detail": "blueprint_id=1"
+    },
+    {
+      "name": "freeze.P1_text_unify",
+      "ok": true,
+      "detail": "blueprint_id=2"
+    },
+    {
+      "name": "freeze.P2_cast_guard",
+      "ok": true,
+      "detail": "blueprint_id=3"
+    },
+    {
+      "name": "freeze.P3_canonical",
+      "ok": true,
+      "detail": "blueprint_id=4"
+    },
+    {
+      "name": "rehearse.P0_blocked_fk_integrity",
+      "ok": true,
+      "detail": "findings=[{'parent': 'grid_case', 'reference': 0, 'rowid': None, 'table': 'charge_case'}, {'parent': 'grid_case', 'reference': 0, 'rowid': None, 'table': 'charge_case'}, {'parent': 'grid_case', 'reference': 0, 'rowid': None, 'table': 'charge_case'}]"
+    },
+    {
+      "name": "rehearse.P0_case_rows_only",
+      "ok": true,
+      "detail": "{\"counts\": {\"charge_case\": 3}, \"parents\": {\"charge_case\": [\"grid_case\"]}}"
+    },
+    {
+      "name": "rehearse.P1_blocked_fk_integrity",
+      "ok": true,
+      "detail": "findings=[{'parent': 'grid_zero', 'reference': 0, 'rowid': None, 'table': 'charge_zero'}, {'parent': 'grid_zero', 'reference': 0, 'rowid': None, 'table': 'charge_zero'}, {'parent': 'grid_case', 'reference': 0, 'rowid': None, 'table': 'charge_case'}, {'parent': 'grid_case', 'reference': 0, 'rowid': None, 'table': 'charge_case'}, {'parent': 'grid_case', 'reference': 0, 'rowid': None, 'table': 'charge_case'}]"
+    },
+    {
+      "name": "rehearse.P1_case_and_zero_rows",
+      "ok": true,
+      "detail": "{\"counts\": {\"charge_zero\": 2, \"charge_case\": 3}, \"parents\": {\"charge_zero\": [\"grid_zero\"], \"charge_case\": [\"grid_case\"]}}"
+    },
+    {
+      "name": "rehearse.P2_blocked_cast_text_copy",
+      "ok": true,
+      "detail": "{\"column\": \"cell_no\", \"source\": \"charge_zp\", \"source_key\": [[\"integer\", \"201\"]], \"target\": \"charge_zero\"}"
+    },
+    {
+      "name": "rehearse.P2_names_zero_row_and_column",
+      "ok": true,
+      "detail": "{\"column\": \"cell_no\", \"target\": \"charge_zero\", \"source\": \"charge_zp\", \"source_key\": [[\"integer\", \"201\"]]}"
+    },
+    {
+      "name": "rehearse.P3_passed",
+      "ok": true,
+      "detail": "{\"grid_case\": 2, \"charge_case\": 4, \"grid_zero\": 2, \"charge_zero\": 3, \"key_crosswalk\": 9}"
+    },
+    {
+      "name": "rehearse.P3_row_counts",
+      "ok": true,
+      "detail": "{\"grid_case\": 2, \"charge_case\": 4, \"grid_zero\": 2, \"charge_zero\": 3, \"key_crosswalk\": 9}"
+    },
+    {
+      "name": "compare.canonical_runs_content_equal",
+      "ok": true,
+      "detail": "{\"charge_case\": \"equal\", \"charge_zero\": \"equal\", \"grid_case\": \"equal\", \"grid_zero\": \"equal\", \"key_crosswalk\": \"equal\"}"
+    },
+    {
+      "name": "seal.idempotent_same_id",
+      "ok": true,
+      "detail": "imprint_id=1"
+    },
+    {
+      "name": "seal.checksum_binds_candidate",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "seal.imprint_image_digest",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "lane.created_gen0_origin_source",
+      "ok": true,
+      "detail": "lane=r051_furnace_key"
+    },
+    {
+      "name": "lane.activated_gen1_candidate",
+      "ok": true,
+      "detail": "active=c23c493d96f73d51"
+    },
+    {
+      "name": "lane.rollback_gen2_restores_source",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "lane.history_actions",
+      "ok": true,
+      "detail": "[\"rollback\", \"activate\"]"
+    },
+    {
+      "name": "lane.restored_image_matches_d2",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "workspace.overview_records",
+      "ok": true,
+      "detail": "{\"blueprints\": 4, \"cartridges\": 2, \"imprints\": 1, \"lanes\": 1, \"rehearsals\": 5}"
+    },
+    {
+      "name": "replica.P0_fk_counts_match_receipt",
+      "ok": true,
+      "detail": "replica={'charge_case': 3} receipt={'charge_case': 3}"
+    },
+    {
+      "name": "replica.P1_fk_counts_match_receipt",
+      "ok": true,
+      "detail": "replica={'charge_zero': 2, 'charge_case': 3} receipt={'charge_zero': 2, 'charge_case': 3}"
+    },
+    {
+      "name": "fix.nocase_collation_target_fk_clean",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "fix.nocase_matrix_all_matched_under_parent_collation",
+      "ok": true,
+      "detail": "{\"101\": 1, \"102\": 1, \"103\": 1, \"104\": 1}"
+    },
+    {
+      "name": "fix.nocase_matrix_binary_still_distinguishes_variants",
+      "ok": true,
+      "detail": "{\"101\": 0, \"102\": 0, \"103\": 1, \"104\": 0}"
+    },
+    {
+      "name": "sql.P0_case_orphan_rows",
+      "ok": true,
+      "detail": "[101, 102, 104]"
+    },
+    {
+      "name": "sql.P0_zero_rows_all_match",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "sql.P1_case_orphan_rows",
+      "ok": true,
+      "detail": "[101, 102, 104]"
+    },
+    {
+      "name": "sql.P1_zero_orphan_rows",
+      "ok": true,
+      "detail": "[201, 202]"
+    }
+  ],
+  "records": {
+    "blueprints": {
+      "P0_naive": 1,
+      "P1_text_unify": 2,
+      "P2_cast_guard": 3,
+      "P3_canonical": 4
+    },
+    "rehearsals": {
+      "P0_naive": 1,
+      "P1_text_unify": 2,
+      "P2_cast_guard": 3,
+      "P3_canonical_a": 4,
+      "P3_canonical_b": 5
+    },
+    "blocked_seal_rejected": "seal_blocked",
+    "imprint_id": 1,
+    "lane": {
+      "name": "r051_furnace_key",
+      "final_generation": 2
+    }
+  },
+  "compare_canonical": {
+    "same_bytes": true,
+    "states": {
+      "charge_case": "equal",
+      "charge_zero": "equal",
+      "grid_case": "equal",
+      "grid_zero": "equal",
+      "key_crosswalk": "equal"
+    }
+  },
+  "findings": {
+    "P0_naive": {
+      "receipt_findings": [
+        {
+          "parent": "grid_case",
+          "reference": 0,
+          "rowid": null,
+          "table": "charge_case"
+        },
+        {
+          "parent": "grid_case",
+          "reference": 0,
+          "rowid": null,
+          "table": "charge_case"
+        },
+        {
+          "parent": "grid_case",
+          "reference": 0,
+          "rowid": null,
+          "table": "charge_case"
+        }
+      ],
+      "counts": {
+        "counts": {
+          "charge_case": 3
+        },
+        "parents": {
+          "charge_case": [
+            "grid_case"
+          ]
+        }
+      }
+    },
+    "P1_text_unify": {
+      "receipt_findings": [
+        {
+          "parent": "grid_zero",
+          "reference": 0,
+          "rowid": null,
+          "table": "charge_zero"
+        },
+        {
+          "parent": "grid_zero",
+          "reference": 0,
+          "rowid": null,
+          "table": "charge_zero"
+        },
+        {
+          "parent": "grid_case",
+          "reference": 0,
+          "rowid": null,
+          "table": "charge_case"
+        },
+        {
+          "parent": "grid_case",
+          "reference": 0,
+          "rowid": null,
+          "table": "charge_case"
+        },
+        {
+          "parent": "grid_case",
+          "reference": 0,
+          "rowid": null,
+          "table": "charge_case"
+        }
+      ],
+      "counts": {
+        "counts": {
+          "charge_zero": 2,
+          "charge_case": 3
+        },
+        "parents": {
+          "charge_zero": [
+            "grid_zero"
+          ],
+          "charge_case": [
+            "grid_case"
+          ]
+        }
+      }
+    },
+    "P2_cast_guard": {
+      "stage": "copy",
+      "code": "cast_text",
+      "details": {
+        "column": "cell_no",
+        "source": "charge_zp",
+        "source_key": [
+          [
+            "integer",
+            "201"
+          ]
+        ],
+        "target": "charge_zero"
+      }
+    },
+    "P3_canonical_rows": {
+      "grid_case": 2,
+      "charge_case": 4,
+      "grid_zero": 2,
+      "charge_zero": 3,
+      "key_crosswalk": 9
+    }
+  },
+  "replica": {
+    "P0": {
+      "path": "/workspace/scenarios/r051_key_drift/out/artifacts/replica_naive.sqlite",
+      "bytes": 28672,
+      "sha256": "5995b09151ee54042f6c5e4abfd64e87e92c74af5bca9877fce039fea2f0b6a4",
+      "foreign_key_check": [
+        {
+          "table": "charge_case",
+          "rowid": null,
+          "parent": "grid_case",
+          "reference": 0
+        },
+        {
+          "table": "charge_case",
+          "rowid": null,
+          "parent": "grid_case",
+          "reference": 0
+        },
+        {
+          "table": "charge_case",
+          "rowid": null,
+          "parent": "grid_case",
+          "reference": 0
+        }
+      ]
+    },
+    "P1": {
+      "path": "/workspace/scenarios/r051_key_drift/out/artifacts/replica_text_unify.sqlite",
+      "bytes": 28672,
+      "sha256": "5dc31f5fa546862a644fc5af8eea43fd70ec9617cc1328dcdcfec266282e0d09",
+      "foreign_key_check": [
+        {
+          "table": "charge_zero",
+          "rowid": null,
+          "parent": "grid_zero",
+          "reference": 0
+        },
+        {
+          "table": "charge_zero",
+          "rowid": null,
+          "parent": "grid_zero",
+          "reference": 0
+        },
+        {
+          "table": "charge_case",
+          "rowid": null,
+          "parent": "grid_case",
+          "reference": 0
+        },
+        {
+          "table": "charge_case",
+          "rowid": null,
+          "parent": "grid_case",
+          "reference": 0
+        },
+        {
+          "table": "charge_case",
+          "rowid": null,
+          "parent": "grid_case",
+          "reference": 0
+        }
+      ]
+    }
+  },
+  "nocase_fix_proof": {
+    "foreign_key_check": [],
+    "matrix": {
+      "sql": "-- 结构修复反证库（replica_nocase_fix.sqlite）：目标父键 grid_code 显式携带 COLLATE NOCASE\n-- 投影值与 P0 完全相同（keep）；原始 JOIN 走父键 NOCASE 全部匹配，\n-- 而显式 BINARY 谓词仍判异——证明起作用的是排序序列而非值被改写。\nSELECT c.charge_id,\n       p.grid_code AS parent_code, c.grid_code AS child_code,\n       (p.grid_code COLLATE BINARY = c.grid_code COLLATE BINARY) AS eq_binary,\n       (p.grid_code = c.grid_code) AS eq_parent_default_nocase\nFROM charge_case c\nLEFT JOIN grid_case p ON p.grid_code = c.grid_code AND p.bay_no = c.bay_no\nORDER BY c.charge_id;",
+      "columns": [
+        "charge_id",
+        "parent_code",
+        "child_code",
+        "eq_binary",
+        "eq_parent_default_nocase"
+      ],
+      "rows": [
+        [
+          101,
+          "Grid-A",
+          "grid-a",
+          0,
+          1
+        ],
+        [
+          102,
+          "Grid-A",
+          "GRID-A",
+          0,
+          1
+        ],
+        [
+          103,
+          "Grid-A",
+          "Grid-A",
+          1,
+          1
+        ],
+        [
+          104,
+          "Grid-B",
+          "grid-b",
+          0,
+          1
+        ]
+      ]
+    },
+    "sha256": "0eec36dc5818547e497936cf6781b7e42c384a073161ca06f604262b5d874f92"
+  },
+  "sql_orphan_ids": {
+    "p0_case": [
+      101,
+      102,
+      104
+    ],
+    "p0_zero": [],
+    "p1_case": [
+      101,
+      102,
+      104
+    ],
+    "p1_zero": [
+      201,
+      202
+    ]
+  },
+  "finished_utc": "2026-12-02T03:08:42.685124+00:00",
+  "all_checks_passed": true
+}

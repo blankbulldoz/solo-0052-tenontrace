@@ -1,0 +1,289 @@
+{
+  "created": "2026-12-02 03:08:42",
+  "id": 3,
+  "impact": {
+    "omitted": [],
+    "rows_copied": 11,
+    "rows_omitted": 0,
+    "tables": [
+      {
+        "casts": [],
+        "dropped_columns": [],
+        "key_changes": false,
+        "rows": 2,
+        "source": "grid_nc",
+        "source_indexes": 1,
+        "source_references": 0,
+        "target": "grid_case",
+        "target_indexes": 0,
+        "target_references": 0
+      },
+      {
+        "casts": [],
+        "dropped_columns": [],
+        "key_changes": false,
+        "rows": 4,
+        "source": "charge_nc",
+        "source_indexes": 1,
+        "source_references": 1,
+        "target": "charge_case",
+        "target_indexes": 1,
+        "target_references": 1
+      },
+      {
+        "casts": [],
+        "dropped_columns": [],
+        "key_changes": false,
+        "rows": 2,
+        "source": "grid_zp",
+        "source_indexes": 1,
+        "source_references": 0,
+        "target": "grid_zero",
+        "target_indexes": 0,
+        "target_references": 0
+      },
+      {
+        "casts": [
+          {
+            "from": {
+              "cast": "text_integer",
+              "column": "cell_no"
+            },
+            "target": "cell_no"
+          }
+        ],
+        "dropped_columns": [],
+        "key_changes": false,
+        "rows": 3,
+        "source": "charge_zp",
+        "source_indexes": 1,
+        "source_references": 1,
+        "target": "charge_zero",
+        "target_indexes": 1,
+        "target_references": 1
+      }
+    ]
+  },
+  "plan": {
+    "omit": [],
+    "source": "11f0d23a7fae47b099f7bab0fb3414f96db4e1054ea9d2c7ebefb5da340da991",
+    "targets": [
+      {
+        "columns": [
+          {
+            "from": {
+              "cast": "keep",
+              "column": "grid_code"
+            },
+            "kind": "TEXT",
+            "name": "grid_code",
+            "required": false
+          },
+          {
+            "from": {
+              "cast": "keep",
+              "column": "bay_no"
+            },
+            "kind": "INTEGER",
+            "name": "bay_no",
+            "required": false
+          },
+          {
+            "from": {
+              "cast": "keep",
+              "column": "label"
+            },
+            "kind": "TEXT",
+            "name": "label",
+            "required": false
+          }
+        ],
+        "foreign": [],
+        "indexes": [],
+        "key": [
+          "grid_code",
+          "bay_no"
+        ],
+        "name": "grid_case",
+        "source": "grid_nc"
+      },
+      {
+        "columns": [
+          {
+            "from": {
+              "cast": "keep",
+              "column": "charge_id"
+            },
+            "kind": "INTEGER",
+            "name": "charge_id",
+            "required": true
+          },
+          {
+            "from": {
+              "cast": "keep",
+              "column": "grid_code"
+            },
+            "kind": "TEXT",
+            "name": "grid_code",
+            "required": false
+          },
+          {
+            "from": {
+              "cast": "keep",
+              "column": "bay_no"
+            },
+            "kind": "INTEGER",
+            "name": "bay_no",
+            "required": false
+          },
+          {
+            "from": {
+              "cast": "keep",
+              "column": "load_ref"
+            },
+            "kind": "TEXT",
+            "name": "load_ref",
+            "required": false
+          }
+        ],
+        "foreign": [
+          {
+            "columns": [
+              "grid_code",
+              "bay_no"
+            ],
+            "references": [
+              "grid_code",
+              "bay_no"
+            ],
+            "table": "grid_case"
+          }
+        ],
+        "indexes": [
+          {
+            "columns": [
+              "grid_code",
+              "bay_no"
+            ],
+            "name": "charge_case_fk",
+            "unique": false
+          }
+        ],
+        "key": [
+          "charge_id"
+        ],
+        "name": "charge_case",
+        "source": "charge_nc"
+      },
+      {
+        "columns": [
+          {
+            "from": {
+              "cast": "keep",
+              "column": "grid_code"
+            },
+            "kind": "TEXT",
+            "name": "grid_code",
+            "required": false
+          },
+          {
+            "from": {
+              "cast": "keep",
+              "column": "cell_no"
+            },
+            "kind": "INTEGER",
+            "name": "cell_no",
+            "required": false
+          },
+          {
+            "from": {
+              "cast": "keep",
+              "column": "label"
+            },
+            "kind": "TEXT",
+            "name": "label",
+            "required": false
+          }
+        ],
+        "foreign": [],
+        "indexes": [],
+        "key": [
+          "grid_code",
+          "cell_no"
+        ],
+        "name": "grid_zero",
+        "source": "grid_zp"
+      },
+      {
+        "columns": [
+          {
+            "from": {
+              "cast": "keep",
+              "column": "charge_id"
+            },
+            "kind": "INTEGER",
+            "name": "charge_id",
+            "required": true
+          },
+          {
+            "from": {
+              "cast": "keep",
+              "column": "grid_code"
+            },
+            "kind": "TEXT",
+            "name": "grid_code",
+            "required": false
+          },
+          {
+            "from": {
+              "cast": "text_integer",
+              "column": "cell_no"
+            },
+            "kind": "INTEGER",
+            "name": "cell_no",
+            "required": false
+          },
+          {
+            "from": {
+              "cast": "keep",
+              "column": "load_ref"
+            },
+            "kind": "TEXT",
+            "name": "load_ref",
+            "required": false
+          }
+        ],
+        "foreign": [
+          {
+            "columns": [
+              "grid_code",
+              "cell_no"
+            ],
+            "references": [
+              "grid_code",
+              "cell_no"
+            ],
+            "table": "grid_zero"
+          }
+        ],
+        "indexes": [
+          {
+            "columns": [
+              "grid_code",
+              "cell_no"
+            ],
+            "name": "charge_zero_fk",
+            "unique": false
+          }
+        ],
+        "key": [
+          "charge_id"
+        ],
+        "name": "charge_zero",
+        "source": "charge_zp"
+      }
+    ],
+    "title": "r051-P2-前导零text_integer契约探针"
+  },
+  "source": "11f0d23a7fae47b099f7bab0fb3414f96db4e1054ea9d2c7ebefb5da340da991"
+}

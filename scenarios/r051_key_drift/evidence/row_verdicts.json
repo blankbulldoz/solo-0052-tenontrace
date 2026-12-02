@@ -1,0 +1,148 @@
+[
+  {
+    "row": "charge_nc:101",
+    "group": "case",
+    "mechanism": "父键 NOCASE 排序（collation 语义）",
+    "source_key_child": [
+      "grid-a",
+      1
+    ],
+    "source_key_parent": [
+      "Grid-A",
+      1
+    ],
+    "note": "子为小写，父为规范首大写；源 FK 经父索引 NOCASE 判同键",
+    "class": "A-collation",
+    "p0_orphan": true,
+    "p1_orphan": true,
+    "verdict": "A 类·比较语义随结构重建改变：源父键索引携带 COLLATE NOCASE，计划契约与 STRICT 目标 DDL 不承载排序序列，目标缺省 BINARY 判异；投影为 keep，源/目标键字节完全一致（见 projection_audit），排除投影改值",
+    "applies_plans": [
+      "P0_naive",
+      "P1_text_unify"
+    ]
+  },
+  {
+    "row": "charge_nc:102",
+    "group": "case",
+    "mechanism": "父键 NOCASE 排序（collation 语义）",
+    "source_key_child": [
+      "GRID-A",
+      1
+    ],
+    "source_key_parent": [
+      "Grid-A",
+      1
+    ],
+    "note": "子为全大写；同上",
+    "class": "A-collation",
+    "p0_orphan": true,
+    "p1_orphan": true,
+    "verdict": "A 类·比较语义随结构重建改变：源父键索引携带 COLLATE NOCASE，计划契约与 STRICT 目标 DDL 不承载排序序列，目标缺省 BINARY 判异；投影为 keep，源/目标键字节完全一致（见 projection_audit），排除投影改值",
+    "applies_plans": [
+      "P0_naive",
+      "P1_text_unify"
+    ]
+  },
+  {
+    "row": "charge_nc:103",
+    "group": "case-control",
+    "mechanism": "逐字一致对照",
+    "source_key_child": [
+      "Grid-A",
+      1
+    ],
+    "source_key_parent": [
+      "Grid-A",
+      1
+    ],
+    "note": "大小写完全一致，BINARY 也匹配；任何计划都不应报孤行",
+    "class": "control",
+    "p0_orphan": false,
+    "p1_orphan": false,
+    "verdict": "对照行：键值逐字节相同，A/B 两类机制都不适用",
+    "applies_plans": []
+  },
+  {
+    "row": "charge_nc:104",
+    "group": "case",
+    "mechanism": "父键 NOCASE 排序（collation 语义）",
+    "source_key_child": [
+      "grid-b",
+      2
+    ],
+    "source_key_parent": [
+      "Grid-B",
+      2
+    ],
+    "note": "第二炉格的小写引用",
+    "class": "A-collation",
+    "p0_orphan": true,
+    "p1_orphan": true,
+    "verdict": "A 类·比较语义随结构重建改变：源父键索引携带 COLLATE NOCASE，计划契约与 STRICT 目标 DDL 不承载排序序列，目标缺省 BINARY 判异；投影为 keep，源/目标键字节完全一致（见 projection_audit），排除投影改值",
+    "applies_plans": [
+      "P0_naive",
+      "P1_text_unify"
+    ]
+  },
+  {
+    "row": "charge_zp:201",
+    "group": "zero",
+    "mechanism": "父 INTEGER 亲和 vs 子前导零 TEXT（数值归并语义）",
+    "source_key_child": [
+      "ZPLANT",
+      "01"
+    ],
+    "source_key_parent": [
+      "ZPLANT",
+      1
+    ],
+    "note": "子键含前导零文本 '01'，父键存储整数 1；源 FK 沿父键亲和归并判同",
+    "class": "B-projection",
+    "p0_orphan": false,
+    "p1_orphan": true,
+    "verdict": "B 类·投影改写触发：P1 用 integer_text 把父键 cell_no 整数 1/7 改写为 规范文本 '1'/'7'，子键 keep 保留 '01'/'07'；两侧统一为 STRICT TEXT/BINARY 后，源端赖以同键的跨亲和数值归并不再触发，遂成孤行。P0 保持父 INTEGER/子 ANY-TEXT 的类型语义即通过，证明数据与源检查无误，差异由投影+类型口径选择引入；P2 证明现有 text_integer 规则拒绝非规范前导零写法",
+    "applies_plans": [
+      "P1_text_unify"
+    ]
+  },
+  {
+    "row": "charge_zp:202",
+    "group": "zero",
+    "mechanism": "父 INTEGER 亲和 vs 子前导零 TEXT（数值归并语义）",
+    "source_key_child": [
+      "ZPLANT",
+      "07"
+    ],
+    "source_key_parent": [
+      "ZPLANT",
+      7
+    ],
+    "note": "子键 '07'，父键整数 7",
+    "class": "B-projection",
+    "p0_orphan": false,
+    "p1_orphan": true,
+    "verdict": "B 类·投影改写触发：P1 用 integer_text 把父键 cell_no 整数 1/7 改写为 规范文本 '1'/'7'，子键 keep 保留 '01'/'07'；两侧统一为 STRICT TEXT/BINARY 后，源端赖以同键的跨亲和数值归并不再触发，遂成孤行。P0 保持父 INTEGER/子 ANY-TEXT 的类型语义即通过，证明数据与源检查无误，差异由投影+类型口径选择引入；P2 证明现有 text_integer 规则拒绝非规范前导零写法",
+    "applies_plans": [
+      "P1_text_unify"
+    ]
+  },
+  {
+    "row": "charge_zp:203",
+    "group": "zero-control",
+    "mechanism": "规范文本对照",
+    "source_key_child": [
+      "ZPLANT",
+      "1"
+    ],
+    "source_key_parent": [
+      "ZPLANT",
+      1
+    ],
+    "note": "无前导零规范写法；P0 亲和与 P1 BINARY 下都匹配",
+    "class": "control",
+    "p0_orphan": false,
+    "p1_orphan": false,
+    "verdict": "对照行：规范十进制写法，亲和归并与 BINARY 比较都判同",
+    "applies_plans": []
+  }
+]

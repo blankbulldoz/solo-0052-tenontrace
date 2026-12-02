@@ -1,0 +1,40 @@
+{
+  "blueprint": 1,
+  "candidate": null,
+  "created": "2026-12-02 03:08:42",
+  "id": 1,
+  "receipt": {
+    "candidate": null,
+    "error": {
+      "code": "foreign_key",
+      "details": {
+        "findings": [
+          {
+            "parent": "grid_case",
+            "reference": 0,
+            "rowid": null,
+            "table": "charge_case"
+          },
+          {
+            "parent": "grid_case",
+            "reference": 0,
+            "rowid": null,
+            "table": "charge_case"
+          },
+          {
+            "parent": "grid_case",
+            "reference": 0,
+            "rowid": null,
+            "table": "charge_case"
+          }
+        ]
+      },
+      "message": "实际行违反外键。",
+      "stage": "integrity"
+    },
+    "plan_sha256": "4302f02398f34cf723adbafc9cd4fe3c99526a7dd601215f605a01abf0e24a11",
+    "source": "11f0d23a7fae47b099f7bab0fb3414f96db4e1054ea9d2c7ebefb5da340da991",
+    "status": "blocked",
+    "tables": []
+  }
+}

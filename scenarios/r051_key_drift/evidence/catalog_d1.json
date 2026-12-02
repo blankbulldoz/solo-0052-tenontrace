@@ -1,0 +1,276 @@
+{
+  "catalog": {
+    "tables": [
+      {
+        "columns": [
+          {
+            "declared": "INTEGER",
+            "default_sql": null,
+            "name": "charge_id",
+            "not_null": false,
+            "pk_position": 1
+          },
+          {
+            "declared": "TEXT",
+            "default_sql": null,
+            "name": "grid_code",
+            "not_null": true,
+            "pk_position": 0
+          },
+          {
+            "declared": "INTEGER",
+            "default_sql": null,
+            "name": "bay_no",
+            "not_null": true,
+            "pk_position": 0
+          },
+          {
+            "declared": "TEXT",
+            "default_sql": null,
+            "name": "load_ref",
+            "not_null": false,
+            "pk_position": 0
+          }
+        ],
+        "foreign_keys": [
+          {
+            "columns": [
+              "grid_code",
+              "bay_no"
+            ],
+            "id": 0,
+            "on_delete": "NO ACTION",
+            "on_update": "NO ACTION",
+            "parent": "grid_nc",
+            "references": [
+              "grid_code",
+              "bay_no"
+            ]
+          }
+        ],
+        "indexes": [
+          {
+            "columns": [
+              {
+                "collation": "BINARY",
+                "column": "grid_code",
+                "descending": false,
+                "expression": false
+              },
+              {
+                "collation": "BINARY",
+                "column": "bay_no",
+                "descending": false,
+                "expression": false
+              }
+            ],
+            "name": "charge_nc_key",
+            "origin": "c",
+            "partial": false,
+            "unique": false
+          }
+        ],
+        "name": "charge_nc",
+        "primary_key": [
+          "charge_id"
+        ],
+        "row_count": 4,
+        "strict": false,
+        "without_rowid": false
+      },
+      {
+        "columns": [
+          {
+            "declared": "INTEGER",
+            "default_sql": null,
+            "name": "charge_id",
+            "not_null": false,
+            "pk_position": 1
+          },
+          {
+            "declared": "TEXT",
+            "default_sql": null,
+            "name": "grid_code",
+            "not_null": true,
+            "pk_position": 0
+          },
+          {
+            "declared": "TEXT",
+            "default_sql": null,
+            "name": "cell_no",
+            "not_null": true,
+            "pk_position": 0
+          },
+          {
+            "declared": "TEXT",
+            "default_sql": null,
+            "name": "load_ref",
+            "not_null": false,
+            "pk_position": 0
+          }
+        ],
+        "foreign_keys": [
+          {
+            "columns": [
+              "grid_code",
+              "cell_no"
+            ],
+            "id": 0,
+            "on_delete": "NO ACTION",
+            "on_update": "NO ACTION",
+            "parent": "grid_zp",
+            "references": [
+              "grid_code",
+              "cell_no"
+            ]
+          }
+        ],
+        "indexes": [
+          {
+            "columns": [
+              {
+                "collation": "BINARY",
+                "column": "grid_code",
+                "descending": false,
+                "expression": false
+              },
+              {
+                "collation": "BINARY",
+                "column": "cell_no",
+                "descending": false,
+                "expression": false
+              }
+            ],
+            "name": "charge_zp_key",
+            "origin": "c",
+            "partial": false,
+            "unique": false
+          }
+        ],
+        "name": "charge_zp",
+        "primary_key": [
+          "charge_id"
+        ],
+        "row_count": 3,
+        "strict": false,
+        "without_rowid": false
+      },
+      {
+        "columns": [
+          {
+            "declared": "TEXT",
+            "default_sql": null,
+            "name": "grid_code",
+            "not_null": true,
+            "pk_position": 1
+          },
+          {
+            "declared": "INTEGER",
+            "default_sql": null,
+            "name": "bay_no",
+            "not_null": true,
+            "pk_position": 2
+          },
+          {
+            "declared": "TEXT",
+            "default_sql": null,
+            "name": "label",
+            "not_null": false,
+            "pk_position": 0
+          }
+        ],
+        "foreign_keys": [],
+        "indexes": [
+          {
+            "columns": [
+              {
+                "collation": "NOCASE",
+                "column": "grid_code",
+                "descending": false,
+                "expression": false
+              },
+              {
+                "collation": "BINARY",
+                "column": "bay_no",
+                "descending": false,
+                "expression": false
+              }
+            ],
+            "name": "sqlite_autoindex_grid_nc_1",
+            "origin": "pk",
+            "partial": false,
+            "unique": true
+          }
+        ],
+        "name": "grid_nc",
+        "primary_key": [
+          "grid_code",
+          "bay_no"
+        ],
+        "row_count": 2,
+        "strict": false,
+        "without_rowid": true
+      },
+      {
+        "columns": [
+          {
+            "declared": "TEXT",
+            "default_sql": null,
+            "name": "grid_code",
+            "not_null": true,
+            "pk_position": 1
+          },
+          {
+            "declared": "INTEGER",
+            "default_sql": null,
+            "name": "cell_no",
+            "not_null": true,
+            "pk_position": 2
+          },
+          {
+            "declared": "TEXT",
+            "default_sql": null,
+            "name": "label",
+            "not_null": false,
+            "pk_position": 0
+          }
+        ],
+        "foreign_keys": [],
+        "indexes": [
+          {
+            "columns": [
+              {
+                "collation": "BINARY",
+                "column": "grid_code",
+                "descending": false,
+                "expression": false
+              },
+              {
+                "collation": "BINARY",
+                "column": "cell_no",
+                "descending": false,
+                "expression": false
+              }
+            ],
+            "name": "sqlite_autoindex_grid_zp_1",
+            "origin": "pk",
+            "partial": false,
+            "unique": true
+          }
+        ],
+        "name": "grid_zp",
+        "primary_key": [
+          "grid_code",
+          "cell_no"
+        ],
+        "row_count": 2,
+        "strict": false,
+        "without_rowid": true
+      }
+    ],
+    "total_rows": 11
+  },
+  "created": "2026-12-02 03:08:42",
+  "digest": "11f0d23a7fae47b099f7bab0fb3414f96db4e1054ea9d2c7ebefb5da340da991",
+  "title": "SQLite 快照"
+}

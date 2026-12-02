@@ -1,0 +1,202 @@
+{
+  "source": "11f0d23a7fae47b099f7bab0fb3414f96db4e1054ea9d2c7ebefb5da340da991",
+  "title": "r051-P2-前导零text_integer契约探针",
+  "targets": [
+    {
+      "name": "grid_case",
+      "source": "grid_nc",
+      "key": [
+        "grid_code",
+        "bay_no"
+      ],
+      "columns": [
+        {
+          "name": "grid_code",
+          "kind": "TEXT",
+          "from": {
+            "column": "grid_code"
+          },
+          "required": false
+        },
+        {
+          "name": "bay_no",
+          "kind": "INTEGER",
+          "from": {
+            "column": "bay_no"
+          },
+          "required": false
+        },
+        {
+          "name": "label",
+          "kind": "TEXT",
+          "from": {
+            "column": "label"
+          },
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "charge_case",
+      "source": "charge_nc",
+      "key": [
+        "charge_id"
+      ],
+      "columns": [
+        {
+          "name": "charge_id",
+          "kind": "INTEGER",
+          "from": {
+            "column": "charge_id"
+          },
+          "required": true
+        },
+        {
+          "name": "grid_code",
+          "kind": "TEXT",
+          "from": {
+            "column": "grid_code"
+          },
+          "required": false
+        },
+        {
+          "name": "bay_no",
+          "kind": "INTEGER",
+          "from": {
+            "column": "bay_no"
+          },
+          "required": false
+        },
+        {
+          "name": "load_ref",
+          "kind": "TEXT",
+          "from": {
+            "column": "load_ref"
+          },
+          "required": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "charge_case_fk",
+          "columns": [
+            "grid_code",
+            "bay_no"
+          ]
+        }
+      ],
+      "foreign": [
+        {
+          "columns": [
+            "grid_code",
+            "bay_no"
+          ],
+          "table": "grid_case",
+          "references": [
+            "grid_code",
+            "bay_no"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "grid_zero",
+      "source": "grid_zp",
+      "key": [
+        "grid_code",
+        "cell_no"
+      ],
+      "columns": [
+        {
+          "name": "grid_code",
+          "kind": "TEXT",
+          "from": {
+            "column": "grid_code"
+          },
+          "required": false
+        },
+        {
+          "name": "cell_no",
+          "kind": "INTEGER",
+          "from": {
+            "column": "cell_no"
+          },
+          "required": false
+        },
+        {
+          "name": "label",
+          "kind": "TEXT",
+          "from": {
+            "column": "label"
+          },
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "charge_zero",
+      "source": "charge_zp",
+      "key": [
+        "charge_id"
+      ],
+      "columns": [
+        {
+          "name": "charge_id",
+          "kind": "INTEGER",
+          "from": {
+            "column": "charge_id"
+          },
+          "required": true
+        },
+        {
+          "name": "grid_code",
+          "kind": "TEXT",
+          "from": {
+            "column": "grid_code"
+          },
+          "required": false
+        },
+        {
+          "name": "cell_no",
+          "kind": "INTEGER",
+          "from": {
+            "column": "cell_no",
+            "cast": "text_integer"
+          },
+          "required": false
+        },
+        {
+          "name": "load_ref",
+          "kind": "TEXT",
+          "from": {
+            "column": "load_ref"
+          },
+          "required": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "charge_zero_fk",
+          "columns": [
+            "grid_code",
+            "cell_no"
+          ]
+        }
+      ],
+      "foreign": [
+        {
+          "columns": [
+            "grid_code",
+            "cell_no"
+          ],
+          "table": "grid_zero",
+          "references": [
+            "grid_code",
+            "cell_no"
+          ]
+        }
+      ]
+    }
+  ],
+  "omit": []
+}

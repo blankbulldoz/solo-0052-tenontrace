@@ -35,3 +35,7 @@
 ## 复现与边界
 
 `python3 -m compileall -q tenontrace examples` 编译检查。运行 `python3 -m examples.walkthrough rehearse` 可观察通过结果、转换错误、目标唯一性冲突和实际外键失败。`python3 -m examples.walkthrough history` 驱动两次并发切换请求、回退并重启服务查看持久化履历。其他演示入口见 `.project-runtime.json`。这些操作都在临时控制库中运行。自动化测试套件延后。
+
+## 专题现场：复合键大小写 / 前导零导致的迁移孤行（r051）
+
+`scenarios/r051_key_drift/` 是一个纯增量的可复跑诊断包：构造含 `COLLATE NOCASE` 大小写键与整数亲和/前导零文本键的最小源库，经真实 HTTP 入口完成登记、四份计划演练、投影审计、直接 SQL 对照、封存与通道切换/回退，并给出 A（SQLite 比较语义随结构改变）/ B（投影改写值）两类解释的行级裁定与封存处置政策。运行 `bash scenarios/r051_key_drift/run.sh`（41 项自检断言），结论与证据索引见 `scenarios/r051_key_drift/FINDINGS.md`。该包不修改 `tenontrace/` 核心代码。

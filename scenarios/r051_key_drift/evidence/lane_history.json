@@ -1,0 +1,34 @@
+{
+  "events": [
+    {
+      "action": "rollback",
+      "after": "3667e1c6fde9c8271df6616affc119f6e76820d8d9fbc8e2594254995c5b8d37",
+      "before": "c23c493d96f73d511f329a84fba43aaff36cdb24fa8ed6a3724a33968b2d8606",
+      "created": "2026-12-02 03:08:42",
+      "generation": 2,
+      "id": 2,
+      "imprint": 1,
+      "lane": "r051_furnace_key",
+      "previous_head": 1
+    },
+    {
+      "action": "activate",
+      "after": "c23c493d96f73d511f329a84fba43aaff36cdb24fa8ed6a3724a33968b2d8606",
+      "before": "3667e1c6fde9c8271df6616affc119f6e76820d8d9fbc8e2594254995c5b8d37",
+      "created": "2026-12-02 03:08:42",
+      "generation": 1,
+      "id": 1,
+      "imprint": 1,
+      "lane": "r051_furnace_key",
+      "previous_head": null
+    }
+  ],
+  "lane": {
+    "active": "3667e1c6fde9c8271df6616affc119f6e76820d8d9fbc8e2594254995c5b8d37",
+    "generation": 2,
+    "head": null,
+    "name": "r051_furnace_key",
+    "origin": "3667e1c6fde9c8271df6616affc119f6e76820d8d9fbc8e2594254995c5b8d37"
+  },
+  "truncated": false
+}
