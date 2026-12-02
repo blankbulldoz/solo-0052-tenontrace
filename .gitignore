@@ -1,3 +1,5 @@
 __pycache__/
 *.pyc
 .tenon-state/
+.review-private/
+zhuyang_review_pack.zip

@@ -1,0 +1,290 @@
+{
+  "seed": 20261202,
+  "comparison_basis": "同一冻结评审计划（舍弃 note、text_integer、保留复合外键），仅替换业务值",
+  "crosswalk_location": ".review-private/replacement_map.json",
+  "aggregate_metrics": [
+    {
+      "metric": "铸样重量汇总（源 mass_text 解析合计, mg）",
+      "scope": "aggregate",
+      "original": 3840,
+      "replaced": 8155,
+      "changed": true
+    },
+    {
+      "metric": "迁移后重量汇总（候选 SUM(mass_mg), mg）",
+      "scope": "aggregate",
+      "original": 3840,
+      "replaced": 8155,
+      "changed": true
+    },
+    {
+      "metric": "furnace.epoch 数值合计",
+      "scope": "aggregate",
+      "original": 11,
+      "replaced": 311,
+      "changed": true
+    },
+    {
+      "metric": "ingot.serial 数值合计",
+      "scope": "aggregate",
+      "original": 1610,
+      "replaced": 32810,
+      "changed": true
+    },
+    {
+      "metric": "assay.reading 数值合计",
+      "scope": "aggregate",
+      "original": 4,
+      "replaced": 34,
+      "changed": true
+    },
+    {
+      "metric": "候选 cast_piece.unit='mg' 行数",
+      "scope": "aggregate",
+      "original": 4,
+      "replaced": 4,
+      "changed": false
+    },
+    {
+      "metric": "源行数 furnace/ingot/assay",
+      "scope": "rowcount",
+      "original": "3/4/3",
+      "replaced": "3/4/3",
+      "changed": false
+    },
+    {
+      "metric": "候选行数 heat_cell/cast_piece/assay_log",
+      "scope": "rowcount",
+      "original": "3/4/3",
+      "replaced": "3/4/3",
+      "changed": false
+    },
+    {
+      "metric": "furnace.note 缺值行数（被舍弃字段）",
+      "scope": "missing",
+      "original": 1,
+      "replaced": 1,
+      "changed": false
+    },
+    {
+      "metric": "ingot.cell 缺值行数（复合外键空键部分）",
+      "scope": "missing",
+      "original": 1,
+      "replaced": 1,
+      "changed": false
+    },
+    {
+      "metric": "ingot.batch_ref 缺值行数",
+      "scope": "missing",
+      "original": 1,
+      "replaced": 1,
+      "changed": false
+    },
+    {
+      "metric": "ingot.coating 缺值行数",
+      "scope": "missing",
+      "original": 2,
+      "replaced": 2,
+      "changed": false
+    },
+    {
+      "metric": "assay.memo 缺值行数",
+      "scope": "missing",
+      "original": 1,
+      "replaced": 1,
+      "changed": false
+    },
+    {
+      "metric": "mass_text 规范整数边界内行数",
+      "scope": "boundary",
+      "original": 4,
+      "replaced": 4,
+      "changed": false
+    },
+    {
+      "metric": "mass_text 越过严格边界行数",
+      "scope": "boundary",
+      "original": 0,
+      "replaced": 0,
+      "changed": false
+    }
+  ],
+  "invariant_verdicts": [
+    {
+      "check": "源复合外键判定",
+      "original": {
+        "ORPHAN": 0,
+        "NULL_PART": 1,
+        "MATCHED": 3,
+        "fk_check_violations": 0
+      },
+      "replaced": {
+        "ORPHAN": 0,
+        "NULL_PART": 1,
+        "MATCHED": 3,
+        "fk_check_violations": 0
+      },
+      "held": true
+    },
+    {
+      "check": "候选复合外键判定",
+      "original": {
+        "ORPHAN": 0,
+        "NULL_PART": 1,
+        "MATCHED": 3,
+        "fk_check_violations": 0
+      },
+      "replaced": {
+        "ORPHAN": 0,
+        "NULL_PART": 1,
+        "MATCHED": 3,
+        "fk_check_violations": 0
+      },
+      "held": true
+    },
+    {
+      "check": "源二级外键判定",
+      "original": {
+        "ORPHAN": 0,
+        "NULL_PART": 0,
+        "MATCHED": 3,
+        "fk_check_violations": 0
+      },
+      "replaced": {
+        "ORPHAN": 0,
+        "NULL_PART": 0,
+        "MATCHED": 3,
+        "fk_check_violations": 0
+      },
+      "held": true
+    },
+    {
+      "check": "候选二级外键判定",
+      "original": {
+        "ORPHAN": 0,
+        "NULL_PART": 0,
+        "MATCHED": 3,
+        "fk_check_violations": 0
+      },
+      "replaced": {
+        "ORPHAN": 0,
+        "NULL_PART": 0,
+        "MATCHED": 3,
+        "fk_check_violations": 0
+      },
+      "held": true
+    }
+  ],
+  "fingerprints": {
+    "file_fingerprints": {
+      "original_source": {
+        "path": "tenontrace raw_example() 字节（工作区基线）",
+        "sha256": "c88b89d21046838b92ef379b4d1dfb3d6b6362932ab47e700b67eb02fda0c710",
+        "bytes": 24576
+      },
+      "replaced_source": {
+        "path": "review_pack/data/zhuyang_source.sqlite",
+        "sha256": "36ecf829d422a634e37f7170743b4ea776b7e02c3910bc1105fbec8b7eeb0b75",
+        "bytes": 24576
+      },
+      "original_candidate": {
+        "path": ".review-private/work/orig_candidate.sqlite（不交付）",
+        "sha256": "8da606d63d50fa7e95a9eea46881362a9237e36d262392c14cc7dabac1364774",
+        "bytes": 24576
+      },
+      "replaced_candidate": {
+        "path": "review_pack/data/zhuyang_candidate.sqlite",
+        "sha256": "6bc24e0338bd7177f83aa07c6f408b41b56a5ba82b202be2ed73cba820508a01",
+        "bytes": 24576
+      }
+    },
+    "table_content": {
+      "original_source:furnace": {
+        "rows": 3,
+        "content_sha256": "0ae4713a2e7303a20905b86746248e9120911e90eac67d625713441e2002d682"
+      },
+      "original_source:ingot": {
+        "rows": 4,
+        "content_sha256": "b176f1ad446d9c818a65e93b1b16bf64af836f71f59d06d18ff7fa16e31d1a43"
+      },
+      "original_source:assay": {
+        "rows": 3,
+        "content_sha256": "2b31b24805894c8cd4c7aea32a732e42685780a60732c8c83775d54b14ceb7c9"
+      },
+      "replaced_source:furnace": {
+        "rows": 3,
+        "content_sha256": "ff1c89d9aba93ac2de06fa9c072637ed7e7a53fa5ad3a0297f12dc885ae30a4b"
+      },
+      "replaced_source:ingot": {
+        "rows": 4,
+        "content_sha256": "c99e84b269653b7489d1f504d3a3730805de837324752e0313699c27e0634456"
+      },
+      "replaced_source:assay": {
+        "rows": 3,
+        "content_sha256": "e71bf85d96e91e856d72612d2f06eee7608b962d74ebab5d784edeba7727308b"
+      },
+      "original_candidate:heat_cell": {
+        "rows": 3,
+        "content_sha256": "ec3f803ecdb3b4bf2c818a1a6921502d66c55e6f88ff28837cbedfe68d282772"
+      },
+      "original_candidate:cast_piece": {
+        "rows": 4,
+        "content_sha256": "9708fb4d46c9e5a4655bdf3259735351b2cad9071574eb6b1e22c630f1bf59a4"
+      },
+      "original_candidate:assay_log": {
+        "rows": 3,
+        "content_sha256": "2b31b24805894c8cd4c7aea32a732e42685780a60732c8c83775d54b14ceb7c9"
+      },
+      "replaced_candidate:heat_cell": {
+        "rows": 3,
+        "content_sha256": "0b9e75d8bda3e5ff139fe251d09935fb1391c43ae3910478d8a9542e3e5748b8"
+      },
+      "replaced_candidate:cast_piece": {
+        "rows": 4,
+        "content_sha256": "f042095b6e341d0086ef8ea7cda5f7731a21354d394fd75c2775f519e9e41e0f"
+      },
+      "replaced_candidate:assay_log": {
+        "rows": 3,
+        "content_sha256": "e71bf85d96e91e856d72612d2f06eee7608b962d74ebab5d784edeba7727308b"
+      }
+    },
+    "engine_schema_digests": {
+      "original": {
+        "heat_cell": {
+          "content_sha256": "eced20a3eea036657bf2c0ecd22a2bd4a8f9b7d7488969a7e124b2d8448ea237",
+          "schema_sha256": "19ba562db86314f52ee468d7abfa11afbfbd657dc6e7c10aad8badf5adfa5196",
+          "rows": 3
+        },
+        "cast_piece": {
+          "content_sha256": "55682f9b2d7cc1cd7aeab8d44c9e87e81c87ebc87f5258c5622be09ac82208e9",
+          "schema_sha256": "027e834bf239ac9668be036e628e33abff22e253832610fb36cd2862163fefcc",
+          "rows": 4
+        },
+        "assay_log": {
+          "content_sha256": "d841d2875485b6cc5ba61425d4ed20606c5519f335f09910cdcbb9487b170764",
+          "schema_sha256": "7cb937a7a6fccc415f24592124d3c1adb7278b5d470f17a023fd7c7ad79a9b6d",
+          "rows": 3
+        }
+      },
+      "replaced": {
+        "heat_cell": {
+          "content_sha256": "797bd549b94c668af4bf1b0b256fec13070663463db3ccaf3ff75b2911cc4cfe",
+          "schema_sha256": "19ba562db86314f52ee468d7abfa11afbfbd657dc6e7c10aad8badf5adfa5196",
+          "rows": 3
+        },
+        "cast_piece": {
+          "content_sha256": "efe953a55a0abe7afaab430809e50a4e9cc774344bb879653ca43a6e3b983025",
+          "schema_sha256": "027e834bf239ac9668be036e628e33abff22e253832610fb36cd2862163fefcc",
+          "rows": 4
+        },
+        "assay_log": {
+          "content_sha256": "c2eb4c631257260f2750802f697a0b53a2f950dbdad6952308ec66ec17af34cb",
+          "schema_sha256": "7cb937a7a6fccc415f24592124d3c1adb7278b5d470f17a023fd7c7ad79a9b6d",
+          "rows": 3
+        }
+      }
+    }
+  },
+  "schema_digest_invariant_under_replacement": true,
+  "all_candidate_content_fingerprints_changed": true
+}

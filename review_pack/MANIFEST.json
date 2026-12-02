@@ -1,0 +1,120 @@
+{
+  "pack": "zhuyang-tenontrace-review-pack",
+  "title": "铸样迁移评审离线复算材料（TenonTrace 铸样示例·类别保持替换版）",
+  "version": "1.0.0",
+  "material_date": "2026-12-02",
+  "entrypoint": "bash scripts/run_audit.sh",
+  "reproduce": "python3 scripts/run_audit.py ；期望退出码 0 且 reports/audit_report.md 总体结论 PASS",
+  "files": [
+    {
+      "path": "README.md",
+      "sha256": "319669d37532b3d607c1dd444b45ca61e449672ba3f1a9e1d83634a6baa588ea",
+      "bytes": 7941
+    },
+    {
+      "path": "data/frozen_expected.json",
+      "sha256": "5f6f72b5f0784165f80aab7edc58dc4f05ecc8d73474d4ada8de44c79f4e718b",
+      "bytes": 14271
+    },
+    {
+      "path": "data/frozen_projection.json",
+      "sha256": "a5364936e0759f158d3579e2a269fef61b867e7ae89e4ea8d0012c7fb1149e06",
+      "bytes": 7995
+    },
+    {
+      "path": "data/frozen_receipt.json",
+      "sha256": "8bad87a510c2a8a2ae6b738e6e578923aca206aeeb3b6016887db351d2a22726",
+      "bytes": 1140
+    },
+    {
+      "path": "data/snapshots/candidate_assay_log.csv",
+      "sha256": "f93872c6cf9b63833bea40d9e696fd99774c7ea7de8346a515ca8d08f9a4fb10",
+      "bytes": 65
+    },
+    {
+      "path": "data/snapshots/candidate_cast_piece.csv",
+      "sha256": "c91872e4d74561cdce840abafa3012005d5fbca5ad10138f31568330eec065eb",
+      "bytes": 163
+    },
+    {
+      "path": "data/snapshots/candidate_heat_cell.csv",
+      "sha256": "7225bc5d2cc8fb86e6282c46d4903451ede1e64fc67f3fde4f948e5de1ee5590",
+      "bytes": 35
+    },
+    {
+      "path": "data/snapshots/source_assay.csv",
+      "sha256": "f93872c6cf9b63833bea40d9e696fd99774c7ea7de8346a515ca8d08f9a4fb10",
+      "bytes": 65
+    },
+    {
+      "path": "data/snapshots/source_furnace.csv",
+      "sha256": "0e62a8e0cbf1ac248e5e9eac1db236fec31e3c04b2bcbc0390cfb239703855c1",
+      "bytes": 58
+    },
+    {
+      "path": "data/snapshots/source_ingot.csv",
+      "sha256": "b2c89779ae3e23d3185c80786dca74b3705134f23aabfbd4325c0ee3a6078993",
+      "bytes": 148
+    },
+    {
+      "path": "data/zhuyang_candidate.sqlite",
+      "sha256": "6bc24e0338bd7177f83aa07c6f408b41b56a5ba82b202be2ed73cba820508a01",
+      "bytes": 24576
+    },
+    {
+      "path": "data/zhuyang_source.sqlite",
+      "sha256": "36ecf829d422a634e37f7170743b4ea776b7e02c3910bc1105fbec8b7eeb0b75",
+      "bytes": 24576
+    },
+    {
+      "path": "impact/replacement_impact.json",
+      "sha256": "fea8900bcea97859b85dc83f1e495dc28f0792020c161e4d7c671124df6b55cb",
+      "bytes": 8556
+    },
+    {
+      "path": "impact/replacement_impact.md",
+      "sha256": "cb48ca11d652d4b97510379e29b5e78cf5dfdeb6a4c85776db79c5e45f6b6c0f",
+      "bytes": 5683
+    },
+    {
+      "path": "scripts/run_audit.py",
+      "sha256": "f83d78c490b1b93d93ba17af56faeaa0e60aa5bf23ae6301a2cd8d1374d80c58",
+      "bytes": 20655
+    },
+    {
+      "path": "scripts/run_audit.sh",
+      "sha256": "f4aaf0dde0cb3bb705b8d3ff253c4559d4747791fc8042e9ebf8e8b2d1e8e4d2",
+      "bytes": 526
+    },
+    {
+      "path": "sql/audit_01_retain_references.sql",
+      "sha256": "14c47c2440ba582124428b09000c5af7457e4ca1eea8e364061a42813e5130e4",
+      "bytes": 5968
+    },
+    {
+      "path": "sql/audit_02_change_weight_summary.sql",
+      "sha256": "d28aea63f94525c13190c73ce65885b8bea989f49b11f5442d1224ab5ffafec7",
+      "bytes": 6877
+    },
+    {
+      "path": "sql/probe_composite_fk.sql",
+      "sha256": "b4b85e5f25c8c3d5f50cb11d9f98def35c25d69cecac9d9cd23b8958f8b96f2a",
+      "bytes": 1729
+    },
+    {
+      "path": "sql/probe_discarded_field.sql",
+      "sha256": "d27cbf979aaa1afb8d31f851f33df1d2726060642d82ea3e713d4941b468a40e",
+      "bytes": 1357
+    },
+    {
+      "path": "sql/probe_text_to_integer.sql",
+      "sha256": "b13cc194e2a380f4ae65153e420b534b71d86d7afa203d06b6affe4ab6da6ef4",
+      "bytes": 4441
+    },
+    {
+      "path": "审阅说明.md",
+      "sha256": "440ccc16b2520da4389c0d4aee6dec5f2920d16903c2c2588085624bfc124494",
+      "bytes": 15680
+    }
+  ]
+}

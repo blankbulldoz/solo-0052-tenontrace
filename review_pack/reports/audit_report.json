@@ -1,0 +1,1150 @@
+{
+  "pack": {
+    "title": "铸样迁移评审离线复算材料（TenonTrace 铸样示例·类别保持替换版）",
+    "pack": "zhuyang-tenontrace-review-pack",
+    "version": "1.0.0",
+    "material_date": "2026-12-02",
+    "review_window": "2026-12 月底迁移评审",
+    "basis": "TenonTrace 内置铸样（锭样）示例 tenontrace/sample_data.py::raw_example（3 表 10 行）",
+    "entrypoint": "bash scripts/run_audit.sh",
+    "runtime": "Python 3.11+ 标准库 + sqlite3（无需 TenonTrace/网络/sqlite3 CLI）",
+    "delivery_boundary": "交付范围为 review_pack/ 目录；原值-替换对应表在 .review-private/，不在包内"
+  },
+  "overall_pass": true,
+  "checks": [
+    {
+      "check": "字节指纹 README.md",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "字节指纹 data/frozen_expected.json",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "字节指纹 data/frozen_projection.json",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "字节指纹 data/frozen_receipt.json",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "字节指纹 data/snapshots/candidate_assay_log.csv",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "字节指纹 data/snapshots/candidate_cast_piece.csv",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "字节指纹 data/snapshots/candidate_heat_cell.csv",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "字节指纹 data/snapshots/source_assay.csv",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "字节指纹 data/snapshots/source_furnace.csv",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "字节指纹 data/snapshots/source_ingot.csv",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "字节指纹 data/zhuyang_candidate.sqlite",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "字节指纹 data/zhuyang_source.sqlite",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "字节指纹 impact/replacement_impact.json",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "字节指纹 impact/replacement_impact.md",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "字节指纹 scripts/run_audit.py",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "字节指纹 scripts/run_audit.sh",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "字节指纹 sql/audit_01_retain_references.sql",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "字节指纹 sql/audit_02_change_weight_summary.sql",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "字节指纹 sql/probe_composite_fk.sql",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "字节指纹 sql/probe_discarded_field.sql",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "字节指纹 sql/probe_text_to_integer.sql",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "字节指纹 审阅说明.md",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "字节指纹 MANIFEST.json",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "MANIFEST 指纹 README.md",
+      "ok": true,
+      "detail": "MANIFEST 声明 319669d37532b3d607c1dd444b45ca61e449672ba3f1a9e1d83634a6baa588ea 实际 319669d37532b3d607c1dd444b45ca61e449672ba3f1a9e1d83634a6baa588ea"
+    },
+    {
+      "check": "MANIFEST 指纹 data/frozen_expected.json",
+      "ok": true,
+      "detail": "MANIFEST 声明 5f6f72b5f0784165f80aab7edc58dc4f05ecc8d73474d4ada8de44c79f4e718b 实际 5f6f72b5f0784165f80aab7edc58dc4f05ecc8d73474d4ada8de44c79f4e718b"
+    },
+    {
+      "check": "MANIFEST 指纹 data/frozen_projection.json",
+      "ok": true,
+      "detail": "MANIFEST 声明 a5364936e0759f158d3579e2a269fef61b867e7ae89e4ea8d0012c7fb1149e06 实际 a5364936e0759f158d3579e2a269fef61b867e7ae89e4ea8d0012c7fb1149e06"
+    },
+    {
+      "check": "MANIFEST 指纹 data/frozen_receipt.json",
+      "ok": true,
+      "detail": "MANIFEST 声明 8bad87a510c2a8a2ae6b738e6e578923aca206aeeb3b6016887db351d2a22726 实际 8bad87a510c2a8a2ae6b738e6e578923aca206aeeb3b6016887db351d2a22726"
+    },
+    {
+      "check": "MANIFEST 指纹 data/snapshots/candidate_assay_log.csv",
+      "ok": true,
+      "detail": "MANIFEST 声明 f93872c6cf9b63833bea40d9e696fd99774c7ea7de8346a515ca8d08f9a4fb10 实际 f93872c6cf9b63833bea40d9e696fd99774c7ea7de8346a515ca8d08f9a4fb10"
+    },
+    {
+      "check": "MANIFEST 指纹 data/snapshots/candidate_cast_piece.csv",
+      "ok": true,
+      "detail": "MANIFEST 声明 c91872e4d74561cdce840abafa3012005d5fbca5ad10138f31568330eec065eb 实际 c91872e4d74561cdce840abafa3012005d5fbca5ad10138f31568330eec065eb"
+    },
+    {
+      "check": "MANIFEST 指纹 data/snapshots/candidate_heat_cell.csv",
+      "ok": true,
+      "detail": "MANIFEST 声明 7225bc5d2cc8fb86e6282c46d4903451ede1e64fc67f3fde4f948e5de1ee5590 实际 7225bc5d2cc8fb86e6282c46d4903451ede1e64fc67f3fde4f948e5de1ee5590"
+    },
+    {
+      "check": "MANIFEST 指纹 data/snapshots/source_assay.csv",
+      "ok": true,
+      "detail": "MANIFEST 声明 f93872c6cf9b63833bea40d9e696fd99774c7ea7de8346a515ca8d08f9a4fb10 实际 f93872c6cf9b63833bea40d9e696fd99774c7ea7de8346a515ca8d08f9a4fb10"
+    },
+    {
+      "check": "MANIFEST 指纹 data/snapshots/source_furnace.csv",
+      "ok": true,
+      "detail": "MANIFEST 声明 0e62a8e0cbf1ac248e5e9eac1db236fec31e3c04b2bcbc0390cfb239703855c1 实际 0e62a8e0cbf1ac248e5e9eac1db236fec31e3c04b2bcbc0390cfb239703855c1"
+    },
+    {
+      "check": "MANIFEST 指纹 data/snapshots/source_ingot.csv",
+      "ok": true,
+      "detail": "MANIFEST 声明 b2c89779ae3e23d3185c80786dca74b3705134f23aabfbd4325c0ee3a6078993 实际 b2c89779ae3e23d3185c80786dca74b3705134f23aabfbd4325c0ee3a6078993"
+    },
+    {
+      "check": "MANIFEST 指纹 data/zhuyang_candidate.sqlite",
+      "ok": true,
+      "detail": "MANIFEST 声明 6bc24e0338bd7177f83aa07c6f408b41b56a5ba82b202be2ed73cba820508a01 实际 6bc24e0338bd7177f83aa07c6f408b41b56a5ba82b202be2ed73cba820508a01"
+    },
+    {
+      "check": "MANIFEST 指纹 data/zhuyang_source.sqlite",
+      "ok": true,
+      "detail": "MANIFEST 声明 36ecf829d422a634e37f7170743b4ea776b7e02c3910bc1105fbec8b7eeb0b75 实际 36ecf829d422a634e37f7170743b4ea776b7e02c3910bc1105fbec8b7eeb0b75"
+    },
+    {
+      "check": "MANIFEST 指纹 impact/replacement_impact.json",
+      "ok": true,
+      "detail": "MANIFEST 声明 fea8900bcea97859b85dc83f1e495dc28f0792020c161e4d7c671124df6b55cb 实际 fea8900bcea97859b85dc83f1e495dc28f0792020c161e4d7c671124df6b55cb"
+    },
+    {
+      "check": "MANIFEST 指纹 impact/replacement_impact.md",
+      "ok": true,
+      "detail": "MANIFEST 声明 cb48ca11d652d4b97510379e29b5e78cf5dfdeb6a4c85776db79c5e45f6b6c0f 实际 cb48ca11d652d4b97510379e29b5e78cf5dfdeb6a4c85776db79c5e45f6b6c0f"
+    },
+    {
+      "check": "MANIFEST 指纹 scripts/run_audit.py",
+      "ok": true,
+      "detail": "MANIFEST 声明 f83d78c490b1b93d93ba17af56faeaa0e60aa5bf23ae6301a2cd8d1374d80c58 实际 f83d78c490b1b93d93ba17af56faeaa0e60aa5bf23ae6301a2cd8d1374d80c58"
+    },
+    {
+      "check": "MANIFEST 指纹 scripts/run_audit.sh",
+      "ok": true,
+      "detail": "MANIFEST 声明 f4aaf0dde0cb3bb705b8d3ff253c4559d4747791fc8042e9ebf8e8b2d1e8e4d2 实际 f4aaf0dde0cb3bb705b8d3ff253c4559d4747791fc8042e9ebf8e8b2d1e8e4d2"
+    },
+    {
+      "check": "MANIFEST 指纹 sql/audit_01_retain_references.sql",
+      "ok": true,
+      "detail": "MANIFEST 声明 14c47c2440ba582124428b09000c5af7457e4ca1eea8e364061a42813e5130e4 实际 14c47c2440ba582124428b09000c5af7457e4ca1eea8e364061a42813e5130e4"
+    },
+    {
+      "check": "MANIFEST 指纹 sql/audit_02_change_weight_summary.sql",
+      "ok": true,
+      "detail": "MANIFEST 声明 d28aea63f94525c13190c73ce65885b8bea989f49b11f5442d1224ab5ffafec7 实际 d28aea63f94525c13190c73ce65885b8bea989f49b11f5442d1224ab5ffafec7"
+    },
+    {
+      "check": "MANIFEST 指纹 sql/probe_composite_fk.sql",
+      "ok": true,
+      "detail": "MANIFEST 声明 b4b85e5f25c8c3d5f50cb11d9f98def35c25d69cecac9d9cd23b8958f8b96f2a 实际 b4b85e5f25c8c3d5f50cb11d9f98def35c25d69cecac9d9cd23b8958f8b96f2a"
+    },
+    {
+      "check": "MANIFEST 指纹 sql/probe_discarded_field.sql",
+      "ok": true,
+      "detail": "MANIFEST 声明 d27cbf979aaa1afb8d31f851f33df1d2726060642d82ea3e713d4941b468a40e 实际 d27cbf979aaa1afb8d31f851f33df1d2726060642d82ea3e713d4941b468a40e"
+    },
+    {
+      "check": "MANIFEST 指纹 sql/probe_text_to_integer.sql",
+      "ok": true,
+      "detail": "MANIFEST 声明 b13cc194e2a380f4ae65153e420b534b71d86d7afa203d06b6affe4ab6da6ef4 实际 b13cc194e2a380f4ae65153e420b534b71d86d7afa203d06b6affe4ab6da6ef4"
+    },
+    {
+      "check": "MANIFEST 指纹 审阅说明.md",
+      "ok": true,
+      "detail": "MANIFEST 声明 440ccc16b2520da4389c0d4aee6dec5f2920d16903c2c2588085624bfc124494 实际 440ccc16b2520da4389c0d4aee6dec5f2920d16903c2c2588085624bfc124494"
+    },
+    {
+      "check": "source integrity_check=ok",
+      "ok": true,
+      "detail": "['ok']"
+    },
+    {
+      "check": "source foreign_key_check 无违规",
+      "ok": true,
+      "detail": "0 行违规"
+    },
+    {
+      "check": "source 列结构 furnace",
+      "ok": true,
+      "detail": "期望 ['cell', 'epoch', 'note'] 实际 ['cell', 'epoch', 'note']"
+    },
+    {
+      "check": "source 列结构 ingot",
+      "ok": true,
+      "detail": "期望 ['serial', 'cell', 'epoch', 'mass_text', 'batch_ref', 'coating'] 实际 ['serial', 'cell', 'epoch', 'mass_text', 'batch_ref', 'coating']"
+    },
+    {
+      "check": "source 列结构 assay",
+      "ok": true,
+      "detail": "期望 ['serial', 'reading', 'memo'] 实际 ['serial', 'reading', 'memo']"
+    },
+    {
+      "check": "candidate integrity_check=ok",
+      "ok": true,
+      "detail": "['ok']"
+    },
+    {
+      "check": "candidate foreign_key_check 无违规",
+      "ok": true,
+      "detail": "0 行违规"
+    },
+    {
+      "check": "candidate 列结构 heat_cell",
+      "ok": true,
+      "detail": "期望 ['cell', 'epoch'] 实际 ['cell', 'epoch']"
+    },
+    {
+      "check": "candidate 列结构 cast_piece",
+      "ok": true,
+      "detail": "期望 ['serial', 'cell', 'epoch', 'mass_mg', 'batch_ref', 'coating', 'unit'] 实际 ['serial', 'cell', 'epoch', 'mass_mg', 'batch_ref', 'coating', 'unit']"
+    },
+    {
+      "check": "candidate 列结构 assay_log",
+      "ok": true,
+      "detail": "期望 ['serial', 'reading', 'memo'] 实际 ['serial', 'reading', 'memo']"
+    },
+    {
+      "check": "结果复算一致 audit_01_retain_references.sql",
+      "ok": true,
+      "detail": "10 行"
+    },
+    {
+      "check": "审计判定全 PASS audit_01_retain_references.sql",
+      "ok": true,
+      "detail": "10 项检查全部 PASS"
+    },
+    {
+      "check": "结果复算一致 audit_02_change_weight_summary.sql",
+      "ok": true,
+      "detail": "13 行"
+    },
+    {
+      "check": "审计判定全 PASS audit_02_change_weight_summary.sql",
+      "ok": true,
+      "detail": "13 项检查全部 PASS"
+    },
+    {
+      "check": "结果复算一致 probe_composite_fk.sql",
+      "ok": true,
+      "detail": "4 行"
+    },
+    {
+      "check": "结果复算一致 probe_discarded_field.sql",
+      "ok": true,
+      "detail": "3 行"
+    },
+    {
+      "check": "结果复算一致 probe_text_to_integer.sql",
+      "ok": true,
+      "detail": "17 行"
+    },
+    {
+      "check": "内容指纹 source:furnace",
+      "ok": true,
+      "detail": "期望 ff1c89d9aba93ac2de06fa9c072637ed7e7a53fa5ad3a0297f12dc885ae30a4b 实际 ff1c89d9aba93ac2de06fa9c072637ed7e7a53fa5ad3a0297f12dc885ae30a4b"
+    },
+    {
+      "check": "内容指纹 source:ingot",
+      "ok": true,
+      "detail": "期望 c99e84b269653b7489d1f504d3a3730805de837324752e0313699c27e0634456 实际 c99e84b269653b7489d1f504d3a3730805de837324752e0313699c27e0634456"
+    },
+    {
+      "check": "内容指纹 source:assay",
+      "ok": true,
+      "detail": "期望 e71bf85d96e91e856d72612d2f06eee7608b962d74ebab5d784edeba7727308b 实际 e71bf85d96e91e856d72612d2f06eee7608b962d74ebab5d784edeba7727308b"
+    },
+    {
+      "check": "内容指纹 candidate:heat_cell",
+      "ok": true,
+      "detail": "期望 0b9e75d8bda3e5ff139fe251d09935fb1391c43ae3910478d8a9542e3e5748b8 实际 0b9e75d8bda3e5ff139fe251d09935fb1391c43ae3910478d8a9542e3e5748b8"
+    },
+    {
+      "check": "内容指纹 candidate:cast_piece",
+      "ok": true,
+      "detail": "期望 f042095b6e341d0086ef8ea7cda5f7731a21354d394fd75c2775f519e9e41e0f 实际 f042095b6e341d0086ef8ea7cda5f7731a21354d394fd75c2775f519e9e41e0f"
+    },
+    {
+      "check": "内容指纹 candidate:assay_log",
+      "ok": true,
+      "detail": "期望 e71bf85d96e91e856d72612d2f06eee7608b962d74ebab5d784edeba7727308b 实际 e71bf85d96e91e856d72612d2f06eee7608b962d74ebab5d784edeba7727308b"
+    },
+    {
+      "check": "CSV 快照一致 data/snapshots/source_furnace.csv",
+      "ok": true,
+      "detail": "3 行"
+    },
+    {
+      "check": "CSV 快照一致 data/snapshots/source_ingot.csv",
+      "ok": true,
+      "detail": "4 行"
+    },
+    {
+      "check": "CSV 快照一致 data/snapshots/source_assay.csv",
+      "ok": true,
+      "detail": "3 行"
+    },
+    {
+      "check": "CSV 快照一致 data/snapshots/candidate_heat_cell.csv",
+      "ok": true,
+      "detail": "3 行"
+    },
+    {
+      "check": "CSV 快照一致 data/snapshots/candidate_cast_piece.csv",
+      "ok": true,
+      "detail": "4 行"
+    },
+    {
+      "check": "CSV 快照一致 data/snapshots/candidate_assay_log.csv",
+      "ok": true,
+      "detail": "3 行"
+    }
+  ],
+  "hash_checks": [
+    {
+      "file": "README.md",
+      "expected": "319669d37532b3d607c1dd444b45ca61e449672ba3f1a9e1d83634a6baa588ea",
+      "actual": "319669d37532b3d607c1dd444b45ca61e449672ba3f1a9e1d83634a6baa588ea",
+      "ok": true
+    },
+    {
+      "file": "data/frozen_expected.json",
+      "expected": "5f6f72b5f0784165f80aab7edc58dc4f05ecc8d73474d4ada8de44c79f4e718b",
+      "actual": "5f6f72b5f0784165f80aab7edc58dc4f05ecc8d73474d4ada8de44c79f4e718b",
+      "ok": true
+    },
+    {
+      "file": "data/frozen_projection.json",
+      "expected": "a5364936e0759f158d3579e2a269fef61b867e7ae89e4ea8d0012c7fb1149e06",
+      "actual": "a5364936e0759f158d3579e2a269fef61b867e7ae89e4ea8d0012c7fb1149e06",
+      "ok": true
+    },
+    {
+      "file": "data/frozen_receipt.json",
+      "expected": "8bad87a510c2a8a2ae6b738e6e578923aca206aeeb3b6016887db351d2a22726",
+      "actual": "8bad87a510c2a8a2ae6b738e6e578923aca206aeeb3b6016887db351d2a22726",
+      "ok": true
+    },
+    {
+      "file": "data/snapshots/candidate_assay_log.csv",
+      "expected": "f93872c6cf9b63833bea40d9e696fd99774c7ea7de8346a515ca8d08f9a4fb10",
+      "actual": "f93872c6cf9b63833bea40d9e696fd99774c7ea7de8346a515ca8d08f9a4fb10",
+      "ok": true
+    },
+    {
+      "file": "data/snapshots/candidate_cast_piece.csv",
+      "expected": "c91872e4d74561cdce840abafa3012005d5fbca5ad10138f31568330eec065eb",
+      "actual": "c91872e4d74561cdce840abafa3012005d5fbca5ad10138f31568330eec065eb",
+      "ok": true
+    },
+    {
+      "file": "data/snapshots/candidate_heat_cell.csv",
+      "expected": "7225bc5d2cc8fb86e6282c46d4903451ede1e64fc67f3fde4f948e5de1ee5590",
+      "actual": "7225bc5d2cc8fb86e6282c46d4903451ede1e64fc67f3fde4f948e5de1ee5590",
+      "ok": true
+    },
+    {
+      "file": "data/snapshots/source_assay.csv",
+      "expected": "f93872c6cf9b63833bea40d9e696fd99774c7ea7de8346a515ca8d08f9a4fb10",
+      "actual": "f93872c6cf9b63833bea40d9e696fd99774c7ea7de8346a515ca8d08f9a4fb10",
+      "ok": true
+    },
+    {
+      "file": "data/snapshots/source_furnace.csv",
+      "expected": "0e62a8e0cbf1ac248e5e9eac1db236fec31e3c04b2bcbc0390cfb239703855c1",
+      "actual": "0e62a8e0cbf1ac248e5e9eac1db236fec31e3c04b2bcbc0390cfb239703855c1",
+      "ok": true
+    },
+    {
+      "file": "data/snapshots/source_ingot.csv",
+      "expected": "b2c89779ae3e23d3185c80786dca74b3705134f23aabfbd4325c0ee3a6078993",
+      "actual": "b2c89779ae3e23d3185c80786dca74b3705134f23aabfbd4325c0ee3a6078993",
+      "ok": true
+    },
+    {
+      "file": "data/zhuyang_candidate.sqlite",
+      "expected": "6bc24e0338bd7177f83aa07c6f408b41b56a5ba82b202be2ed73cba820508a01",
+      "actual": "6bc24e0338bd7177f83aa07c6f408b41b56a5ba82b202be2ed73cba820508a01",
+      "ok": true
+    },
+    {
+      "file": "data/zhuyang_source.sqlite",
+      "expected": "36ecf829d422a634e37f7170743b4ea776b7e02c3910bc1105fbec8b7eeb0b75",
+      "actual": "36ecf829d422a634e37f7170743b4ea776b7e02c3910bc1105fbec8b7eeb0b75",
+      "ok": true
+    },
+    {
+      "file": "impact/replacement_impact.json",
+      "expected": "fea8900bcea97859b85dc83f1e495dc28f0792020c161e4d7c671124df6b55cb",
+      "actual": "fea8900bcea97859b85dc83f1e495dc28f0792020c161e4d7c671124df6b55cb",
+      "ok": true
+    },
+    {
+      "file": "impact/replacement_impact.md",
+      "expected": "cb48ca11d652d4b97510379e29b5e78cf5dfdeb6a4c85776db79c5e45f6b6c0f",
+      "actual": "cb48ca11d652d4b97510379e29b5e78cf5dfdeb6a4c85776db79c5e45f6b6c0f",
+      "ok": true
+    },
+    {
+      "file": "scripts/run_audit.py",
+      "expected": "f83d78c490b1b93d93ba17af56faeaa0e60aa5bf23ae6301a2cd8d1374d80c58",
+      "actual": "f83d78c490b1b93d93ba17af56faeaa0e60aa5bf23ae6301a2cd8d1374d80c58",
+      "ok": true
+    },
+    {
+      "file": "scripts/run_audit.sh",
+      "expected": "f4aaf0dde0cb3bb705b8d3ff253c4559d4747791fc8042e9ebf8e8b2d1e8e4d2",
+      "actual": "f4aaf0dde0cb3bb705b8d3ff253c4559d4747791fc8042e9ebf8e8b2d1e8e4d2",
+      "ok": true
+    },
+    {
+      "file": "sql/audit_01_retain_references.sql",
+      "expected": "14c47c2440ba582124428b09000c5af7457e4ca1eea8e364061a42813e5130e4",
+      "actual": "14c47c2440ba582124428b09000c5af7457e4ca1eea8e364061a42813e5130e4",
+      "ok": true
+    },
+    {
+      "file": "sql/audit_02_change_weight_summary.sql",
+      "expected": "d28aea63f94525c13190c73ce65885b8bea989f49b11f5442d1224ab5ffafec7",
+      "actual": "d28aea63f94525c13190c73ce65885b8bea989f49b11f5442d1224ab5ffafec7",
+      "ok": true
+    },
+    {
+      "file": "sql/probe_composite_fk.sql",
+      "expected": "b4b85e5f25c8c3d5f50cb11d9f98def35c25d69cecac9d9cd23b8958f8b96f2a",
+      "actual": "b4b85e5f25c8c3d5f50cb11d9f98def35c25d69cecac9d9cd23b8958f8b96f2a",
+      "ok": true
+    },
+    {
+      "file": "sql/probe_discarded_field.sql",
+      "expected": "d27cbf979aaa1afb8d31f851f33df1d2726060642d82ea3e713d4941b468a40e",
+      "actual": "d27cbf979aaa1afb8d31f851f33df1d2726060642d82ea3e713d4941b468a40e",
+      "ok": true
+    },
+    {
+      "file": "sql/probe_text_to_integer.sql",
+      "expected": "b13cc194e2a380f4ae65153e420b534b71d86d7afa203d06b6affe4ab6da6ef4",
+      "actual": "b13cc194e2a380f4ae65153e420b534b71d86d7afa203d06b6affe4ab6da6ef4",
+      "ok": true
+    },
+    {
+      "file": "审阅说明.md",
+      "expected": "440ccc16b2520da4389c0d4aee6dec5f2920d16903c2c2588085624bfc124494",
+      "actual": "440ccc16b2520da4389c0d4aee6dec5f2920d16903c2c2588085624bfc124494",
+      "ok": true
+    },
+    {
+      "file": "MANIFEST.json",
+      "expected": "7e65065a691a42f3985791230c522fe6fef3e5c9ece077d8fb1b0eb92f8fc4fa",
+      "actual": "7e65065a691a42f3985791230c522fe6fef3e5c9ece077d8fb1b0eb92f8fc4fa",
+      "ok": true
+    }
+  ],
+  "pragma": {
+    "source": {
+      "file": "data/zhuyang_source.sqlite",
+      "integrity_check": [
+        "ok"
+      ],
+      "foreign_key_check_rows": 0,
+      "foreign_key_check_detail": [],
+      "columns": {
+        "assay": [
+          "serial",
+          "reading",
+          "memo"
+        ],
+        "furnace": [
+          "cell",
+          "epoch",
+          "note"
+        ],
+        "ingot": [
+          "serial",
+          "cell",
+          "epoch",
+          "mass_text",
+          "batch_ref",
+          "coating"
+        ]
+      },
+      "foreign_key_list": {
+        "assay": [
+          [
+            0,
+            0,
+            "ingot",
+            "serial",
+            "serial",
+            "NO ACTION",
+            "NO ACTION",
+            "NONE"
+          ]
+        ],
+        "furnace": [],
+        "ingot": [
+          [
+            0,
+            0,
+            "furnace",
+            "cell",
+            "cell",
+            "NO ACTION",
+            "NO ACTION",
+            "NONE"
+          ],
+          [
+            0,
+            1,
+            "furnace",
+            "epoch",
+            "epoch",
+            "NO ACTION",
+            "NO ACTION",
+            "NONE"
+          ]
+        ]
+      }
+    },
+    "candidate": {
+      "file": "data/zhuyang_candidate.sqlite",
+      "integrity_check": [
+        "ok"
+      ],
+      "foreign_key_check_rows": 0,
+      "foreign_key_check_detail": [],
+      "columns": {
+        "assay_log": [
+          "serial",
+          "reading",
+          "memo"
+        ],
+        "cast_piece": [
+          "serial",
+          "cell",
+          "epoch",
+          "mass_mg",
+          "batch_ref",
+          "coating",
+          "unit"
+        ],
+        "heat_cell": [
+          "cell",
+          "epoch"
+        ]
+      },
+      "foreign_key_list": {
+        "assay_log": [
+          [
+            0,
+            0,
+            "cast_piece",
+            "serial",
+            "serial",
+            "NO ACTION",
+            "NO ACTION",
+            "NONE"
+          ]
+        ],
+        "cast_piece": [
+          [
+            0,
+            0,
+            "heat_cell",
+            "cell",
+            "cell",
+            "NO ACTION",
+            "NO ACTION",
+            "NONE"
+          ],
+          [
+            0,
+            1,
+            "heat_cell",
+            "epoch",
+            "epoch",
+            "NO ACTION",
+            "NO ACTION",
+            "NONE"
+          ]
+        ],
+        "heat_cell": []
+      }
+    }
+  },
+  "sql_results": {
+    "audit_01_retain_references.sql": [
+      {
+        "columns": [
+          "check_id",
+          "check_name",
+          "expected",
+          "actual",
+          "verdict"
+        ],
+        "rows": [
+          [
+            "A01",
+            "源库复合外键 (cell,epoch) 孤儿行（非空键部分）",
+            "0",
+            "0",
+            "PASS"
+          ],
+          [
+            "A02",
+            "候选复合外键 (cell,epoch) 孤儿行（非空键部分）",
+            "0",
+            "0",
+            "PASS"
+          ],
+          [
+            "A03",
+            "候选复合外键-空键部分行（MATCH SIMPLE 不校验，缺值须保留）",
+            "1",
+            "1",
+            "PASS"
+          ],
+          [
+            "A04",
+            "候选复合外键-键值匹配行数",
+            "3",
+            "3",
+            "PASS"
+          ],
+          [
+            "A05",
+            "源库复合外键-键值匹配行数",
+            "3",
+            "3",
+            "PASS"
+          ],
+          [
+            "A06",
+            "源库二级外键 assay(serial)->ingot(serial) 孤儿行",
+            "0",
+            "0",
+            "PASS"
+          ],
+          [
+            "A07",
+            "候选二级外键 assay_log(serial)->cast_piece(serial) 孤儿行",
+            "0",
+            "0",
+            "PASS"
+          ],
+          [
+            "A08",
+            "候选三表行数 cast_piece / heat_cell / assay_log",
+            "4/3/3",
+            "4/3/3",
+            "PASS"
+          ],
+          [
+            "A09",
+            "源三表行数 ingot / furnace / assay",
+            "4/3/3",
+            "4/3/3",
+            "PASS"
+          ],
+          [
+            "A10",
+            "复合与二级外键定义按列序保留（核对 sqlite_master DDL）",
+            "true",
+            "true",
+            "PASS"
+          ]
+        ]
+      }
+    ],
+    "audit_02_change_weight_summary.sql": [
+      {
+        "columns": [
+          "check_id",
+          "check_name",
+          "expected",
+          "actual",
+          "verdict"
+        ],
+        "rows": [
+          [
+            "B01",
+            "源库 mass_text 非空行数（缺值位置保持口径）",
+            "4",
+            "4",
+            "PASS"
+          ],
+          [
+            "B02",
+            "源库 mass_text 落在规范整数边界内侧的行数",
+            "4",
+            "4",
+            "PASS"
+          ],
+          [
+            "B03",
+            "源库 mass_text 越过严格转换边界的行数（应为 0）",
+            "0",
+            "0",
+            "PASS"
+          ],
+          [
+            "B04",
+            "源库文本重量按严格规则解析的合计 (mg)",
+            "8155",
+            "8155",
+            "PASS"
+          ],
+          [
+            "B05",
+            "源库裸 CAST 宽松合计（本批与严格口径一致，分歧只在边界矩阵）",
+            "8155",
+            "8155",
+            "PASS"
+          ],
+          [
+            "B06",
+            "候选 cast_piece 行数",
+            "4",
+            "4",
+            "PASS"
+          ],
+          [
+            "B07",
+            "★ 迁移后重量汇总：候选 SUM(mass_mg)（INTEGER 域，应改变的汇总）",
+            "8155",
+            "8155",
+            "PASS"
+          ],
+          [
+            "B08",
+            "候选 mass_mg 存储类为 INTEGER 的行数",
+            "4",
+            "4",
+            "PASS"
+          ],
+          [
+            "B09",
+            "源严格解析与候选 mass_mg 逐行一致的行数",
+            "4",
+            "4",
+            "PASS"
+          ],
+          [
+            "B10",
+            "文本转整数截尾/越界损耗合计 (mg，应为 0)",
+            "0",
+            "0",
+            "PASS"
+          ],
+          [
+            "B11",
+            "候选字面值单位 unit='mg' 覆盖行数",
+            "4",
+            "4",
+            "PASS"
+          ],
+          [
+            "B12",
+            "铸样示例原始重量合计声明锚点 (mg，项目文档基线)",
+            "3840",
+            "3840",
+            "PASS"
+          ],
+          [
+            "B13",
+            "匿名替换造成的重量汇总变动 = 8155 - 3840 (mg)",
+            "4315",
+            "4315",
+            "PASS"
+          ]
+        ]
+      }
+    ],
+    "probe_composite_fk.sql": [
+      {
+        "columns": [
+          "cast_piece_serial",
+          "fk_cell",
+          "fk_epoch",
+          "parent_cell",
+          "parent_epoch",
+          "reference_judgment"
+        ],
+        "rows": [
+          [
+            8201,
+            "c17",
+            103,
+            "c17",
+            103,
+            "COMPOSITE_FK_MATCHED"
+          ],
+          [
+            8202,
+            "c17",
+            104,
+            "c17",
+            104,
+            "COMPOSITE_FK_MATCHED"
+          ],
+          [
+            8203,
+            "d29",
+            104,
+            "d29",
+            104,
+            "COMPOSITE_FK_MATCHED"
+          ],
+          [
+            8204,
+            null,
+            104,
+            null,
+            null,
+            "NULL_PART_UNCHECKED"
+          ]
+        ]
+      }
+    ],
+    "probe_discarded_field.sql": [
+      {
+        "columns": [
+          "cell",
+          "epoch",
+          "discarded_note_value",
+          "note_state"
+        ],
+        "rows": [
+          [
+            "c17",
+            103,
+            "重熔",
+            "DISCARDED_BUSINESS_TEXT"
+          ],
+          [
+            "c17",
+            104,
+            null,
+            "MISSING_VALUE_PRESERVED_IN_SOURCE"
+          ],
+          [
+            "d29",
+            104,
+            "窄流槽",
+            "DISCARDED_BUSINESS_TEXT"
+          ]
+        ]
+      }
+    ],
+    "probe_text_to_integer.sql": [
+      {
+        "columns": [
+          "section",
+          "row_key",
+          "raw_text",
+          "loose_cast_int",
+          "strict_canonical_flag",
+          "conversion_judgment",
+          "explanation"
+        ],
+        "rows": [
+          [
+            "BOUNDARY_MATRIX",
+            "b01",
+            "0",
+            0,
+            "1",
+            "STRICT_ACCEPT_EXACT",
+            "规范零：严格规则接受，转换为 0"
+          ],
+          [
+            "BOUNDARY_MATRIX",
+            "b02",
+            "1250",
+            1250,
+            "1",
+            "STRICT_ACCEPT_EXACT",
+            "规范十进制整数：严格接受，精确转换"
+          ],
+          [
+            "BOUNDARY_MATRIX",
+            "b03",
+            "012",
+            12,
+            "0",
+            "STRICT_REJECT_AT_BOUNDARY",
+            "前导零 012：严格正则拒绝；裸 CAST 却得 12"
+          ],
+          [
+            "BOUNDARY_MATRIX",
+            "b04",
+            "00",
+            0,
+            "0",
+            "STRICT_REJECT_AT_BOUNDARY",
+            "前导双零 00：严格拒绝；裸 CAST 得 0"
+          ],
+          [
+            "BOUNDARY_MATRIX",
+            "b05",
+            "12.9",
+            12,
+            "0",
+            "STRICT_REJECT_AT_BOUNDARY",
+            "小数 12.9：严格拒绝；裸 CAST 向零截尾得 12（重量损耗边界）"
+          ],
+          [
+            "BOUNDARY_MATRIX",
+            "b06",
+            "99.99",
+            99,
+            "0",
+            "STRICT_REJECT_AT_BOUNDARY",
+            "小数 99.99：严格拒绝；裸 CAST 截尾得 99"
+          ],
+          [
+            "BOUNDARY_MATRIX",
+            "b07",
+            "  8  ",
+            8,
+            "0",
+            "STRICT_REJECT_AT_BOUNDARY",
+            "首尾空白：严格拒绝；裸 CAST 去空白得 8"
+          ],
+          [
+            "BOUNDARY_MATRIX",
+            "b08",
+            "-7",
+            -7,
+            "1",
+            "STRICT_ACCEPT_EXACT",
+            "负规范整数 -7：严格接受，精确转换"
+          ],
+          [
+            "BOUNDARY_MATRIX",
+            "b09",
+            "-7.9",
+            -7,
+            "0",
+            "STRICT_REJECT_AT_BOUNDARY",
+            "负小数 -7.9：严格拒绝；裸 CAST 向零截尾得 -7"
+          ],
+          [
+            "BOUNDARY_MATRIX",
+            "b10",
+            "12mg",
+            12,
+            "0",
+            "STRICT_REJECT_AT_BOUNDARY",
+            "带单位后缀 12mg：严格拒绝；裸 CAST 前缀截取得 12"
+          ],
+          [
+            "BOUNDARY_MATRIX",
+            "b11",
+            "abc",
+            0,
+            "0",
+            "STRICT_REJECT_AT_BOUNDARY",
+            "非数字 abc：严格拒绝；裸 CAST 静默归 0（危险口径）"
+          ],
+          [
+            "BOUNDARY_MATRIX",
+            "b12",
+            "",
+            0,
+            "0",
+            "STRICT_REJECT_AT_BOUNDARY",
+            "空串：严格拒绝；裸 CAST 静默归 0"
+          ],
+          [
+            "BOUNDARY_MATRIX",
+            "b13",
+            null,
+            null,
+            "NULL",
+            "MISSING_NULL_PASSED",
+            "NULL 缺值：投影保留为 NULL，不参与合计"
+          ],
+          [
+            "REAL_COLUMN",
+            "r8201",
+            "2640",
+            2640,
+            "1",
+            "STRICT_ACCEPT_EXACT",
+            "交付批次真实重量文本；候选 mass_mg 逐行等于严格解析值"
+          ],
+          [
+            "REAL_COLUMN",
+            "r8202",
+            "3180",
+            3180,
+            "1",
+            "STRICT_ACCEPT_EXACT",
+            "交付批次真实重量文本；候选 mass_mg 逐行等于严格解析值"
+          ],
+          [
+            "REAL_COLUMN",
+            "r8203",
+            "1475",
+            1475,
+            "1",
+            "STRICT_ACCEPT_EXACT",
+            "交付批次真实重量文本；候选 mass_mg 逐行等于严格解析值"
+          ],
+          [
+            "REAL_COLUMN",
+            "r8204",
+            "860",
+            860,
+            "1",
+            "STRICT_ACCEPT_EXACT",
+            "交付批次真实重量文本；候选 mass_mg 逐行等于严格解析值"
+          ]
+        ]
+      }
+    ]
+  },
+  "fingerprints": {
+    "source:furnace": {
+      "rows": 3,
+      "content_sha256": "ff1c89d9aba93ac2de06fa9c072637ed7e7a53fa5ad3a0297f12dc885ae30a4b"
+    },
+    "source:ingot": {
+      "rows": 4,
+      "content_sha256": "c99e84b269653b7489d1f504d3a3730805de837324752e0313699c27e0634456"
+    },
+    "source:assay": {
+      "rows": 3,
+      "content_sha256": "e71bf85d96e91e856d72612d2f06eee7608b962d74ebab5d784edeba7727308b"
+    },
+    "candidate:heat_cell": {
+      "rows": 3,
+      "content_sha256": "0b9e75d8bda3e5ff139fe251d09935fb1391c43ae3910478d8a9542e3e5748b8"
+    },
+    "candidate:cast_piece": {
+      "rows": 4,
+      "content_sha256": "f042095b6e341d0086ef8ea7cda5f7731a21354d394fd75c2775f519e9e41e0f"
+    },
+    "candidate:assay_log": {
+      "rows": 3,
+      "content_sha256": "e71bf85d96e91e856d72612d2f06eee7608b962d74ebab5d784edeba7727308b"
+    }
+  },
+  "csv_checks": [
+    {
+      "csv": "data/snapshots/source_furnace.csv",
+      "ok": true,
+      "rows": 3
+    },
+    {
+      "csv": "data/snapshots/source_ingot.csv",
+      "ok": true,
+      "rows": 4
+    },
+    {
+      "csv": "data/snapshots/source_assay.csv",
+      "ok": true,
+      "rows": 3
+    },
+    {
+      "csv": "data/snapshots/candidate_heat_cell.csv",
+      "ok": true,
+      "rows": 3
+    },
+    {
+      "csv": "data/snapshots/candidate_cast_piece.csv",
+      "ok": true,
+      "rows": 4
+    },
+    {
+      "csv": "data/snapshots/candidate_assay_log.csv",
+      "ok": true,
+      "rows": 3
+    }
+  ],
+  "failures": []
+}

@@ -1,0 +1,31 @@
+{
+  "rehearsal_id": 1,
+  "blueprint_id": 1,
+  "receipt": {
+    "candidate": "6bc24e0338bd7177f83aa07c6f408b41b56a5ba82b202be2ed73cba820508a01",
+    "error": null,
+    "plan_sha256": "fe453a0ff0bf79da7c5df41725719c490c25be3c67522b6709dc2e70876ddb50",
+    "source": "36ecf829d422a634e37f7170743b4ea776b7e02c3910bc1105fbec8b7eeb0b75",
+    "status": "passed",
+    "tables": [
+      {
+        "content_sha256": "797bd549b94c668af4bf1b0b256fec13070663463db3ccaf3ff75b2911cc4cfe",
+        "rows": 3,
+        "schema_sha256": "19ba562db86314f52ee468d7abfa11afbfbd657dc6e7c10aad8badf5adfa5196",
+        "table": "heat_cell"
+      },
+      {
+        "content_sha256": "efe953a55a0abe7afaab430809e50a4e9cc774344bb879653ca43a6e3b983025",
+        "rows": 4,
+        "schema_sha256": "027e834bf239ac9668be036e628e33abff22e253832610fb36cd2862163fefcc",
+        "table": "cast_piece"
+      },
+      {
+        "content_sha256": "c2eb4c631257260f2750802f697a0b53a2f950dbdad6952308ec66ec17af34cb",
+        "rows": 3,
+        "schema_sha256": "7cb937a7a6fccc415f24592124d3c1adb7278b5d470f17a023fd7c7ad79a9b6d",
+        "table": "assay_log"
+      }
+    ]
+  }
+}

@@ -1,0 +1,602 @@
+{
+  "material": {
+    "title": "铸样迁移评审离线复算材料（TenonTrace 铸样示例·类别保持替换版）",
+    "pack": "zhuyang-tenontrace-review-pack",
+    "version": "1.0.0",
+    "material_date": "2026-12-02",
+    "review_window": "2026-12 月底迁移评审",
+    "basis": "TenonTrace 内置铸样（锭样）示例 tenontrace/sample_data.py::raw_example（3 表 10 行）",
+    "entrypoint": "bash scripts/run_audit.sh",
+    "runtime": "Python 3.11+ 标准库 + sqlite3（无需 TenonTrace/网络/sqlite3 CLI）",
+    "delivery_boundary": "交付范围为 review_pack/ 目录；原值-替换对应表在 .review-private/，不在包内"
+  },
+  "pragma_checks": {
+    "source": {
+      "file": "data/zhuyang_source.sqlite",
+      "columns": {
+        "furnace": [
+          "cell",
+          "epoch",
+          "note"
+        ],
+        "ingot": [
+          "serial",
+          "cell",
+          "epoch",
+          "mass_text",
+          "batch_ref",
+          "coating"
+        ],
+        "assay": [
+          "serial",
+          "reading",
+          "memo"
+        ]
+      }
+    },
+    "candidate": {
+      "file": "data/zhuyang_candidate.sqlite",
+      "columns": {
+        "heat_cell": [
+          "cell",
+          "epoch"
+        ],
+        "cast_piece": [
+          "serial",
+          "cell",
+          "epoch",
+          "mass_mg",
+          "batch_ref",
+          "coating",
+          "unit"
+        ],
+        "assay_log": [
+          "serial",
+          "reading",
+          "memo"
+        ]
+      }
+    }
+  },
+  "table_fingerprints": {
+    "source:furnace": {
+      "key": [
+        "cell",
+        "epoch"
+      ],
+      "rows": 3,
+      "content_sha256": "ff1c89d9aba93ac2de06fa9c072637ed7e7a53fa5ad3a0297f12dc885ae30a4b"
+    },
+    "source:ingot": {
+      "key": [
+        "serial"
+      ],
+      "rows": 4,
+      "content_sha256": "c99e84b269653b7489d1f504d3a3730805de837324752e0313699c27e0634456"
+    },
+    "source:assay": {
+      "key": [
+        "serial",
+        "reading"
+      ],
+      "rows": 3,
+      "content_sha256": "e71bf85d96e91e856d72612d2f06eee7608b962d74ebab5d784edeba7727308b"
+    },
+    "candidate:heat_cell": {
+      "key": [
+        "cell",
+        "epoch"
+      ],
+      "rows": 3,
+      "content_sha256": "0b9e75d8bda3e5ff139fe251d09935fb1391c43ae3910478d8a9542e3e5748b8"
+    },
+    "candidate:cast_piece": {
+      "key": [
+        "serial"
+      ],
+      "rows": 4,
+      "content_sha256": "f042095b6e341d0086ef8ea7cda5f7731a21354d394fd75c2775f519e9e41e0f"
+    },
+    "candidate:assay_log": {
+      "key": [
+        "serial",
+        "reading"
+      ],
+      "rows": 3,
+      "content_sha256": "e71bf85d96e91e856d72612d2f06eee7608b962d74ebab5d784edeba7727308b"
+    }
+  },
+  "csv_snapshots": [
+    {
+      "csv": "data/snapshots/source_furnace.csv",
+      "db": "data/zhuyang_source.sqlite",
+      "table": "furnace",
+      "key": [
+        "cell",
+        "epoch"
+      ],
+      "rows": 3
+    },
+    {
+      "csv": "data/snapshots/source_ingot.csv",
+      "db": "data/zhuyang_source.sqlite",
+      "table": "ingot",
+      "key": [
+        "serial"
+      ],
+      "rows": 4
+    },
+    {
+      "csv": "data/snapshots/source_assay.csv",
+      "db": "data/zhuyang_source.sqlite",
+      "table": "assay",
+      "key": [
+        "serial",
+        "reading"
+      ],
+      "rows": 3
+    },
+    {
+      "csv": "data/snapshots/candidate_heat_cell.csv",
+      "db": "data/zhuyang_candidate.sqlite",
+      "table": "heat_cell",
+      "key": [
+        "cell",
+        "epoch"
+      ],
+      "rows": 3
+    },
+    {
+      "csv": "data/snapshots/candidate_cast_piece.csv",
+      "db": "data/zhuyang_candidate.sqlite",
+      "table": "cast_piece",
+      "key": [
+        "serial"
+      ],
+      "rows": 4
+    },
+    {
+      "csv": "data/snapshots/candidate_assay_log.csv",
+      "db": "data/zhuyang_candidate.sqlite",
+      "table": "assay_log",
+      "key": [
+        "serial",
+        "reading"
+      ],
+      "rows": 3
+    }
+  ],
+  "sql_results": {
+    "audit_01_retain_references.sql": [
+      {
+        "columns": [
+          "check_id",
+          "check_name",
+          "expected",
+          "actual",
+          "verdict"
+        ],
+        "rows": [
+          [
+            "A01",
+            "源库复合外键 (cell,epoch) 孤儿行（非空键部分）",
+            "0",
+            "0",
+            "PASS"
+          ],
+          [
+            "A02",
+            "候选复合外键 (cell,epoch) 孤儿行（非空键部分）",
+            "0",
+            "0",
+            "PASS"
+          ],
+          [
+            "A03",
+            "候选复合外键-空键部分行（MATCH SIMPLE 不校验，缺值须保留）",
+            "1",
+            "1",
+            "PASS"
+          ],
+          [
+            "A04",
+            "候选复合外键-键值匹配行数",
+            "3",
+            "3",
+            "PASS"
+          ],
+          [
+            "A05",
+            "源库复合外键-键值匹配行数",
+            "3",
+            "3",
+            "PASS"
+          ],
+          [
+            "A06",
+            "源库二级外键 assay(serial)->ingot(serial) 孤儿行",
+            "0",
+            "0",
+            "PASS"
+          ],
+          [
+            "A07",
+            "候选二级外键 assay_log(serial)->cast_piece(serial) 孤儿行",
+            "0",
+            "0",
+            "PASS"
+          ],
+          [
+            "A08",
+            "候选三表行数 cast_piece / heat_cell / assay_log",
+            "4/3/3",
+            "4/3/3",
+            "PASS"
+          ],
+          [
+            "A09",
+            "源三表行数 ingot / furnace / assay",
+            "4/3/3",
+            "4/3/3",
+            "PASS"
+          ],
+          [
+            "A10",
+            "复合与二级外键定义按列序保留（核对 sqlite_master DDL）",
+            "true",
+            "true",
+            "PASS"
+          ]
+        ]
+      }
+    ],
+    "audit_02_change_weight_summary.sql": [
+      {
+        "columns": [
+          "check_id",
+          "check_name",
+          "expected",
+          "actual",
+          "verdict"
+        ],
+        "rows": [
+          [
+            "B01",
+            "源库 mass_text 非空行数（缺值位置保持口径）",
+            "4",
+            "4",
+            "PASS"
+          ],
+          [
+            "B02",
+            "源库 mass_text 落在规范整数边界内侧的行数",
+            "4",
+            "4",
+            "PASS"
+          ],
+          [
+            "B03",
+            "源库 mass_text 越过严格转换边界的行数（应为 0）",
+            "0",
+            "0",
+            "PASS"
+          ],
+          [
+            "B04",
+            "源库文本重量按严格规则解析的合计 (mg)",
+            "8155",
+            "8155",
+            "PASS"
+          ],
+          [
+            "B05",
+            "源库裸 CAST 宽松合计（本批与严格口径一致，分歧只在边界矩阵）",
+            "8155",
+            "8155",
+            "PASS"
+          ],
+          [
+            "B06",
+            "候选 cast_piece 行数",
+            "4",
+            "4",
+            "PASS"
+          ],
+          [
+            "B07",
+            "★ 迁移后重量汇总：候选 SUM(mass_mg)（INTEGER 域，应改变的汇总）",
+            "8155",
+            "8155",
+            "PASS"
+          ],
+          [
+            "B08",
+            "候选 mass_mg 存储类为 INTEGER 的行数",
+            "4",
+            "4",
+            "PASS"
+          ],
+          [
+            "B09",
+            "源严格解析与候选 mass_mg 逐行一致的行数",
+            "4",
+            "4",
+            "PASS"
+          ],
+          [
+            "B10",
+            "文本转整数截尾/越界损耗合计 (mg，应为 0)",
+            "0",
+            "0",
+            "PASS"
+          ],
+          [
+            "B11",
+            "候选字面值单位 unit='mg' 覆盖行数",
+            "4",
+            "4",
+            "PASS"
+          ],
+          [
+            "B12",
+            "铸样示例原始重量合计声明锚点 (mg，项目文档基线)",
+            "3840",
+            "3840",
+            "PASS"
+          ],
+          [
+            "B13",
+            "匿名替换造成的重量汇总变动 = 8155 - 3840 (mg)",
+            "4315",
+            "4315",
+            "PASS"
+          ]
+        ]
+      }
+    ],
+    "probe_composite_fk.sql": [
+      {
+        "columns": [
+          "cast_piece_serial",
+          "fk_cell",
+          "fk_epoch",
+          "parent_cell",
+          "parent_epoch",
+          "reference_judgment"
+        ],
+        "rows": [
+          [
+            8201,
+            "c17",
+            103,
+            "c17",
+            103,
+            "COMPOSITE_FK_MATCHED"
+          ],
+          [
+            8202,
+            "c17",
+            104,
+            "c17",
+            104,
+            "COMPOSITE_FK_MATCHED"
+          ],
+          [
+            8203,
+            "d29",
+            104,
+            "d29",
+            104,
+            "COMPOSITE_FK_MATCHED"
+          ],
+          [
+            8204,
+            null,
+            104,
+            null,
+            null,
+            "NULL_PART_UNCHECKED"
+          ]
+        ]
+      }
+    ],
+    "probe_discarded_field.sql": [
+      {
+        "columns": [
+          "cell",
+          "epoch",
+          "discarded_note_value",
+          "note_state"
+        ],
+        "rows": [
+          [
+            "c17",
+            103,
+            "重熔",
+            "DISCARDED_BUSINESS_TEXT"
+          ],
+          [
+            "c17",
+            104,
+            null,
+            "MISSING_VALUE_PRESERVED_IN_SOURCE"
+          ],
+          [
+            "d29",
+            104,
+            "窄流槽",
+            "DISCARDED_BUSINESS_TEXT"
+          ]
+        ]
+      }
+    ],
+    "probe_text_to_integer.sql": [
+      {
+        "columns": [
+          "section",
+          "row_key",
+          "raw_text",
+          "loose_cast_int",
+          "strict_canonical_flag",
+          "conversion_judgment",
+          "explanation"
+        ],
+        "rows": [
+          [
+            "BOUNDARY_MATRIX",
+            "b01",
+            "0",
+            0,
+            "1",
+            "STRICT_ACCEPT_EXACT",
+            "规范零：严格规则接受，转换为 0"
+          ],
+          [
+            "BOUNDARY_MATRIX",
+            "b02",
+            "1250",
+            1250,
+            "1",
+            "STRICT_ACCEPT_EXACT",
+            "规范十进制整数：严格接受，精确转换"
+          ],
+          [
+            "BOUNDARY_MATRIX",
+            "b03",
+            "012",
+            12,
+            "0",
+            "STRICT_REJECT_AT_BOUNDARY",
+            "前导零 012：严格正则拒绝；裸 CAST 却得 12"
+          ],
+          [
+            "BOUNDARY_MATRIX",
+            "b04",
+            "00",
+            0,
+            "0",
+            "STRICT_REJECT_AT_BOUNDARY",
+            "前导双零 00：严格拒绝；裸 CAST 得 0"
+          ],
+          [
+            "BOUNDARY_MATRIX",
+            "b05",
+            "12.9",
+            12,
+            "0",
+            "STRICT_REJECT_AT_BOUNDARY",
+            "小数 12.9：严格拒绝；裸 CAST 向零截尾得 12（重量损耗边界）"
+          ],
+          [
+            "BOUNDARY_MATRIX",
+            "b06",
+            "99.99",
+            99,
+            "0",
+            "STRICT_REJECT_AT_BOUNDARY",
+            "小数 99.99：严格拒绝；裸 CAST 截尾得 99"
+          ],
+          [
+            "BOUNDARY_MATRIX",
+            "b07",
+            "  8  ",
+            8,
+            "0",
+            "STRICT_REJECT_AT_BOUNDARY",
+            "首尾空白：严格拒绝；裸 CAST 去空白得 8"
+          ],
+          [
+            "BOUNDARY_MATRIX",
+            "b08",
+            "-7",
+            -7,
+            "1",
+            "STRICT_ACCEPT_EXACT",
+            "负规范整数 -7：严格接受，精确转换"
+          ],
+          [
+            "BOUNDARY_MATRIX",
+            "b09",
+            "-7.9",
+            -7,
+            "0",
+            "STRICT_REJECT_AT_BOUNDARY",
+            "负小数 -7.9：严格拒绝；裸 CAST 向零截尾得 -7"
+          ],
+          [
+            "BOUNDARY_MATRIX",
+            "b10",
+            "12mg",
+            12,
+            "0",
+            "STRICT_REJECT_AT_BOUNDARY",
+            "带单位后缀 12mg：严格拒绝；裸 CAST 前缀截取得 12"
+          ],
+          [
+            "BOUNDARY_MATRIX",
+            "b11",
+            "abc",
+            0,
+            "0",
+            "STRICT_REJECT_AT_BOUNDARY",
+            "非数字 abc：严格拒绝；裸 CAST 静默归 0（危险口径）"
+          ],
+          [
+            "BOUNDARY_MATRIX",
+            "b12",
+            "",
+            0,
+            "0",
+            "STRICT_REJECT_AT_BOUNDARY",
+            "空串：严格拒绝；裸 CAST 静默归 0"
+          ],
+          [
+            "BOUNDARY_MATRIX",
+            "b13",
+            null,
+            null,
+            "NULL",
+            "MISSING_NULL_PASSED",
+            "NULL 缺值：投影保留为 NULL，不参与合计"
+          ],
+          [
+            "REAL_COLUMN",
+            "r8201",
+            "2640",
+            2640,
+            "1",
+            "STRICT_ACCEPT_EXACT",
+            "交付批次真实重量文本；候选 mass_mg 逐行等于严格解析值"
+          ],
+          [
+            "REAL_COLUMN",
+            "r8202",
+            "3180",
+            3180,
+            "1",
+            "STRICT_ACCEPT_EXACT",
+            "交付批次真实重量文本；候选 mass_mg 逐行等于严格解析值"
+          ],
+          [
+            "REAL_COLUMN",
+            "r8203",
+            "1475",
+            1475,
+            "1",
+            "STRICT_ACCEPT_EXACT",
+            "交付批次真实重量文本；候选 mass_mg 逐行等于严格解析值"
+          ],
+          [
+            "REAL_COLUMN",
+            "r8204",
+            "860",
+            860,
+            "1",
+            "STRICT_ACCEPT_EXACT",
+            "交付批次真实重量文本；候选 mass_mg 逐行等于严格解析值"
+          ]
+        ]
+      }
+    ]
+  }
+}

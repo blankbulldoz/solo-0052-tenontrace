@@ -1,0 +1,300 @@
+{
+  "pack": "zhuyang-tenontrace-review-pack",
+  "material_date": "2026-12-02",
+  "source_image": {
+    "file": "data/zhuyang_source.sqlite",
+    "sha256": "36ecf829d422a634e37f7170743b4ea776b7e02c3910bc1105fbec8b7eeb0b75",
+    "bytes": 24576,
+    "lineage": "由 TenonTrace raw_example() 铸样基线经类别保持替换生成"
+  },
+  "candidate_image": {
+    "file": "data/zhuyang_candidate.sqlite",
+    "sha256": "6bc24e0338bd7177f83aa07c6f408b41b56a5ba82b202be2ed73cba820508a01",
+    "bytes": 24576,
+    "engine_receipt": "data/frozen_receipt.json"
+  },
+  "frozen_blueprint": {
+    "omit": [],
+    "source": "36ecf829d422a634e37f7170743b4ea776b7e02c3910bc1105fbec8b7eeb0b75",
+    "targets": [
+      {
+        "columns": [
+          {
+            "from": {
+              "cast": "keep",
+              "column": "cell"
+            },
+            "kind": "TEXT",
+            "name": "cell",
+            "required": false
+          },
+          {
+            "from": {
+              "cast": "keep",
+              "column": "epoch"
+            },
+            "kind": "INTEGER",
+            "name": "epoch",
+            "required": false
+          }
+        ],
+        "foreign": [],
+        "indexes": [
+          {
+            "columns": [
+              "epoch"
+            ],
+            "name": "heat_epoch",
+            "unique": false
+          }
+        ],
+        "key": [
+          "cell",
+          "epoch"
+        ],
+        "name": "heat_cell",
+        "source": "furnace"
+      },
+      {
+        "columns": [
+          {
+            "from": {
+              "cast": "keep",
+              "column": "serial"
+            },
+            "kind": "INTEGER",
+            "name": "serial",
+            "required": false
+          },
+          {
+            "from": {
+              "cast": "keep",
+              "column": "cell"
+            },
+            "kind": "TEXT",
+            "name": "cell",
+            "required": false
+          },
+          {
+            "from": {
+              "cast": "keep",
+              "column": "epoch"
+            },
+            "kind": "INTEGER",
+            "name": "epoch",
+            "required": false
+          },
+          {
+            "from": {
+              "cast": "text_integer",
+              "column": "mass_text"
+            },
+            "kind": "INTEGER",
+            "name": "mass_mg",
+            "required": false
+          },
+          {
+            "from": {
+              "cast": "keep",
+              "column": "batch_ref"
+            },
+            "kind": "TEXT",
+            "name": "batch_ref",
+            "required": false
+          },
+          {
+            "from": {
+              "cast": "keep",
+              "column": "coating"
+            },
+            "kind": "BLOB",
+            "name": "coating",
+            "required": false
+          },
+          {
+            "from": {
+              "literal": "mg"
+            },
+            "kind": "TEXT",
+            "name": "unit",
+            "required": false
+          }
+        ],
+        "foreign": [
+          {
+            "columns": [
+              "cell",
+              "epoch"
+            ],
+            "references": [
+              "cell",
+              "epoch"
+            ],
+            "table": "heat_cell"
+          }
+        ],
+        "indexes": [
+          {
+            "columns": [
+              "cell",
+              "epoch"
+            ],
+            "name": "piece_heat",
+            "unique": false
+          }
+        ],
+        "key": [
+          "serial"
+        ],
+        "name": "cast_piece",
+        "source": "ingot"
+      },
+      {
+        "columns": [
+          {
+            "from": {
+              "cast": "keep",
+              "column": "serial"
+            },
+            "kind": "INTEGER",
+            "name": "serial",
+            "required": false
+          },
+          {
+            "from": {
+              "cast": "keep",
+              "column": "reading"
+            },
+            "kind": "INTEGER",
+            "name": "reading",
+            "required": false
+          },
+          {
+            "from": {
+              "cast": "keep",
+              "column": "memo"
+            },
+            "kind": "TEXT",
+            "name": "memo",
+            "required": false
+          }
+        ],
+        "foreign": [
+          {
+            "columns": [
+              "serial"
+            ],
+            "references": [
+              "serial"
+            ],
+            "table": "cast_piece"
+          }
+        ],
+        "indexes": [],
+        "key": [
+          "serial",
+          "reading"
+        ],
+        "name": "assay_log",
+        "source": "assay"
+      }
+    ],
+    "title": "铸样迁移评审冻结计划（审阅包 v1）"
+  },
+  "platform_impact": {
+    "omitted": [],
+    "rows_copied": 10,
+    "rows_omitted": 0,
+    "tables": [
+      {
+        "casts": [],
+        "dropped_columns": [
+          "note"
+        ],
+        "key_changes": false,
+        "rows": 3,
+        "source": "furnace",
+        "source_indexes": 1,
+        "source_references": 0,
+        "target": "heat_cell",
+        "target_indexes": 1,
+        "target_references": 0
+      },
+      {
+        "casts": [
+          {
+            "from": {
+              "cast": "text_integer",
+              "column": "mass_text"
+            },
+            "target": "mass_mg"
+          }
+        ],
+        "dropped_columns": [],
+        "key_changes": false,
+        "rows": 4,
+        "source": "ingot",
+        "source_indexes": 1,
+        "source_references": 1,
+        "target": "cast_piece",
+        "target_indexes": 1,
+        "target_references": 1
+      },
+      {
+        "casts": [],
+        "dropped_columns": [],
+        "key_changes": false,
+        "rows": 3,
+        "source": "assay",
+        "source_indexes": 1,
+        "source_references": 1,
+        "target": "assay_log",
+        "target_indexes": 0,
+        "target_references": 1
+      }
+    ]
+  },
+  "discarded_fields": [
+    {
+      "source_table": "furnace",
+      "column": "note",
+      "reason": "炉位自由文本备注（返烧/窄槽等工艺注记）不属于新评审模型的炉位主数据；冻结计划显式不列投影，平台影响报告登记 dropped_columns=[note]；源库仍可查询该字段。",
+      "probe": "sql/probe_discarded_field.sql"
+    }
+  ],
+  "conversion_contract": {
+    "mapping": "ingot.mass_text TEXT -> cast_piece.mass_mg INTEGER",
+    "rule": "tenontrace text_integer：规范十进制整数 0|-?[1-9][0-9]{0,18} 精确转换",
+    "boundary_policy": "非规范写法（小数/前导零/空白/单位后缀/非数字/空串）在演练 copy 阶段以 cast_text 阻塞；不使用裸 CAST 的前缀截取或失败归 0；NULL 透传为 NULL",
+    "unit_literal": {
+      "target_column": "unit",
+      "value": "mg"
+    },
+    "delivered_batch": "4 个真实替换值全部位于规范边界内侧，转换损耗 0 mg，合计 8155 mg"
+  },
+  "reference_contract": [
+    {
+      "name": "composite_heat_reference",
+      "source": "ingot(cell, epoch) -> furnace(cell, epoch)，复合主键 (cell,epoch) WITHOUT ROWID",
+      "target": "cast_piece(cell, epoch) -> heat_cell(cell, epoch)，父键 heat_cell 复合主键",
+      "null_part_policy": "SQLite MATCH SIMPLE：外键任一列 NULL 即跳过引用检查；serial=8204 的 cell=NULL 为保留的部分空引用"
+    },
+    {
+      "name": "serial_assay_reference",
+      "source": "assay(serial) -> ingot(serial)",
+      "target": "assay_log(serial) -> cast_piece(serial)"
+    }
+  ],
+  "replacement_policy": {
+    "seed": 20261202,
+    "method": "确定性显式映射 + 类别保持",
+    "preserved": [
+      "跨表复合键相等簇与外键匹配",
+      "全部 NULL 缺值位置与数量",
+      "BLOB 存储类、长度与 NULL",
+      "mass_text 规范整数边界类别（4 规范 / 0 越界）",
+      "表/列标识符与约束拓扑"
+    ],
+    "crosswalk": "原值与替换值对应表仅存于交付范围外 .review-private/replacement_map.json"
+  }
+}
