@@ -1,0 +1,8 @@
+补充：journal_mode=DELETE（SQLite 默认回滚日志）下的并发停写窗口，N=150000/300000
+journal_mode set -> delete
+[rename] {'migration_s': 0.012, 'writer_n': 86, 'writer_med_ms': 4.45, 'writer_p95_ms': 8.99, 'writer_max_ms': 14.15, 'writer_blocked_samples_gt50ms': 0, 'writer_errors': 0, 'reader_n': 51, 'reader_med_ms': 5.926, 'reader_p95_ms': 38.138, 'reader_max_ms': 62.42, 'reader_modes': {'old': 22, 'new': 29, 'error': 0}}
+  fk_check: [] integrity: ok journal now: delete
+journal_mode set -> delete
+[rebuild-B] {'migration_s': 2.8911, 'writer_n': 79, 'writer_med_ms': 4.0, 'writer_p95_ms': 8.3, 'writer_max_ms': 2946.81, 'writer_blocked_samples_gt50ms': 1, 'writer_errors': 0, 'reader_n': 64, 'reader_med_ms': 5.33, 'reader_p95_ms': 22.049, 'reader_max_ms': 2973.78, 'reader_modes': {'old': 35, 'new': 29, 'error': 0}}
+  fk_check: [] integrity: ok journal now: delete
+对照已有的 WAL 数字见 lab-transcript Stage 6：rename migration 3.5ms / writer max 3.2ms；rebuild migration 3.67s / writer max 3600ms。

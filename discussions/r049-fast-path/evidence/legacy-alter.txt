@@ -1,0 +1,31 @@
+sqlite lib: 3.40.1
+workdir: /tmp/r049-legacy-fn5joo37
+
+===== legacy_alter_table=0 (readback=0) =====
+p2 DDL : CREATE TABLE "p2"(id INTEGER PRIMARY KEY, name TEXT)
+c  DDL : CREATE TABLE c(id INTEGER PRIMARY KEY, pid INTEGER REFERENCES "p2"(id))
+view   : CREATE VIEW v_p AS SELECT id, name FROM "p2"
+trigger: CREATE TRIGGER t_c AFTER INSERT ON c BEGIN
+      UPDATE "p2" SET name = name WHERE id = new.pid;
+    END
+FK list c: [(0, 0, 'p2', 'pid', 'id', 'NO ACTION', 'NO ACTION', 'NONE')]
+foreign_key_check: []
+view query: [(1, 'a')]
+trigger insert ok; p2 rows: [(1, 'a')]
+
+===== legacy_alter_table=1 (readback=1) =====
+p2 DDL : CREATE TABLE "p2"(id INTEGER PRIMARY KEY, name TEXT)
+c  DDL : CREATE TABLE c(id INTEGER PRIMARY KEY, pid INTEGER REFERENCES "p2"(id))
+view   : CREATE VIEW v_p AS SELECT id, name FROM p
+trigger: CREATE TRIGGER t_c AFTER INSERT ON c BEGIN
+      UPDATE p SET name = name WHERE id = new.pid;
+    END
+FK list c: [(0, 0, 'p2', 'pid', 'id', 'NO ACTION', 'NO ACTION', 'NONE')]
+foreign_key_check: []
+view query ERROR: OperationalError no such table: main.p
+trigger insert ERROR: OperationalError no such table: main.p
+
+结论（3.40.1）：
+- 默认 legacy=0：RENAME TABLE 同时改写 FK 父名、视图与触发器中的表名，全部继续可用。
+- legacy=1：视图/触发器中的旧表名不改写并报 no such table；本次实测 FK 父名仍被改写。
+- 工程含义：快路必须显式保持默认模式并在改名后重采目录+foreign_key_check 断言，不依赖隐式行为。

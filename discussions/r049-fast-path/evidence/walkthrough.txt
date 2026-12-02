@@ -1,0 +1,55 @@
+=== date / environment ===
+2026-12-02T02:00:05Z
+python 3.11.2
+sqlite lib 3.40.1
+
+=== compileall ===
+COMPILE_OK
+
+=== walkthrough register ===
+{"digest": "c88b89d21046838b92ef379b4d1dfb3d6b6362932ab47e700b67eb02fda0c710", "rows": 10}
+[exit=0]
+
+=== walkthrough catalog ===
+{"ingot_rows": 4, "tables": ["assay", "furnace", "ingot"]}
+[exit=0]
+
+=== walkthrough freeze ===
+{"blueprint": 1, "target_count": 3}
+[exit=0]
+
+=== walkthrough impact ===
+{"excluded": 3, "projected": 7}
+[exit=0]
+
+=== walkthrough rehearse ===
+{"blocked": ["cast_text", "target_unique", "foreign_key"], "candidate": "5e29ffadbadf9d6340730c7eca1e5c47fda9bd3e5f2fa000dce2987c440607a2", "rows": 10}
+[exit=0]
+
+=== walkthrough compare ===
+{"assay_log": "removed", "cast_piece": "equal", "heat_cell": "changed"}
+[exit=0]
+
+=== walkthrough seal ===
+{"certificate": {"blueprint": 1, "candidate": "5e29ffadbadf9d6340730c7eca1e5c47fda9bd3e5f2fa000dce2987c440607a2", "certificate_sha256": "5e9756011504b491c56326536e3a88c9d71eeb8a95d332d53fddfc94abd97843", "error": null, "format": 1, "plan_sha256": "b6443768f0f965d4054d660339ba86230691a307af0951ef85ec6704037ffeed", "rehearsal": 1, "source": "c88b89d21046838b92ef379b4d1dfb3d6b6362932ab47e700b67eb02fda0c710", "status": "passed", "tables": [{"content_sha256": "f24ab5ef65973281a9a6f1d6c8169e31036302432f9e295755775e011202f675", "rows": 3, "schema_sha256": "789849eddfa92a902fed030a4e5da431af8ad4a10b46e9bd9df64ec163db2fd4", "table": "heat_cell"}, {"content_sha256": "55682f9b2d7cc1cd7aeab8d44c9e87e81c87ebc87f5258c5622be09ac82208e9", "rows": 4, "schema_sha256": "027e834bf239ac9668be036e628e33abff22e253832610fb36cd2862163fefcc", "table": "cast_piece"}, {"content_sha256": "d841d2875485b6cc5ba61425d4ed20606c5519f335f09910cdcbb9487b170764", "rows": 3, "schema_sha256": "7cb937a7a6fccc415f24592124d3c1adb7278b5d470f17a023fd7c7ad79a9b6d", "table": "assay_log"}]}, "checksum": "5e29ffadbadf9d6340730c7eca1e5c47fda9bd3e5f2fa000dce2987c440607a2", "created": "2026-12-02 02:00:06", "id": 1, "rehearsal": 1}
+[exit=0]
+
+=== walkthrough download ===
+{"candidate_sha256": "5e29ffadbadf9d6340730c7eca1e5c47fda9bd3e5f2fa000dce2987c440607a2", "source_sha256": "c88b89d21046838b92ef379b4d1dfb3d6b6362932ab47e700b67eb02fda0c710"}
+[exit=0]
+
+=== walkthrough activate ===
+{"active": "5e29ffadbadf9d6340730c7eca1e5c47fda9bd3e5f2fa000dce2987c440607a2", "generation": 1, "head": 1, "name": "pilot", "origin": "c88b89d21046838b92ef379b4d1dfb3d6b6362932ab47e700b67eb02fda0c710"}
+[exit=0]
+
+=== walkthrough rollback ===
+{"active": "c88b89d21046838b92ef379b4d1dfb3d6b6362932ab47e700b67eb02fda0c710", "generation": 2, "head": null, "name": "pilot", "origin": "c88b89d21046838b92ef379b4d1dfb3d6b6362932ab47e700b67eb02fda0c710"}
+[exit=0]
+
+=== walkthrough history ===
+{"generation": 2, "steps": 2}
+[exit=0]
+
+=== walkthrough workspace ===
+{"imprint": 1, "lane": "pilot", "lists": ["blueprints", "cartridges", "imprints", "lanes", "rehearsals"]}
+[exit=0]

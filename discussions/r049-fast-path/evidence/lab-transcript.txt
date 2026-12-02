@@ -1,0 +1,589 @@
+r049 迁移快路对照实验  work=/workspace/discussions/r049-fast-path/work  rows=150000
+python=3.11.2  sqlite=3.40.1  platform=linux
+
+######################################################################################
+# Stage 1 铸样源库（tenontrace.sample_data.raw_example 的同一字节）
+######################################################################################
+    - sqlite 引擎版本: 3.40.1
+    - raw_example 字节数: 24576
+    - 源字节 sha256: c88b89d21046838b92ef379b4d1dfb3d6b6362932ab47e700b67eb02fda0c710
+    [PASS] 源摘要与 examples.walkthrough 登记一致 -- c88b89d21046838b92ef379b4d1dfb3d6b6362932ab47e700b67eb02fda0c710
+    - 行数: {'furnace': 3, 'ingot': 4, 'assay': 3}
+    -- 目录事实：迁移前原报表（PRAGMA 目录事实）
+      table assay: strict=False without_rowid=False pk=['serial', 'reading']
+        columns=[('serial', 'INTEGER'), ('reading', 'INTEGER'), ('memo', 'TEXT')]
+        FK #0 -> ingot (serial) REFERENCES (serial) actions=NO ACTION/NO ACTION
+        index sqlite_autoindex_assay_1 unique=True origin=pk cols=['serial', 'reading']
+      table furnace: strict=False without_rowid=True pk=['cell', 'epoch']
+        columns=[('cell', 'TEXT'), ('epoch', 'INTEGER'), ('note', 'TEXT')]
+        index sqlite_autoindex_furnace_1 unique=True origin=pk cols=['cell', 'epoch']
+      table ingot: strict=False without_rowid=False pk=['serial']
+        columns=[('serial', 'INTEGER'), ('cell', 'TEXT'), ('epoch', 'INTEGER'), ('mass_text', 'TEXT'), ('batch_ref', 'TEXT'), ('coating', 'BLOB')]
+        FK #0 -> furnace (cell) REFERENCES (cell) actions=NO ACTION/NO ACTION
+        FK #0 -> furnace (epoch) REFERENCES (epoch) actions=NO ACTION/NO ACTION
+        index ingot_furnace unique=False origin=c cols=['cell', 'epoch']
+
+######################################################################################
+# Stage 2 情形 A 纯改名：原位 ALTER 快路（10 行铸样）
+######################################################################################
+    迁移前内容指纹（与榫谱 RowEvidence 同一算法）：
+    - before furnace: rows=3 sha256=f24ab5ef65973281…
+    - before ingot: rows=4 sha256=cfd033b013320c15…
+    - before assay: rows=3 sha256=d841d2875485b6cc…
+      SQL> ALTER TABLE furnace RENAME TO heat_cell
+      SQL> ALTER TABLE heat_cell RENAME COLUMN epoch TO epoch_no
+      SQL> ALTER TABLE heat_cell RENAME COLUMN note TO remark
+      SQL> ALTER TABLE ingot RENAME TO cast_piece
+      SQL> ALTER TABLE cast_piece RENAME COLUMN epoch TO heat_epoch
+      SQL> ALTER TABLE cast_piece RENAME COLUMN batch_ref TO batch_code
+      SQL> ALTER TABLE assay RENAME TO assay_log
+    - 耗时 A-forward 七句 ALTER 同一事务: 6.8 ms
+    -- 目录事实：原位改名后
+      table assay_log: strict=False without_rowid=False pk=['serial', 'reading']
+        columns=[('serial', 'INTEGER'), ('reading', 'INTEGER'), ('memo', 'TEXT')]
+        FK #0 -> cast_piece (serial) REFERENCES (serial) actions=NO ACTION/NO ACTION
+        index sqlite_autoindex_assay_log_1 unique=True origin=pk cols=['serial', 'reading']
+      table cast_piece: strict=False without_rowid=False pk=['serial']
+        columns=[('serial', 'INTEGER'), ('cell', 'TEXT'), ('heat_epoch', 'INTEGER'), ('mass_text', 'TEXT'), ('batch_code', 'TEXT'), ('coating', 'BLOB')]
+        FK #0 -> heat_cell (cell) REFERENCES (cell) actions=NO ACTION/NO ACTION
+        FK #0 -> heat_cell (heat_epoch) REFERENCES (epoch_no) actions=NO ACTION/NO ACTION
+        index ingot_furnace unique=False origin=c cols=['cell', 'heat_epoch']
+      table heat_cell: strict=False without_rowid=True pk=['cell', 'epoch_no']
+        columns=[('cell', 'TEXT'), ('epoch_no', 'INTEGER'), ('remark', 'TEXT')]
+        index sqlite_autoindex_heat_cell_1 unique=True origin=pk cols=['cell', 'epoch_no']
+    迁移后内容指纹（按列位置对应，改名不动值）：
+    - after heat_cell: rows=3 sha256=f24ab5ef65973281…
+    - after cast_piece: rows=4 sha256=cfd033b013320c15…
+    - after assay_log: rows=3 sha256=d841d2875485b6cc…
+    [PASS] 内容指纹不变 furnace -> heat_cell -- f24ab5ef6597 == f24ab5ef6597
+    [PASS] 内容指纹不变 ingot -> cast_piece -- cfd033b01332 == cfd033b01332
+    [PASS] 内容指纹不变 assay -> assay_log -- d841d2875485 == d841d2875485
+    [PASS] PRAGMA foreign_key_check 为空 -- []
+    [PASS] PRAGMA integrity_check=ok -- ok
+    [PASS] 改名后仍为非 STRICT（源物理合同原样保留） -- {'heat_cell': False, 'cast_piece': False, 'assay_log': False}
+    -- 新连接 PRAGMA foreign_keys=ON 的可用性探针（副本）
+    [PASS] 合法复合外键写入通过 (900,'r04',3)
+    [预期的原位限制] 子表复合 FK 孤儿 (901,'r04',999) -> IntegrityError: FOREIGN KEY constraint failed
+    [预期的原位限制] assay_log 单键 FK 孤儿 (999,1) -> IntegrityError: FOREIGN KEY constraint failed
+      SQL> ALTER TABLE assay_log RENAME TO assay
+      SQL> ALTER TABLE cast_piece RENAME COLUMN batch_code TO batch_ref
+      SQL> ALTER TABLE cast_piece RENAME COLUMN heat_epoch TO epoch
+      SQL> ALTER TABLE cast_piece RENAME TO ingot
+      SQL> ALTER TABLE heat_cell RENAME COLUMN remark TO note
+      SQL> ALTER TABLE heat_cell RENAME COLUMN epoch_no TO epoch
+      SQL> ALTER TABLE heat_cell RENAME TO furnace
+    - 耗时 A-reverse 反向改名回退: 6.6 ms
+    [PASS] 反向回退后内容指纹恢复 furnace
+    [PASS] 反向回退后内容指纹恢复 ingot
+    [PASS] 反向回退后内容指纹恢复 assay
+    [PASS] 反向回退后表名恢复 -- ['assay', 'furnace', 'ingot']
+    -- DDL 文本往返对照（逻辑等价，文本不再逐字一致）
+    - 原始 furnace DDL: CREATE TABLE furnace (cell TEXT, epoch INTEGER, note TEXT,
+                                  PRIMARY KEY (cell, epoch)) WITHOUT ROWID
+    - 往返后 furnace DDL: CREATE TABLE "furnace" (cell TEXT, epoch INTEGER, note TEXT,
+                                  PRIMARY KEY (cell, epoch)) WITHOUT ROWID
+    [PASS] DDL 文本发生引号/格式重写（字节级回退不能靠反向 ALTER） -- SQLite 重写了 CREATE 文本
+    - 索引名残留: ingot_furnace :: CREATE INDEX ingot_furnace ON "ingot"(cell, epoch)
+    [PASS] SQLite 无 RENAME INDEX：索引名 ingot_furnace 原样保留
+
+######################################################################################
+# Stage 3 改名合同的重建实现（CREATE 新表 + 逐行 keep 拷贝）与原位 ALTER 对照
+######################################################################################
+    [PASS] 改名合同内容等价 heat_cell: ALTER 路径 == 重建路径 -- f24ab5ef6597 == f24ab5ef6597
+    [PASS] 改名合同内容等价 cast_piece: ALTER 路径 == 重建路径 -- cfd033b01332 == cfd033b01332
+    [PASS] 改名合同内容等价 assay_log: ALTER 路径 == 重建路径 -- d841d2875485 == d841d2875485
+    [PASS] 重建版改名合同同样是非 STRICT（本实验刻意保持源物理类） -- {'assay_log': False, 'cast_piece': False, 'heat_cell': False}
+    [PASS] 重建版 FK 图与 ALTER 版同构 -- [('assay_log', [('cast_piece', 'serial', 'serial')]), ('cast_piece', [('heat_cell', 'cell', 'cell'), ('heat_cell', 'heat_epoch', 'epoch_no')]), ('heat_cell', [])]
+    结论：对“纯改名 + keep 投影”合同，两条路径的逐行内容指纹与 FK 图完全一致；
+          差异只在物理执行（元数据改写 vs 全量拷贝）、DDL 文本/索引名与耗时。
+
+######################################################################################
+# Stage 4 情形 B 之不能：原位改类型/改复合键的语法与语义边界
+######################################################################################
+    [预期的原位限制] ALTER COLUMN 改类型 -> OperationalError: near "ALTER": syntax error
+    [预期的原位限制] MODIFY COLUMN 改类型 -> OperationalError: near "MODIFY": syntax error
+    [预期的原位限制] ALTER TABLE ADD PRIMARY KEY 改复合键 -> OperationalError: near "PRIMARY": syntax error
+    - 改名后 mass_mg 声明类型: TEXT
+    [PASS] RENAME COLUMN 不改变声明类型（仍 TEXT） -- TEXT
+    - 行 401: 值='1250' 存储类=text
+    - 行 402: 值='1500' 存储类=text
+    - 行 403: 值='990' 存储类=text
+    - 行 404: 值='100' 存储类=text
+    - 向 TEXT 亲和列写入整数 1250: 读出 '1250' / typeof=text（亲和把整数转成文本）
+    [PASS] TEXT 亲和不做类型合同强制
+    -- SQL CAST 兜底转换的静默行为：
+          '1250'  SQL CAST=  1250   榫谱 text_integer 规则: 通过 -> 1250
+          '12.5'  SQL CAST=    12   榫谱 text_integer 规则: 拒绝(cast_text)
+         ' 1250'  SQL CAST=  1250   榫谱 text_integer 规则: 拒绝(cast_text)
+         '12abc'  SQL CAST=    12   榫谱 text_integer 规则: 拒绝(cast_text)
+              ''  SQL CAST=     0   榫谱 text_integer 规则: 拒绝(cast_text)
+           '007'  SQL CAST=     7   榫谱 text_integer 规则: 拒绝(cast_text)
+            '-3'  SQL CAST=    -3   榫谱 text_integer 规则: 通过 -> -3
+
+######################################################################################
+# Stage 5 情形 B 重建：类型转换 + 复合键单列 serial -> (serial,epoch)（10 行铸样）
+######################################################################################
+    - 耗时 B-rebuild 12 步式重建（含逐行规范投影）: 3.6 ms
+    -- 目录事实：B 重建后目标合同目录
+      table assay_log: strict=True without_rowid=True pk=['serial', 'reading']
+        columns=[('serial', 'INTEGER'), ('reading', 'INTEGER'), ('memo', 'TEXT')]
+        FK #0 -> cast_piece (serial) REFERENCES (serial) actions=NO ACTION/NO ACTION
+        index sqlite_autoindex_assay_log_1 unique=True origin=pk cols=['serial', 'reading']
+      table cast_piece: strict=True without_rowid=True pk=['serial', 'epoch']
+        columns=[('serial', 'INTEGER'), ('cell', 'TEXT'), ('epoch', 'INTEGER'), ('mass_mg', 'INTEGER'), ('batch_ref', 'TEXT'), ('coating', 'BLOB'), ('unit', 'TEXT')]
+        FK #0 -> heat_cell (cell) REFERENCES (cell) actions=NO ACTION/NO ACTION
+        FK #0 -> heat_cell (epoch) REFERENCES (epoch) actions=NO ACTION/NO ACTION
+        index piece_heat unique=False origin=c cols=['cell', 'epoch']
+        index sqlite_autoindex_cast_piece_2 unique=True origin=u cols=['serial']
+        index sqlite_autoindex_cast_piece_1 unique=True origin=pk cols=['serial', 'epoch']
+      table heat_cell: strict=True without_rowid=True pk=['cell', 'epoch']
+        columns=[('cell', 'TEXT'), ('epoch', 'INTEGER'), ('note', 'TEXT')]
+        index heat_epoch unique=False origin=c cols=['epoch']
+        index sqlite_autoindex_heat_cell_1 unique=True origin=pk cols=['cell', 'epoch']
+    [PASS] 三张目标表均为 STRICT
+    [PASS] 三张目标表均为 WITHOUT ROWID
+    [PASS] cast_piece 复合键改为 (serial,epoch) -- ['serial', 'epoch']
+    [PASS] assay_log FK 经 UNIQUE(serial) 指向 cast_piece
+    [PASS] cast_piece 复合 FK 指向 heat_cell
+    [PASS] foreign_key_check 为空
+    [PASS] integrity_check=ok
+    - sum(mass_mg): 3840
+    [PASS] 铸样质量合计 3840（1250+1500+990+100） -- 3840
+    - B cast_piece 内容指纹: rows=4 55682f9b2d7cc1cd7aea…
+    [预期的原位限制] STRICT 拒绝向 INTEGER 列写文本 -> IntegrityError: cannot store TEXT value in INTEGER column cast_piece.mass_mg
+    [PASS] FK=ON 下合法复合键行可插入 (900,'r04',3)
+    [预期的原位限制] B 复合 FK 孤儿被拒 (901,'x',1) -> IntegrityError: FOREIGN KEY constraint failed
+    [预期的原位限制] B assay FK 孤儿被拒 (999,1) -> IntegrityError: FOREIGN KEY constraint failed
+    [证据] FK=ON 朴素重建被中止: IntegrityError: FOREIGN KEY constraint failed
+    [PASS] 失败事务回滚后源 furnace 三行完好
+    - 事务内设置 foreign_keys=OFF 后读回: 1
+    [PASS] 事务内 foreign_keys pragma 不生效（仍为 1）
+    [预期的原位限制] FK 仍强制：孤儿插入被拒 -> IntegrityError: FOREIGN KEY constraint failed
+
+######################################################################################
+# Stage 5b 改复合键的数据后果：把可空的 cell 纳入 WITHOUT ROWID 主键
+######################################################################################
+    [证据] 榫谱投影闸门拒绝键空值: code=required payload={'code': 'required', 'message': '目标必填列收到空值。', 'details': {}}
+    [PASS] 榫谱对复合键空值在拷贝阶段阻塞（error.code=required）
+    [证据] SQLite 拒绝含 NULL 的 WITHOUT ROWID 复合主键: IntegrityError: NOT NULL constraint failed: cast_piece_key.cell
+    [PASS] SQLite 以 NOT NULL 约束拒绝 404 空引用行进新复合键 -- NOT NULL constraint failed: cast_piece_key.cell
+    [PASS] 失败事务回滚后新建表不存在（DDL 同样事务化）
+    决策含义：改复合键不是纯 DDL 选择，必须先处置键列空值（补值/舍弃/改键顺序与成员），
+              这正是演练凭证先于封存的价值；原位 ALTER 连表达这种键变更的语法都没有。
+
+######################################################################################
+# Stage 6 规模化短停写对照（N=150000 锭样 / 300000 化验；WAL）
+######################################################################################
+    - 规模化基准: {'n_ingot': 150000, 'n_assay': 300000, 'expected_mass_sum': 524925000, 'file_mb': 19.79}
+    - 原位改名 并发测量: {"migration_s": 0.0035, "writer_n": 151, "writer_med_ms": 1.35, "writer_p95_ms": 2.14, "writer_max_ms": 3.22, "writer_blocked_samples_gt50ms": 0, "writer_errors": 0, "reader_n": 214, "reader_med_ms": 0.348, "reader_p95_ms": 0.552, "reader_max_ms": 5.38, "reader_modes": {"old": 98, "new": 116, "error": 0}}
+    [PASS] 改名后行数保持
+    [PASS] 改名后 FK 检查干净
+    [PASS] 改名后 integrity ok
+    [PASS] 改名路径物理合同不变（全非 STRICT）
+    - 重建 B 并发测量: {"migration_s": 3.6676, "writer_n": 169, "writer_med_ms": 1.11, "writer_p95_ms": 2.33, "writer_max_ms": 3600.42, "writer_blocked_samples_gt50ms": 1, "writer_errors": 0, "reader_n": 1379, "reader_med_ms": 0.371, "reader_p95_ms": 0.6, "reader_max_ms": 6.44, "reader_modes": {"old": 1255, "new": 124, "error": 0}}
+    [PASS] 重建后行数保持
+    [PASS] 重建后质量合计与逐行转换一致 -- 524925000 == 524925000
+    [PASS] 重建后 FK 检查干净
+    [PASS] 重建后 integrity ok
+    [PASS] 重建后三表 STRICT+WITHOUT ROWID 且复合键生效
+    - 耗时 规模化改名的反向 ALTER 回退: 3.6 ms
+    [PASS] 反向改名后旧表可查且行数一致
+    - 文件备份恢复复制: 19.8 MiB -> 9.6 ms
+    [PASS] 备份恢复后旧结构回来
+    - 指针切换 activate/rollback: 351.8 us / 250.4 us（仅替换指针，不搬数据）
+    [PASS] 指针切到重建候选
+    [PASS] 指针回退到前驱原镜像
+    注：榫谱真实通道把镜像字节存于控制库 image 表、lane.active 存摘要，
+        Stage 7 用真实 lanes API 给出代数/事件级证据；此处只测文件指针切换的物理成本。
+
+######################################################################################
+# Stage 7 真实榫谱管线：冻结计划 → 演练凭证 → 封存 → 通道切换 → 回退 → 履历
+######################################################################################
+    - 冻结计划编号: 1
+    - 演练状态: passed
+    [PASS] 真实榫谱演练通过 -- None
+    - 凭证表 heat_cell: rows=3 content_sha256=f24ab5ef65973281a9a6f1d6c8169e31036302432f9e295755775e011202f675 schema_sha256=789849eddfa92a90…
+    - 凭证表 cast_piece: rows=4 content_sha256=55682f9b2d7cc1cd7aeab8d44c9e87e81c87ebc87f5258c5622be09ac82208e9 schema_sha256=027e834bf239ac96…
+    - 凭证表 assay_log: rows=3 content_sha256=d841d2875485b6cc5ba61425d4ed20606c5519f335f09910cdcbb9487b170764 schema_sha256=7cb937a7a6fccc41…
+    [PASS] 凭证三表行数 [3,4,3]
+    [PASS] 凭证绑定候选摘要
+    - 封存编号 / 候选摘要: #1 5e29ffadbadf9d634073…
+    [PASS] 封存候选 mass_mg 合计 3840
+    [PASS] 封存候选 foreign_key_check 空
+    - 通道创建: name=r049 generation=0 origin=c88b89d21046838b…
+    - 切换后: generation=1 active=5e29ffadbadf9d63…
+    [PASS] 切换后代数 1 且指针指向封存候选
+    - 回退后: generation=2 active=c88b89d21046838b… head=None
+    [PASS] 回退后代数 2、指针恢复来源、head 清空
+    - 通道履历动作（新→旧）: ['rollback', 'activate']
+    [PASS] 履历保留 rollback + activate 两条事件 -- ['rollback', 'activate']
+    控制库与制品留存于临时目录：/tmp/r049-product-f6chzk1n
+
+######################################################################################
+# RESULT_JSON（供讨论记录引用）
+######################################################################################
+{
+  "checks": [
+    {
+      "name": "源摘要与 examples.walkthrough 登记一致",
+      "ok": true,
+      "detail": "c88b89d21046838b92ef379b4d1dfb3d6b6362932ab47e700b67eb02fda0c710"
+    },
+    {
+      "name": "内容指纹不变 furnace -> heat_cell",
+      "ok": true,
+      "detail": "f24ab5ef6597 == f24ab5ef6597"
+    },
+    {
+      "name": "内容指纹不变 ingot -> cast_piece",
+      "ok": true,
+      "detail": "cfd033b01332 == cfd033b01332"
+    },
+    {
+      "name": "内容指纹不变 assay -> assay_log",
+      "ok": true,
+      "detail": "d841d2875485 == d841d2875485"
+    },
+    {
+      "name": "PRAGMA foreign_key_check 为空",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "PRAGMA integrity_check=ok",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "name": "改名后仍为非 STRICT（源物理合同原样保留）",
+      "ok": true,
+      "detail": "{'heat_cell': False, 'cast_piece': False, 'assay_log': False}"
+    },
+    {
+      "name": "合法复合外键写入通过 (900,'r04',3)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "反向回退后内容指纹恢复 furnace",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "反向回退后内容指纹恢复 ingot",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "反向回退后内容指纹恢复 assay",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "反向回退后表名恢复",
+      "ok": true,
+      "detail": "['assay', 'furnace', 'ingot']"
+    },
+    {
+      "name": "DDL 文本发生引号/格式重写（字节级回退不能靠反向 ALTER）",
+      "ok": true,
+      "detail": "SQLite 重写了 CREATE 文本"
+    },
+    {
+      "name": "SQLite 无 RENAME INDEX：索引名 ingot_furnace 原样保留",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "改名合同内容等价 heat_cell: ALTER 路径 == 重建路径",
+      "ok": true,
+      "detail": "f24ab5ef6597 == f24ab5ef6597"
+    },
+    {
+      "name": "改名合同内容等价 cast_piece: ALTER 路径 == 重建路径",
+      "ok": true,
+      "detail": "cfd033b01332 == cfd033b01332"
+    },
+    {
+      "name": "改名合同内容等价 assay_log: ALTER 路径 == 重建路径",
+      "ok": true,
+      "detail": "d841d2875485 == d841d2875485"
+    },
+    {
+      "name": "重建版改名合同同样是非 STRICT（本实验刻意保持源物理类）",
+      "ok": true,
+      "detail": "{'assay_log': False, 'cast_piece': False, 'heat_cell': False}"
+    },
+    {
+      "name": "重建版 FK 图与 ALTER 版同构",
+      "ok": true,
+      "detail": "[('assay_log', [('cast_piece', 'serial', 'serial')]), ('cast_piece', [('heat_cell', 'cell', 'cell'), ('heat_cell', 'heat_epoch', 'epoch_no')]), ('heat_cell', [])]"
+    },
+    {
+      "name": "RENAME COLUMN 不改变声明类型（仍 TEXT）",
+      "ok": true,
+      "detail": "TEXT"
+    },
+    {
+      "name": "TEXT 亲和不做类型合同强制",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "三张目标表均为 STRICT",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "三张目标表均为 WITHOUT ROWID",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "cast_piece 复合键改为 (serial,epoch)",
+      "ok": true,
+      "detail": "['serial', 'epoch']"
+    },
+    {
+      "name": "assay_log FK 经 UNIQUE(serial) 指向 cast_piece",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "cast_piece 复合 FK 指向 heat_cell",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "foreign_key_check 为空",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "integrity_check=ok",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "铸样质量合计 3840（1250+1500+990+100）",
+      "ok": true,
+      "detail": "3840"
+    },
+    {
+      "name": "失败事务回滚后源 furnace 三行完好",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "事务内 foreign_keys pragma 不生效（仍为 1）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "榫谱对复合键空值在拷贝阶段阻塞（error.code=required）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "SQLite 以 NOT NULL 约束拒绝 404 空引用行进新复合键",
+      "ok": true,
+      "detail": "NOT NULL constraint failed: cast_piece_key.cell"
+    },
+    {
+      "name": "失败事务回滚后新建表不存在（DDL 同样事务化）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "改名后行数保持",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "改名后 FK 检查干净",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "改名后 integrity ok",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "改名路径物理合同不变（全非 STRICT）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "重建后行数保持",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "重建后质量合计与逐行转换一致",
+      "ok": true,
+      "detail": "524925000 == 524925000"
+    },
+    {
+      "name": "重建后 FK 检查干净",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "重建后 integrity ok",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "重建后三表 STRICT+WITHOUT ROWID 且复合键生效",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "反向改名后旧表可查且行数一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "备份恢复后旧结构回来",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "指针切到重建候选",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "指针回退到前驱原镜像",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "真实榫谱演练通过",
+      "ok": true,
+      "detail": "None"
+    },
+    {
+      "name": "凭证三表行数 [3,4,3]",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "凭证绑定候选摘要",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "封存候选 mass_mg 合计 3840",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "封存候选 foreign_key_check 空",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "切换后代数 1 且指针指向封存候选",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "回退后代数 2、指针恢复来源、head 清空",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "履历保留 rollback + activate 两条事件",
+      "ok": true,
+      "detail": "['rollback', 'activate']"
+    }
+  ],
+  "timings": {
+    "A-forward 七句 ALTER 同一事务": 0.0068,
+    "caseA_forward_ms": 6.79,
+    "A-reverse 反向改名回退": 0.0066,
+    "caseA_reverse_ms": 6.62,
+    "B-rebuild 12 步式重建（含逐行规范投影）": 0.0036,
+    "caseB_rebuild10_ms": 3.56,
+    "规模化改名的反向 ALTER 回退": 0.0036,
+    "scaled_rename_reverse_ms": 3.56,
+    "file_restore_copy_ms": 9.63,
+    "pointer_activate_us": 351.8,
+    "pointer_rollback_us": 250.4
+  },
+  "scaled": {
+    "n_ingot": 150000,
+    "n_assay": 300000,
+    "expected_mass_sum": 524925000,
+    "file_mb": 19.79
+  },
+  "contention_rename": {
+    "migration_s": 0.0035,
+    "writer_n": 151,
+    "writer_med_ms": 1.35,
+    "writer_p95_ms": 2.14,
+    "writer_max_ms": 3.22,
+    "writer_blocked_samples_gt50ms": 0,
+    "writer_errors": 0,
+    "reader_n": 214,
+    "reader_med_ms": 0.348,
+    "reader_p95_ms": 0.552,
+    "reader_max_ms": 5.38,
+    "reader_modes": {
+      "old": 98,
+      "new": 116,
+      "error": 0
+    }
+  },
+  "contention_rebuild": {
+    "migration_s": 3.6676,
+    "writer_n": 169,
+    "writer_med_ms": 1.11,
+    "writer_p95_ms": 2.33,
+    "writer_max_ms": 3600.42,
+    "writer_blocked_samples_gt50ms": 1,
+    "writer_errors": 0,
+    "reader_n": 1379,
+    "reader_med_ms": 0.371,
+    "reader_p95_ms": 0.6,
+    "reader_max_ms": 6.44,
+    "reader_modes": {
+      "old": 1255,
+      "new": 124,
+      "error": 0
+    }
+  },
+  "product": {
+    "receipt_tables": [
+      {
+        "content_sha256": "f24ab5ef65973281a9a6f1d6c8169e31036302432f9e295755775e011202f675",
+        "rows": 3,
+        "schema_sha256": "789849eddfa92a902fed030a4e5da431af8ad4a10b46e9bd9df64ec163db2fd4",
+        "table": "heat_cell"
+      },
+      {
+        "content_sha256": "55682f9b2d7cc1cd7aeab8d44c9e87e81c87ebc87f5258c5622be09ac82208e9",
+        "rows": 4,
+        "schema_sha256": "027e834bf239ac9668be036e628e33abff22e253832610fb36cd2862163fefcc",
+        "table": "cast_piece"
+      },
+      {
+        "content_sha256": "d841d2875485b6cc5ba61425d4ed20606c5519f335f09910cdcbb9487b170764",
+        "rows": 3,
+        "schema_sha256": "7cb937a7a6fccc415f24592124d3c1adb7278b5d470f17a023fd7c7ad79a9b6d",
+        "table": "assay_log"
+      }
+    ],
+    "candidate": "5e29ffadbadf9d6340730c7eca1e5c47fda9bd3e5f2fa000dce2987c440607a2",
+    "lane_actions": [
+      "rollback",
+      "activate"
+    ],
+    "lane_generation_after_rollback": 2,
+    "control_dir": "/tmp/r049-product-f6chzk1n"
+  }
+}
+
+全部自检通过。
