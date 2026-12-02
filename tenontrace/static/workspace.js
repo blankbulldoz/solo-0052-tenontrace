@@ -1,6 +1,7 @@
 import {action, el, feedback, options, post, request} from './http.js';
 import {catalog, comparison, impact, receipt, statusName} from './panels.js';
 import {wireLane} from './lane.js';
+import {wireMaintenance} from './maintenance.js';
 
 let overview;
 let refreshNumber = 0;
@@ -104,4 +105,5 @@ action('compare', 'click', async () => {
   comparison(await request(`rehearsals/compare?left=${left}&right=${right}`));
 });
 wireLane(refresh);
+wireMaintenance(refresh);
 refresh().catch(error => feedback(error.message, true));

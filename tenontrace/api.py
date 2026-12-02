@@ -1,4 +1,4 @@
-from . import blueprints, cartridges, imprints, lanes, rehearsal, receipts, sample_data
+from . import blueprints, cartridges, imprints, lanes, maintenance, rehearsal, receipts, sample_data
 from .errors import DomainError, require
 from .shapes import object_fields
 from .wire import pretty
@@ -36,6 +36,8 @@ def get(store, parts, query):
             return lanes.history(store, lane)
         case ["lanes", lane, "image"]:
             return download(store, lanes.history(store, lane)["lane"]["active"])
+        case ["maintenance"]:
+            return maintenance.view(store.control)
         case _:
             raise DomainError("endpoint", "此读取入口不存在。", status=404)
 
@@ -62,6 +64,9 @@ def post(store, parts, body, headers):
             return lanes.activate(store, lane, body())
         case ["lanes", lane, "rollback"]:
             return lanes.rollback(store, lane, body())
+        case ["maintenance"]:
+            object_fields(body(), ())
+            return maintenance.run(store.control)
         case _:
             raise DomainError("endpoint", "此写入入口不存在。", status=404)
 

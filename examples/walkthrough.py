@@ -1,6 +1,8 @@
 """Exercise the installed workbench against its synthetic database pair."""
 import argparse
+import copy
 import json
+import shutil
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from pathlib import Path
@@ -12,7 +14,8 @@ from urllib.request import Request, urlopen
 from tenontrace.control import Control
 from tenontrace.engine import image_connection
 from tenontrace.http import make_server
-from tenontrace.sample_data import raw_example
+from tenontrace.maintenance import disk
+from tenontrace.sample_data import example_blueprint, raw_example
 from tenontrace.store import Store
 from tenontrace.wire import digest
 
@@ -244,7 +247,101 @@ def workspace(base):
     return {"lists": list(after), "imprint": exported["id"], "lane": lane["name"]}
 
 
-FLOWS = {f.__name__: f for f in (register, catalog, freeze, impact, rehearse, compare, seal, download, activate, rollback, history, workspace)}
+def deploy(base):
+    """部署练习库：通过、封存、两条通道共享同一镜像，其中一条先回退到来源。
+
+    同时留一份未交付试跑和一份阻塞凭证，维护时前者可清、后者不含候选。
+    """
+    entry = run(base)
+    sealed = request(base, f"/api/rehearsals/{entry['id']}/seal", {})
+    source = sealed["certificate"]["source"]
+    request(base, "/api/lanes", {"name": "pilot", "source": source})
+    pilot = request(base, "/api/lanes/pilot/activate", {"generation": 0, "imprint": sealed["id"]})
+    request(base, "/api/lanes", {"name": "drill", "source": source})
+    request(base, "/api/lanes/drill/activate", {"generation": 0, "imprint": sealed["id"]})
+    drill = request(base, "/api/lanes/drill/rollback", {"generation": 1})
+    trial = run(base, lambda draft: draft["targets"][-1]["columns"].__setitem__(
+        -1, {**draft["targets"][-1]["columns"][-1], "from": {"literal": "trial"}}))
+    blocked = run(base, invalid_values)
+    return {"entry": entry, "sealed": sealed, "pilot": pilot, "drill": drill,
+            "trial": trial, "blocked": blocked}
+
+
+def mirror(base, identity):
+    data = request(base, f"/api/imprints/{identity}/image", raw=True)
+    return digest(data), len(data)
+
+
+def maintain_flow(base, state, *, remount):
+    """先列可清范围，再维护；重开控制库后核对两条通道仍能下载摘要并回退。"""
+    delivered = deploy(base)
+    entry, sealed, trial = (delivered[key] for key in ("entry", "sealed", "trial"))
+    assert delivered["pilot"]["generation"] == 1 and delivered["pilot"]["active"] == sealed["checksum"]
+    assert delivered["drill"]["generation"] == 2 and delivered["drill"]["active"] == delivered["drill"]["origin"]
+    blocked = delivered["blocked"]["receipt"]
+    assert blocked["status"] == "blocked" and blocked["candidate"] is None
+    before = request(base, "/api/maintenance")
+    trial_bytes = next(image["bytes"] for image in before["images"] if image["digest"] == trial["candidate"])
+    assert trial_bytes == sum(item["bytes"] for item in before["trials"])
+    sealed_row = next(image for image in before["images"] if image["digest"] == sealed["checksum"])
+    assert sealed_row["retained"] and any("封存" in reason for reason in sealed_row["reasons"])
+    assert any("当前指针" in reason for reason in sealed_row["reasons"])
+    assert any("drill" in reason for reason in sealed_row["reasons"]), sealed_row["reasons"]
+    assert before["disk"]["wal"] == 0
+    deployed = disk(state)
+    result = request(base, "/api/maintenance", {})
+    assert [item["candidate"] for item in result["pruned"]] == [trial["candidate"]]
+    assert result["reclaimed_bytes"] == trial_bytes
+    assert result["disk"]["after"]["main"] < result["disk"]["before"]["main"]
+    assert result["before"]["free_bytes"] == 0 and result["staged"]["free_bytes"] > 0
+    assert result["after"]["free_bytes"] == 0 and result["after"]["freelist_pages"] == 0
+    assert result["wal"]["truncate"]["wal"] == 0
+    assert result["ledger"]["recorded"]
+    replay = request(base, "/api/maintenance", {})
+    assert replay["pruned"] == [] and not replay["ledger"]["recorded"]
+    unsealed = request(base, f"/api/rehearsals/{trial['id']}")
+    assert unsealed["receipt"]["status"] == "pruned" and unsealed["candidate"] is None
+    kept = request(base, f"/api/rehearsals/{entry['id']}")
+    assert kept["candidate"] == sealed["checksum"] and kept["receipt"]["status"] == "passed"
+    assert mirror(base, sealed["id"]) == (sealed["checksum"], sealed_row["bytes"])
+    origin = request(base, f"/api/cartridges/{sealed['certificate']['source']}/image", raw=True)
+    assert digest(origin) == sealed["certificate"]["source"]
+    # 重开：同一控制库、新的服务实例；两条通道各自恢复，共享镜像仍可下载与回退。
+    with remount() as reopened:
+        assert request(reopened, "/api/maintenance")["trials"] == []
+        assert mirror(reopened, sealed["id"]) == (sealed["checksum"], sealed_row["bytes"])
+        pilot = request(reopened, "/api/lanes/pilot")
+        assert pilot["lane"]["generation"] == 1 and pilot["lane"]["active"] == sealed["checksum"]
+        assert digest(request(reopened, "/api/lanes/pilot/image", raw=True)) == sealed["checksum"]
+        drill = request(reopened, "/api/lanes/drill")
+        assert drill["lane"]["generation"] == 2 and drill["lane"]["active"] == drill["lane"]["origin"]
+        assert digest(request(reopened, "/api/lanes/drill/image", raw=True)) == drill["lane"]["origin"]
+        back = request(reopened, "/api/lanes/pilot/rollback", {"generation": 1})
+        assert back["generation"] == 2 and back["active"] == back["origin"] == sealed["certificate"]["source"]
+        history = request(reopened, "/api/lanes/pilot")
+        assert [event["action"] for event in history["events"]] == ["rollback", "activate"]
+        drill_again = request(reopened, "/api/lanes/drill/rollback", {"generation": 2}, expected=409)
+        assert drill_again["error"]["code"] == "no_predecessor"
+        assert mirror(reopened, sealed["id"]) == (sealed["checksum"], sealed_row["bytes"])
+    return {"sealed": sealed["id"], "trial": trial["id"], "reclaimed_bytes": result["reclaimed_bytes"],
+            "main_bytes": [result["disk"]["before"]["main"], result["disk"]["after"]["main"]],
+            "free_pages": [result["before"]["freelist_pages"], result["staged"]["freelist_pages"],
+                           result["after"]["freelist_pages"]],
+            "wal_bytes": [result["wal"]["before"]["wal"], result["wal"]["vacuum"]["wal"],
+                          result["wal"]["truncate"]["wal"]],
+            "lanes": {"pilot": "candidate→origin", "drill": "origin"}, "blocked": blocked["error"]["code"]}
+
+
+def maintain(base):
+    """单进程入口：不重开，直接核对维护后的摘要与回退。"""
+    with TemporaryDirectory(prefix="tenon-maintain-") as tmp:
+        state = Path(tmp) / "control.sqlite"
+        with workbench(state) as opened:
+            return maintain_flow(opened, state, remount=lambda: workbench(state))
+
+
+FLOWS = {f.__name__: f for f in (register, catalog, freeze, impact, rehearse, compare, seal, download,
+                                activate, rollback, history, workspace, maintain)}
 
 
 def main():
@@ -253,11 +350,15 @@ def main():
     flow = parser.parse_args().flow
     with TemporaryDirectory(prefix="tenon-walkthrough-") as tmp:
         state = Path(tmp) / "control.sqlite"
-        with workbench(state) as base:
-            result = rollback(base) if flow == "history" else FLOWS[flow](base)
-        if flow == "history":
+        if flow == "maintain":
             with workbench(state) as base:
-                result = history(base)
+                result = maintain_flow(base, state, remount=lambda: workbench(state))
+        else:
+            with workbench(state) as base:
+                result = rollback(base) if flow == "history" else FLOWS[flow](base)
+            if flow == "history":
+                with workbench(state) as base:
+                    result = history(base)
     print(json.dumps(result, ensure_ascii=False, sort_keys=True))
 
 

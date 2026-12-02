@@ -48,3 +48,9 @@ CREATE TABLE IF NOT EXISTS lane_event (
     created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     UNIQUE (lane, generation)
 );
+CREATE INDEX IF NOT EXISTS lane_event_lane_generation ON lane_event(lane, generation);
+CREATE TABLE IF NOT EXISTS maintenance (
+    id INTEGER PRIMARY KEY,
+    summary TEXT NOT NULL,
+    created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);

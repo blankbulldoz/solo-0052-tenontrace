@@ -9,8 +9,14 @@ def receipt(plan, evidence, *, image=None, error=None):
     return result
 
 
+# 已清理的试跑仍保留来源、计划、候选摘要和逐表指纹，只是字节已从控制库删除，
+# 因此仍可与其他凭证对照内容与当时的候选摘要。
+COMPARABLE = {"passed", "pruned"}
+
+
 def compare(left, right):
-    require(left["status"] == right["status"] == "passed", "comparison_blocked", "只能比较两个通过的演练。")
+    require(left["status"] in COMPARABLE and right["status"] in COMPARABLE,
+            "comparison_blocked", "只能比较通过的演练。")
     before = {table["table"]: table for table in left["tables"]}
     after = {table["table"]: table for table in right["tables"]}
     changes = []
@@ -23,5 +29,7 @@ def compare(left, right):
         else:
             state = "changed"
         changes.append({"table": name, "state": state, "left": a, "right": b})
-    return {"same_source": left["source"] == right["source"], "same_bytes": left["candidate"] == right["candidate"],
+    return {"same_source": left["source"] == right["source"],
+            "same_bytes": left["candidate"] == right["candidate"],
+            "pruned": "pruned" in {left["status"], right["status"]},
             "tables": changes}

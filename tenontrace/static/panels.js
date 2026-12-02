@@ -1,6 +1,6 @@
 import {el, element, feedback, link, request} from './http.js';
 
-const states = {passed: '通过', blocked: '阻塞', added: '新增', removed: '移除', equal: '相同', changed: '有差异'};
+const states = {passed: '通过', blocked: '阻塞', pruned: '已清理', added: '新增', removed: '移除', equal: '相同', changed: '有差异'};
 const types = {null: '空值', integer: '整数', real: '实数', text: '文本', blob: '二进制'};
 
 export const statusName = value => states[value] || value;
@@ -87,17 +87,26 @@ export function receipt(entry, sealed) {
   if (!entry) return;
   const proof = entry.receipt;
   const passed = proof.status === 'passed';
-  area.append(element('strong', passed ? '校验通过' : '演练阻塞', passed ? 'good' : 'bad'));
+  const pruned = proof.status === 'pruned';
+  area.append(element('strong', passed ? '校验通过' : pruned ? '试跑已清理' : '演练阻塞',
+    passed ? 'good' : pruned ? 'meta' : 'bad'));
   if (passed) {
     area.append(meta(`候选 ${short(proof.candidate)}`), grid(['目标表', '行数', '内容指纹'],
       proof.tables.map(t => [t.table, t.rows, short(t.content_sha256)])));
+  } else if (pruned) {
+    area.append(meta(proof.pruned.reason),
+      meta(`当时候选 ${short(proof.candidate)} · ${proof.pruned.bytes} 字节。重跑同一计划仍可得到同一摘要。`),
+      grid(['目标表', '行数', '内容指纹'], proof.tables.map(t => [t.table, t.rows, short(t.content_sha256)])));
   } else {
     area.append(meta(proof.error.message), element('p', JSON.stringify(proof.error.details), 'code'));
   }
 }
 
 export function comparison(result) {
-  el('comparison').replaceChildren(meta(`来源${result.same_source ? '相同' : '不同'} · 文件字节${result.same_bytes ? '相同' : '不同'}`),
+  const bytes = result.pruned
+    ? '至少一方候选已清理，仅对照表内容与候选摘要'
+    : `文件字节${result.same_bytes ? '相同' : '不同'}`;
+  el('comparison').replaceChildren(meta(`来源${result.same_source ? '相同' : '不同'} · ${bytes}`),
     grid(['目标表', '结论', '左 / 右行数'], result.tables.map(t => [
       t.table, statusName(t.state), `${t.left?.rows ?? '—'} / ${t.right?.rows ?? '—'}`,
     ])));

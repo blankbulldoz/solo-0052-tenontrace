@@ -95,6 +95,17 @@
         "tenontrace/static/lane.js"
       ],
       "responsibility": "以代数和来源前置条件维护活动镜像"
+    },
+    {
+      "id": "maintenance",
+      "path": "tenontrace/maintenance.py",
+      "source_paths": [
+        "tenontrace/maintenance.py",
+        "tenontrace/control.sql",
+        "tenontrace/control.py",
+        "tenontrace/store.py"
+      ],
+      "responsibility": "盘点控制库镜像归属、清理非交付试跑并归还空闲页与 WAL"
     }
   ],
   "workflows": [
@@ -325,6 +336,26 @@
       "success": "能看到来源、计划、两份演练、封存和通道",
       "failure": "空控制库返回空集合，保留局部操作入口",
       "verification": "python3 -m examples.walkthrough workspace"
+    },
+    {
+      "id": "maintain",
+      "name": "控制库维护",
+      "entry": "GET /api/maintenance 与 POST /api/maintenance",
+      "steps": [
+        "按封存、通道指针与事件前驱盘点保留镜像",
+        "把无引用的通过试跑改为已清理登账",
+        "删除候选字节并执行检查点与 VACUUM"
+      ],
+      "module_ids": [
+        "http",
+        "control",
+        "maintenance",
+        "image",
+        "pointer"
+      ],
+      "success": "可清范围与预计归还空间可查，重开后两条通道仍可下载摘要并完成一次回退",
+      "failure": "封存、已发布或可回退镜像被列为可清时维护拒绝执行",
+      "verification": "python3 -m examples.walkthrough maintain"
     }
   ],
   "complexity": {

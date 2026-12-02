@@ -63,6 +63,13 @@
         <div class="actions"><button id="activate">切换</button><button id="rollback" class="secondary">回退前驱</button></div>
         <div id="lane-events"></div>
       </section>
+      <section id="maintenance" class="panel" aria-labelledby="maintenance-title">
+        <header><h2 id="maintenance-title">控制库维护</h2><span id="maintenance-state" class="count">未盘点</span></header>
+        <p class="meta">封存、已发布与仍在回退链上的镜像始终保留；未封存且不在通道上的通过试跑可以清理，阻塞凭证不含候选。</p>
+        <div id="maintenance-summary" class="stack"></div>
+        <div class="actions"><button id="maintenance-run" class="secondary">盘点并归还空间</button></div>
+        <div id="maintenance-ledger"></div>
+      </section>
     </div>
   </main>
 </body>

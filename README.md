@@ -29,9 +29,16 @@
 | 凭证、对照、封存 | `GET /api/rehearsals/{编号}`，`GET /api/rehearsals/compare?left=1&right=2`，`POST /api/rehearsals/{编号}/seal` |
 | 封存凭证和候选下载 | `GET /api/imprints/{编号}` 及其 `/image` |
 | 通道、切换、回退 | `POST /api/lanes`，`GET /api/lanes/{名称}` 及其 `/image`，`POST /api/lanes/{名称}/activate` 或 `/rollback` |
+| 控制库维护 | `GET /api/maintenance`，`POST /api/maintenance` |
 
 上传用 `application/vnd.sqlite3` 原始文件字节，其余写接口用 `application/json`。样例、演练和封存接受 `{}`。创建通道接收 `name` 和 `source`，切换接收 `generation` 和 `imprint`，回退接收 `generation`。通道代数冲突返回 409。演练阻塞也返回已保存的凭证，其 `receipt.status` 为 `blocked`，且 `candidate` 为空。历史、目录列表保留最近 100 条供工作台检索，记录编号及摘要的直接入口仍可访问。
 
+## 控制库维护
+
+`GET /api/maintenance` 先盘点：每份镜像列出字节数和去留理由，`trials` 是可清的非交付试跑，`reclaimable_bytes` 是预计能归还的空间，另附主文件页数、空闲页（`freelist_pages`、`free_bytes`）、WAL 与共享内存占用。`POST /api/maintenance` 执行一次可重跑的维护：在一个写事务内把未封存、也不在通道当前指针或事件前驱上的通过凭证改为 `pruned`，删除其候选字节，随后检查点并 `VACUUM`。封存候选、来源快照、通道当前镜像与回退链上的镜像始终保留，阻塞凭证不含候选、原样保留。清理后演练编号不变，`receipt.tables` 指纹仍可用于对照；重跑同一维护不再产生可清项，也不新增登账。
+
+维护会占用控制库的写锁与短暂独占，运行中的服务应选择演练间隙执行；其他连接占用检查点时返回 503。主文件在 `VACUUM` 后即缩小；WAL 与共享内存在收尾检查点后归零，同一控制库重新打开后仍可从 `/api/maintenance`、`/api/lanes/{名称}` 和 `/api/imprints/{编号}/image` 读到同样的摘要。
+
 ## 复现与边界
 
-`python3 -m compileall -q tenontrace examples` 编译检查。运行 `python3 -m examples.walkthrough rehearse` 可观察通过结果、转换错误、目标唯一性冲突和实际外键失败。`python3 -m examples.walkthrough history` 驱动两次并发切换请求、回退并重启服务查看持久化履历。其他演示入口见 `.project-runtime.json`。这些操作都在临时控制库中运行。自动化测试套件延后。
+`python3 -m compileall -q tenontrace examples` 编译检查。运行 `python3 -m examples.walkthrough rehearse` 可观察通过结果、转换错误、目标唯一性冲突和实际外键失败。`python3 -m examples.walkthrough history` 驱动两次并发切换请求、回退并重启服务查看持久化履历。`python3 -m examples.walkthrough maintain` 部署练习库（通过、阻塞、封存与两条通道共享的候选、未发布试跑），列出可清范围，执行维护并重开服务核对两条通道的摘要下载与回退。其他演示入口见 `.project-runtime.json`。这些操作都在临时控制库中运行。自动化测试套件延后。
