@@ -34,4 +34,4 @@
 
 ## 复现与边界
 
-`python3 -m compileall -q tenontrace examples` 编译检查。运行 `python3 -m examples.walkthrough rehearse` 可观察通过结果、转换错误、目标唯一性冲突和实际外键失败。`python3 -m examples.walkthrough history` 驱动两次并发切换请求、回退并重启服务查看持久化履历。其他演示入口见 `.project-runtime.json`。这些操作都在临时控制库中运行。自动化测试套件延后。
+`python3 -m compileall -q tenontrace examples` 编译检查。运行 `python3 -m examples.walkthrough rehearse` 可观察通过结果、转换错误、目标唯一性冲突和实际外键失败。`python3 -m examples.walkthrough history` 驱动两次并发切换请求、回退并重启服务查看持久化履历。回退取证手册见 `docs/rollback-forensics.md`：`python3 -m examples.rollback_forensics scene` 在临时控制库生成 A→B→C→B 通道历史（C 封存自 B 的镜像），`audit-full`、`audit-head`、`conflict` 分别演练历史完整、只剩最近事件和工单冲突下的取证程序。其他演示入口见 `.project-runtime.json`。这些操作都在临时控制库中运行。自动化测试套件延后。

@@ -58,6 +58,22 @@
     {
       "workflow_id": "workspace",
       "command": "python3 -m examples.walkthrough workspace"
+    },
+    {
+      "workflow_id": "forensics-scene",
+      "command": "python3 -m examples.rollback_forensics scene"
+    },
+    {
+      "workflow_id": "forensics-audit-full",
+      "command": "python3 -m examples.rollback_forensics audit-full"
+    },
+    {
+      "workflow_id": "forensics-audit-head",
+      "command": "python3 -m examples.rollback_forensics audit-head"
+    },
+    {
+      "workflow_id": "forensics-conflict",
+      "command": "python3 -m examples.rollback_forensics conflict"
     }
   ]
 }
