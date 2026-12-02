@@ -1,0 +1,55 @@
+==============================================================
+ TenonTrace 按通道恢复演习
+ drill dir : /workspace/recovery_drill
+ repo root : /workspace
+ python    : Python 3.11.2
+==============================================================
+
+[1/3] 构建两份时间点明确的控制库副本（真实工作台链路）
+== 场景副本构建完成 ==
+共用镜像 D0            c88b89d21046838b92ef379b4d1dfb3d6b6362932ab47e700b67eb02fda0c710  (24576 B)
+恢复点 R  recovery-point-20261201T0240.sqlite  sha256=83d612b5273135d6…
+  R#1 撤销候选 VR       e097b785df6c8a5585c40ea28ee876e4c4825049ab6c93ae603221a7e5e642b6  (24576 B)
+  R#2 恢复点白班 DR2     9165cc3c5c39621ab82d012617db27b6daf100d2e00efb7a0d98b56f611d24c7  (24576 B)
+当前 C    current-20261202T0430.sqlite  sha256=c40d815d98a654c0…
+  C#1 白班v1 VC1         5e29ffadbadf9d6340730c7eca1e5c47fda9bd3e5f2fa000dce2987c440607a2  (24576 B)
+  C#2 白班v2 VC2(当前)    0623fdff4a3c4104c5e39b9e823b20f30eaac2082626abe877f39abc028f069e  (24576 B)
+同号异制品：#1 R=e097b785df6c vs C=5e29ffadbadf；#2 R=9165cc3c5c39 vs C=0623fdff4a3c
+工位工作库 /workspace/recovery_drill/workstation/control.sqlite
+
+[2/3] 通道级接收：仅把 cast_night 在恢复点的候选链接回当前工位库
+已在写入前一致性备份目标库 -> /workspace/recovery_drill/received/backup/control.pre-receive.20261202T050952.sqlite
+
+== 接收完成 ==
+通道 cast_night 以模式 adopt-dormant 接回：generation=1, active=e097b785df6c8a55…, head_event=C#4
+新编号：imprint R#1 -> C#3；台账 /workspace/recovery_drill/received/numbering-map.json
+目标库摘要：d27bab87b104048c… -> b8c90e32b108979d…
+报告 /workspace/recovery_drill/received/reception-report.json
+
+[3/3] 独立部署实跑验收（新进程 + 新端口 + 接收库备份部署，含回退）
+独立部署已启动：pid=2952  http://127.0.0.1:36397  state=/workspace/recovery_drill/acceptance/deploy/control.sqlite
+[PASS] A1  独立部署工作区可读，两条通道与三条封存均在
+[PASS] B1  恢复后可读指针：cast_night 第1代指向恢复点撤销候选 VR，事件链完整
+[PASS] C1  编号对应：台账 R#1→C#3，证书编号重铸且哈希自洽，计划标题为撤销候选链
+[PASS] C2  同号异制品未被覆盖：目标 C#1 仍是 VC1（白班v1），R#1=VR 落到新编号 C#3
+[PASS] D1  字节摘要：恢复后通道当前指针下载字节 = 恢复点 VR
+[PASS] D2  字节摘要：封存下载与恢复点/接收库/部署库 image BLOB 四方一致
+[PASS] D3  字节摘要：两条通道共用的来源镜像 D0 下载与两份副本一致
+[PASS] D4  字节摘要：保留通道 cast_day 的 VC1/VC2 交付字节与当前副本一致
+[PASS] D5  制品可读性：恢复候选 VR 与保留候选 VC2 均为可打开、完整性正常的 SQLite 库
+[PASS] E0  保留通道链未受接收影响：cast_day 第3代指针=VC2，三条履历及前驱链接完整
+[PASS] F1  沿恢复链回退：cast_night 第1代→第2代恢复 D0，两条履历保留，重复/过期回退被拒
+[PASS] F2  另一通道回退能力保住：cast_day 回退成功并可沿链重新切换回当前交付 VC2
+[PASS] G1  控制库完整性与外键干净；回退后最终指针持久化正确
+[PASS] G2  独立部署服务日志无未处理异常
+
+验收结果：ALL PASS (14/14)
+证据：/workspace/recovery_drill/acceptance/evidence.json
+报告：/workspace/recovery_drill/acceptance/ACCEPTANCE_REPORT.md
+
+==============================================================
+ 演习完成。验收报告：/workspace/recovery_drill/acceptance/ACCEPTANCE_REPORT.md
+ 证据 JSON ：/workspace/recovery_drill/acceptance/evidence.json
+ 编号台账 ：/workspace/recovery_drill/received/numbering-map.json
+ 值班手册 ：/workspace/recovery_drill/README.md
+==============================================================

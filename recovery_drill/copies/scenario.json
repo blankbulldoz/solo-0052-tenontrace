@@ -1,0 +1,156 @@
+{
+  "schema": "tenontrace-recovery-scenario/1",
+  "task": "solo-0052-tenontrace / task-r053 per-lane recovery drill",
+  "declared_clock": "Asia/Shanghai (+08:00); created stamps converted to UTC in-DB",
+  "time_points": {
+    "shared_image_registered": "2026-11-28T08:00:00+08:00",
+    "branch_snapshot": "2026-11-29T09:30:00+08:00",
+    "recovery_point": "2026-12-01T02:40:00+08:00",
+    "current_workstation": "2026-12-02T04:30:00+08:00"
+  },
+  "lanes": {
+    "recover": "cast_night",
+    "keep": "cast_day"
+  },
+  "copies": {
+    "branch_base": {
+      "path": "copies/branch-base-20261129T0930.sqlite",
+      "declared_captured_at": "2026-11-29T09:30:00+08:00",
+      "timezone": "Asia/Shanghai (+08:00)",
+      "db_sha256": "8cf2069cb8f949182ec64fa2469a03a7ed4d6eedf3f00e8604f98febdd9eec98",
+      "file_bytes": 77824
+    },
+    "recovery_point": {
+      "path": "copies/recovery-point-20261201T0240.sqlite",
+      "declared_captured_at": "2026-12-01T02:40:00+08:00",
+      "timezone": "Asia/Shanghai (+08:00)",
+      "db_sha256": "83d612b5273135d6a2025b81346e09dfae122991ba93b4e1c2e2c66cb0612a05",
+      "file_bytes": 135168
+    },
+    "current": {
+      "path": "copies/current-20261202T0430.sqlite",
+      "declared_captured_at": "2026-12-02T04:30:00+08:00",
+      "timezone": "Asia/Shanghai (+08:00)",
+      "db_sha256": "c40d815d98a654c0e0298b9a35d7309fb0a1d908120db2953b18353420358e60",
+      "file_bytes": 135168
+    },
+    "workstation_working_copy": {
+      "path": "workstation/control.sqlite",
+      "sha256": "d27bab87b104048c5a8a7e1863608e9ddc12ad78cb7c06bd27b447f7a960e57a"
+    }
+  },
+  "shared_source": {
+    "digest": "c88b89d21046838b92ef379b4d1dfb3d6b6362932ab47e700b67eb02fda0c710",
+    "bytes": 24576,
+    "sha256_blob": "c88b89d21046838b92ef379b4d1dfb3d6b6362932ab47e700b67eb02fda0c710",
+    "note": "raw_example() 炉位/锭样/化验快照，两条通道共用"
+  },
+  "artifacts": {
+    "R_imprint_1_revoked": {
+      "id_in_copy": 1,
+      "checksum": "e097b785df6c8a5585c40ea28ee876e4c4825049ab6c93ae603221a7e5e642b6",
+      "bytes": 24576,
+      "sha256_blob": "e097b785df6c8a5585c40ea28ee876e4c4825049ab6c93ae603221a7e5e642b6",
+      "plan_title": "夜班铸样候选-撤销批次R053"
+    },
+    "R_imprint_2_recovery_day": {
+      "id_in_copy": 2,
+      "checksum": "9165cc3c5c39621ab82d012617db27b6daf100d2e00efb7a0d98b56f611d24c7",
+      "bytes": 24576,
+      "sha256_blob": "9165cc3c5c39621ab82d012617db27b6daf100d2e00efb7a0d98b56f611d24c7",
+      "plan_title": "恢复点-白班通道候选"
+    },
+    "C_imprint_1_day_v1": {
+      "id_in_copy": 1,
+      "checksum": "5e29ffadbadf9d6340730c7eca1e5c47fda9bd3e5f2fa000dce2987c440607a2",
+      "bytes": 24576,
+      "sha256_blob": "5e29ffadbadf9d6340730c7eca1e5c47fda9bd3e5f2fa000dce2987c440607a2",
+      "plan_title": "锭样库第二版"
+    },
+    "C_imprint_2_day_v2_current": {
+      "id_in_copy": 2,
+      "checksum": "0623fdff4a3c4104c5e39b9e823b20f30eaac2082626abe877f39abc028f069e",
+      "bytes": 24576,
+      "sha256_blob": "0623fdff4a3c4104c5e39b9e823b20f30eaac2082626abe877f39abc028f069e",
+      "plan_title": "当前工位-白班交付v2-质量文本保留"
+    }
+  },
+  "same_number_collisions": [
+    {
+      "number": 1,
+      "recovery_point": "e097b785df6c8a5585c40ea28ee876e4c4825049ab6c93ae603221a7e5e642b6",
+      "current": "5e29ffadbadf9d6340730c7eca1e5c47fda9bd3e5f2fa000dce2987c440607a2",
+      "same_bytes": false
+    },
+    {
+      "number": 2,
+      "recovery_point": "9165cc3c5c39621ab82d012617db27b6daf100d2e00efb7a0d98b56f611d24c7",
+      "current": "0623fdff4a3c4104c5e39b9e823b20f30eaac2082626abe877f39abc028f069e",
+      "same_bytes": false
+    }
+  ],
+  "expected": {
+    "R_lane_recover": {
+      "name": "cast_night",
+      "generation": 1,
+      "active": "e097b785df6c8a5585c40ea28ee876e4c4825049ab6c93ae603221a7e5e642b6",
+      "origin": "c88b89d21046838b92ef379b4d1dfb3d6b6362932ab47e700b67eb02fda0c710",
+      "events": [
+        {
+          "generation": 1,
+          "action": "activate",
+          "before": "c88b89d21046838b92ef379b4d1dfb3d6b6362932ab47e700b67eb02fda0c710",
+          "after": "e097b785df6c8a5585c40ea28ee876e4c4825049ab6c93ae603221a7e5e642b6",
+          "imprint": 1
+        }
+      ]
+    },
+    "R_lane_keep": {
+      "name": "cast_day",
+      "generation": 1,
+      "active": "9165cc3c5c39621ab82d012617db27b6daf100d2e00efb7a0d98b56f611d24c7",
+      "origin": "c88b89d21046838b92ef379b4d1dfb3d6b6362932ab47e700b67eb02fda0c710"
+    },
+    "C_lane_recover_dormant": {
+      "name": "cast_night",
+      "generation": 0,
+      "active": "c88b89d21046838b92ef379b4d1dfb3d6b6362932ab47e700b67eb02fda0c710",
+      "origin": "c88b89d21046838b92ef379b4d1dfb3d6b6362932ab47e700b67eb02fda0c710",
+      "events": 0
+    },
+    "C_lane_keep_current": {
+      "name": "cast_day",
+      "generation": 3,
+      "active": "0623fdff4a3c4104c5e39b9e823b20f30eaac2082626abe877f39abc028f069e",
+      "origin": "c88b89d21046838b92ef379b4d1dfb3d6b6362932ab47e700b67eb02fda0c710",
+      "events_desc": [
+        {
+          "generation": 3,
+          "action": "activate",
+          "before": "c88b89d21046838b92ef379b4d1dfb3d6b6362932ab47e700b67eb02fda0c710",
+          "after": "0623fdff4a3c4104c5e39b9e823b20f30eaac2082626abe877f39abc028f069e",
+          "imprint": 2
+        },
+        {
+          "generation": 2,
+          "action": "rollback",
+          "before": "5e29ffadbadf9d6340730c7eca1e5c47fda9bd3e5f2fa000dce2987c440607a2",
+          "after": "c88b89d21046838b92ef379b4d1dfb3d6b6362932ab47e700b67eb02fda0c710",
+          "imprint": 1
+        },
+        {
+          "generation": 1,
+          "action": "activate",
+          "before": "c88b89d21046838b92ef379b4d1dfb3d6b6362932ab47e700b67eb02fda0c710",
+          "after": "5e29ffadbadf9d6340730c7eca1e5c47fda9bd3e5f2fa000dce2987c440607a2",
+          "imprint": 1
+        }
+      ]
+    }
+  },
+  "manifests": {
+    "branch": "/workspace/recovery_drill/copies/branch-base-20261129T0930.manifest.json",
+    "recovery": "/workspace/recovery_drill/copies/recovery-point-20261201T0240.manifest.json",
+    "current": "/workspace/recovery_drill/copies/current-20261202T0430.manifest.json"
+  }
+}

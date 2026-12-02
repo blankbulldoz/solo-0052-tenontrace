@@ -1,0 +1,33 @@
+{
+  "schema": "tenontrace-reception-report/1",
+  "status": "received",
+  "ran_at_utc": "2026-12-02T05:09:52+00:00",
+  "lane": "cast_night",
+  "mode": "adopt-dormant",
+  "recovery_copy": "/workspace/recovery_drill/copies/recovery-point-20261201T0240.sqlite",
+  "state": "/workspace/recovery_drill/workstation/control.sqlite",
+  "backup": "/workspace/recovery_drill/received/backup/control.pre-receive.20261202T050952.sqlite",
+  "map": "/workspace/recovery_drill/received/numbering-map.json",
+  "counts": {
+    "images_copied": 1,
+    "images_reused": 1,
+    "blueprints": 1,
+    "rehearsals": 1,
+    "imprints": 1,
+    "lane_events": 1
+  },
+  "lane_after": {
+    "name": "cast_night",
+    "origin": "c88b89d21046838b92ef379b4d1dfb3d6b6362932ab47e700b67eb02fda0c710",
+    "active": "e097b785df6c8a5585c40ea28ee876e4c4825049ab6c93ae603221a7e5e642b6",
+    "generation": 1,
+    "head": 4
+  },
+  "sha256_state_before": "d27bab87b104048c5a8a7e1863608e9ddc12ad78cb7c06bd27b447f7a960e57a",
+  "sha256_state_after": "b8c90e32b108979d8974d0b246cd54a47b95082a676ac9686c4d618f55a76057",
+  "next_steps": [
+    "启动独立/工位 TenonTrace：python3 -m tenontrace --state /workspace/recovery_drill/workstation/control.sqlite --port 8736",
+    "核对 GET /api/lanes/{lane} 指针与 GET /api/imprints/{new_id}/image 字节",
+    "按 recovery_drill/accept_drill.py 执行独立部署验收与沿链回退"
+  ]
+}

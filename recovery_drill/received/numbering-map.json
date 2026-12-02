@@ -1,0 +1,191 @@
+{
+  "schema": "tenontrace-channel-reception-map/1",
+  "created_at_utc": "2026-12-02T05:09:52+00:00",
+  "tool": "recovery_drill/receive_lane.py",
+  "mode": "adopt-dormant",
+  "lane": "cast_night",
+  "principle": "按 SHA-256 内容寻址复制闭包；自增编号在目标库重映射；同号不同制品不覆盖",
+  "recovery_copy": {
+    "path": "/workspace/recovery_drill/copies/recovery-point-20261201T0240.sqlite",
+    "sha256_file": "83d612b5273135d6a2025b81346e09dfae122991ba93b4e1c2e2c66cb0612a05",
+    "manifest": {
+      "schema": "tenontrace-control-copy-manifest/1",
+      "role": "recovery-point",
+      "note": "恢复点副本：夜班已将 cast_night 切到后来撤销的候选 R#1(VR)；cast_day 当时在 R#2(DR2)。",
+      "parent_snapshot": "branch-base-20261129T0930.sqlite",
+      "path": "copies/recovery-point-20261201T0240.sqlite",
+      "declared_captured_at": "2026-12-01T02:40:00+08:00",
+      "timezone": "Asia/Shanghai (+08:00)",
+      "db_sha256": "83d612b5273135d6a2025b81346e09dfae122991ba93b4e1c2e2c66cb0612a05",
+      "file_bytes": 135168,
+      "inventory": {
+        "image": 3,
+        "cartridge": 1,
+        "blueprint": 2,
+        "rehearsal": 2,
+        "imprint": 2,
+        "lane": 2,
+        "lane_event": 2,
+        "lanes": [
+          {
+            "name": "cast_day",
+            "origin": "c88b89d21046838b92ef379b4d1dfb3d6b6362932ab47e700b67eb02fda0c710",
+            "active": "9165cc3c5c39621ab82d012617db27b6daf100d2e00efb7a0d98b56f611d24c7",
+            "generation": 1,
+            "head": 2
+          },
+          {
+            "name": "cast_night",
+            "origin": "c88b89d21046838b92ef379b4d1dfb3d6b6362932ab47e700b67eb02fda0c710",
+            "active": "e097b785df6c8a5585c40ea28ee876e4c4825049ab6c93ae603221a7e5e642b6",
+            "generation": 1,
+            "head": 1
+          }
+        ],
+        "imprints": [
+          {
+            "id": 1,
+            "rehearsal": 1,
+            "checksum": "e097b785df6c8a5585c40ea28ee876e4c4825049ab6c93ae603221a7e5e642b6",
+            "created": "2026-11-30 18:15:00"
+          },
+          {
+            "id": 2,
+            "rehearsal": 2,
+            "checksum": "9165cc3c5c39621ab82d012617db27b6daf100d2e00efb7a0d98b56f611d24c7",
+            "created": "2026-11-30 18:33:00"
+          }
+        ],
+        "events": [
+          {
+            "id": 1,
+            "lane": "cast_night",
+            "generation": 1,
+            "action": "activate",
+            "before": "c88b89d21046838b92ef379b4d1dfb3d6b6362932ab47e700b67eb02fda0c710",
+            "after": "e097b785df6c8a5585c40ea28ee876e4c4825049ab6c93ae603221a7e5e642b6",
+            "imprint": 1,
+            "previous_head": null,
+            "created": "2026-11-30 18:25:00"
+          },
+          {
+            "id": 2,
+            "lane": "cast_day",
+            "generation": 1,
+            "action": "activate",
+            "before": "c88b89d21046838b92ef379b4d1dfb3d6b6362932ab47e700b67eb02fda0c710",
+            "after": "9165cc3c5c39621ab82d012617db27b6daf100d2e00efb7a0d98b56f611d24c7",
+            "imprint": 2,
+            "previous_head": null,
+            "created": "2026-11-30 18:36:00"
+          }
+        ],
+        "blueprint_titles": {
+          "1": "夜班铸样候选-撤销批次R053",
+          "2": "恢复点-白班通道候选"
+        }
+      }
+    }
+  },
+  "target_state": {
+    "path": "/workspace/recovery_drill/workstation/control.sqlite",
+    "sha256_before": "d27bab87b104048c5a8a7e1863608e9ddc12ad78cb7c06bd27b447f7a960e57a",
+    "sha256_after": "b8c90e32b108979d8974d0b246cd54a47b95082a676ac9686c4d618f55a76057",
+    "safety_backup": "/workspace/recovery_drill/received/backup/control.pre-receive.20261202T050952.sqlite"
+  },
+  "content_keys": {
+    "shared_source_digest": "c88b89d21046838b92ef379b4d1dfb3d6b6362932ab47e700b67eb02fda0c710",
+    "recovered_pointer_digest": "e097b785df6c8a5585c40ea28ee876e4c4825049ab6c93ae603221a7e5e642b6"
+  },
+  "id_map": {
+    "blueprint": [
+      {
+        "recovery_id": 1,
+        "current_id": 3,
+        "title": "夜班铸样候选-撤销批次R053"
+      }
+    ],
+    "rehearsal": [
+      {
+        "recovery_id": 1,
+        "current_id": 3,
+        "blueprint_recovery_id": 1
+      }
+    ],
+    "imprint": [
+      {
+        "recovery_id": 1,
+        "current_id": 3,
+        "checksum": "e097b785df6c8a5585c40ea28ee876e4c4825049ab6c93ae603221a7e5e642b6",
+        "rehearsal_recovery_id": 1,
+        "recovery_certificate_sha256": "67cbe2cd1bd96babde9b65026bd6c90a356aee34092b5754acc779000eb9499d",
+        "reminted_certificate_sha256": "dcc316164c62c53fe6bd4238682e8e58c3c08d9caf3ebfd13748a578214f78db"
+      }
+    ],
+    "lane_event": [
+      {
+        "recovery_id": 1,
+        "current_id": 4,
+        "generation": 1,
+        "action": "activate",
+        "before": "c88b89d21046838b92ef379b4d1dfb3d6b6362932ab47e700b67eb02fda0c710",
+        "after": "e097b785df6c8a5585c40ea28ee876e4c4825049ab6c93ae603221a7e5e642b6",
+        "imprint_recovery_id": 1
+      }
+    ]
+  },
+  "images": [
+    {
+      "digest": "c88b89d21046838b92ef379b4d1dfb3d6b6362932ab47e700b67eb02fda0c710",
+      "bytes": 24576,
+      "action": "already_present"
+    },
+    {
+      "digest": "e097b785df6c8a5585c40ea28ee876e4c4825049ab6c93ae603221a7e5e642b6",
+      "bytes": 24576,
+      "action": "copied"
+    }
+  ],
+  "cartridges": [
+    {
+      "digest": "c88b89d21046838b92ef379b4d1dfb3d6b6362932ab47e700b67eb02fda0c710",
+      "title": "SQLite 快照",
+      "action": "already_present"
+    }
+  ],
+  "same_number_collisions": [
+    {
+      "table": "blueprint",
+      "recovery_id": 1,
+      "target_same_number_exists": true
+    },
+    {
+      "table": "rehearsal",
+      "recovery_id": 1,
+      "target_same_number_exists": true
+    },
+    {
+      "table": "imprint",
+      "recovery_id": 1,
+      "target_same_number_exists": true,
+      "target_same_number_checksum": "5e29ffadbadf9d6340730c7eca1e5c47fda9bd3e5f2fa000dce2987c440607a2",
+      "recovery_checksum": "e097b785df6c8a5585c40ea28ee876e4c4825049ab6c93ae603221a7e5e642b6",
+      "same_artifact": false
+    }
+  ],
+  "lane_recovery_state": {
+    "name": "cast_night",
+    "origin": "c88b89d21046838b92ef379b4d1dfb3d6b6362932ab47e700b67eb02fda0c710",
+    "active": "e097b785df6c8a5585c40ea28ee876e4c4825049ab6c93ae603221a7e5e642b6",
+    "generation": 1,
+    "head_recovery_event_id": 1
+  },
+  "lane_target_after": {
+    "name": "cast_night",
+    "origin": "c88b89d21046838b92ef379b4d1dfb3d6b6362932ab47e700b67eb02fda0c710",
+    "active": "e097b785df6c8a5585c40ea28ee876e4c4825049ab6c93ae603221a7e5e642b6",
+    "generation": 1,
+    "head": 4
+  },
+  "untouched_lanes_guard": "合并仅写入指定 lane 及其闭包；目标库其他 lane/lane_event 未出现在写入语句中"
+}

@@ -1,0 +1,320 @@
+{
+  "schema": "tenontrace-recovery-acceptance/1",
+  "ran_at_utc": "2026-12-02T05:09:52+00:00",
+  "started_at_utc": "2026-12-02T05:09:52+00:00",
+  "overall_ok": true,
+  "deployment": {
+    "kind": "independent subprocess: python3 -m tenontrace",
+    "command": [
+      "/usr/bin/python3",
+      "-m",
+      "tenontrace",
+      "--port",
+      "36397",
+      "--state",
+      "/workspace/recovery_drill/acceptance/deploy/control.sqlite"
+    ],
+    "cwd": "/workspace",
+    "base_url": "http://127.0.0.1:36397",
+    "pid": 2952,
+    "state_db": "/workspace/recovery_drill/acceptance/deploy/control.sqlite",
+    "server_log": "acceptance/server.log"
+  },
+  "inputs": {
+    "scenario": "copies/scenario.json",
+    "numbering_map": "received/numbering-map.json",
+    "recovery_copy": "copies/recovery-point-20261201T0240.sqlite",
+    "current_copy": "copies/current-20261202T0430.sqlite",
+    "received_workstation": "workstation/control.sqlite"
+  },
+  "digests": {
+    "shared_source_D0": "c88b89d21046838b92ef379b4d1dfb3d6b6362932ab47e700b67eb02fda0c710",
+    "recovered_revoked_VR": "e097b785df6c8a5585c40ea28ee876e4c4825049ab6c93ae603221a7e5e642b6",
+    "recovery_keep_DR2": "9165cc3c5c39621ab82d012617db27b6daf100d2e00efb7a0d98b56f611d24c7",
+    "current_keep_v1_VC1": "5e29ffadbadf9d6340730c7eca1e5c47fda9bd3e5f2fa000dce2987c440607a2",
+    "current_keep_v2_VC2": "0623fdff4a3c4104c5e39b9e823b20f30eaac2082626abe877f39abc028f069e"
+  },
+  "numbering": {
+    "recovered_imprint": "R#1 -> C#3",
+    "recovered_blueprint": "R#1 -> C#3",
+    "recovered_rehearsal": "R#1 -> C#3",
+    "recovered_event": "R#1 -> C#4",
+    "untouched_target_imprints": {
+      "C#1": "5e29ffadbadf9d6340730c7eca1e5c47fda9bd3e5f2fa000dce2987c440607a2",
+      "C#2": "0623fdff4a3c4104c5e39b9e823b20f30eaac2082626abe877f39abc028f069e"
+    }
+  },
+  "downloads": {
+    "recovered-cast_night-pointer.sqlite": {
+      "path": "acceptance/downloads/recovered-cast_night-pointer.sqlite",
+      "bytes": 24576,
+      "sha256": "e097b785df6c8a5585c40ea28ee876e4c4825049ab6c93ae603221a7e5e642b6",
+      "etag": "e097b785df6c8a5585c40ea28ee876e4c4825049ab6c93ae603221a7e5e642b6"
+    },
+    "recovered-imprint-3.sqlite": {
+      "path": "acceptance/downloads/recovered-imprint-3.sqlite",
+      "bytes": 24576,
+      "sha256": "e097b785df6c8a5585c40ea28ee876e4c4825049ab6c93ae603221a7e5e642b6",
+      "etag": "e097b785df6c8a5585c40ea28ee876e4c4825049ab6c93ae603221a7e5e642b6"
+    },
+    "shared-source-D0.sqlite": {
+      "path": "acceptance/downloads/shared-source-D0.sqlite",
+      "bytes": 24576,
+      "sha256": "c88b89d21046838b92ef379b4d1dfb3d6b6362932ab47e700b67eb02fda0c710",
+      "etag": "c88b89d21046838b92ef379b4d1dfb3d6b6362932ab47e700b67eb02fda0c710"
+    },
+    "keep-cast_day-current-VC2.sqlite": {
+      "path": "acceptance/downloads/keep-cast_day-current-VC2.sqlite",
+      "bytes": 24576,
+      "sha256": "0623fdff4a3c4104c5e39b9e823b20f30eaac2082626abe877f39abc028f069e",
+      "etag": "0623fdff4a3c4104c5e39b9e823b20f30eaac2082626abe877f39abc028f069e"
+    },
+    "keep-imprint-2-VC2.sqlite": {
+      "path": "acceptance/downloads/keep-imprint-2-VC2.sqlite",
+      "bytes": 24576,
+      "sha256": "0623fdff4a3c4104c5e39b9e823b20f30eaac2082626abe877f39abc028f069e",
+      "etag": "0623fdff4a3c4104c5e39b9e823b20f30eaac2082626abe877f39abc028f069e"
+    },
+    "keep-imprint-1-VC1.sqlite": {
+      "path": "acceptance/downloads/keep-imprint-1-VC1.sqlite",
+      "bytes": 24576,
+      "sha256": "5e29ffadbadf9d6340730c7eca1e5c47fda9bd3e5f2fa000dce2987c440607a2",
+      "etag": "5e29ffadbadf9d6340730c7eca1e5c47fda9bd3e5f2fa000dce2987c440607a2"
+    },
+    "after-rollback-cast_night-source-D0.sqlite": {
+      "path": "acceptance/downloads/after-rollback-cast_night-source-D0.sqlite",
+      "bytes": 24576,
+      "sha256": "c88b89d21046838b92ef379b4d1dfb3d6b6362932ab47e700b67eb02fda0c710",
+      "etag": "c88b89d21046838b92ef379b4d1dfb3d6b6362932ab47e700b67eb02fda0c710"
+    },
+    "final-cast_day-VC2-redelivered.sqlite": {
+      "path": "acceptance/downloads/final-cast_day-VC2-redelivered.sqlite",
+      "bytes": 24576,
+      "sha256": "0623fdff4a3c4104c5e39b9e823b20f30eaac2082626abe877f39abc028f069e",
+      "etag": "0623fdff4a3c4104c5e39b9e823b20f30eaac2082626abe877f39abc028f069e"
+    }
+  },
+  "checks": [
+    {
+      "id": "A1",
+      "title": "独立部署工作区可读，两条通道与三条封存均在",
+      "ok": true,
+      "detail": {
+        "lanes": [
+          "cast_day",
+          "cast_night"
+        ],
+        "counts": {
+          "cartridges": 1,
+          "blueprints": 3,
+          "rehearsals": 3,
+          "imprints": 3,
+          "lanes": 2
+        }
+      }
+    },
+    {
+      "id": "B1",
+      "title": "恢复后可读指针：cast_night 第1代指向恢复点撤销候选 VR，事件链完整",
+      "ok": true,
+      "detail": {
+        "lane": {
+          "active": "e097b785df6c8a5585c40ea28ee876e4c4825049ab6c93ae603221a7e5e642b6",
+          "generation": 1,
+          "head": 4,
+          "name": "cast_night",
+          "origin": "c88b89d21046838b92ef379b4d1dfb3d6b6362932ab47e700b67eb02fda0c710"
+        },
+        "only_event": {
+          "id": 4,
+          "generation": 1,
+          "action": "activate",
+          "before": "c88b89d21046838b92ef379b4d1dfb3d6b6362932ab47e700b67eb02fda0c710",
+          "after": "e097b785df6c8a5585c40ea28ee876e4c4825049ab6c93ae603221a7e5e642b6",
+          "imprint": 3,
+          "previous_head": null
+        }
+      }
+    },
+    {
+      "id": "C1",
+      "title": "编号对应：台账 R#1→C#3，证书编号重铸且哈希自洽，计划标题为撤销候选链",
+      "ok": true,
+      "detail": {
+        "new_imprint": 3,
+        "new_rehearsal": 3,
+        "new_blueprint": 3,
+        "plan_title": "夜班铸样候选-撤销批次R053",
+        "certificate_sha256": "dcc316164c62c53fe6bd4238682e8e58c3c08d9caf3ebfd13748a578214f78db"
+      }
+    },
+    {
+      "id": "C2",
+      "title": "同号异制品未被覆盖：目标 C#1 仍是 VC1（白班v1），R#1=VR 落到新编号 C#3",
+      "ok": true,
+      "detail": {
+        "target_imprint_1": "5e29ffadbadf9d6340730c7eca1e5c47fda9bd3e5f2fa000dce2987c440607a2",
+        "target_blueprint_1_title": "锭样库第二版",
+        "ledger_collision": {
+          "table": "imprint",
+          "recovery_id": 1,
+          "target_same_number_exists": true,
+          "target_same_number_checksum": "5e29ffadbadf9d6340730c7eca1e5c47fda9bd3e5f2fa000dce2987c440607a2",
+          "recovery_checksum": "e097b785df6c8a5585c40ea28ee876e4c4825049ab6c93ae603221a7e5e642b6",
+          "same_artifact": false
+        }
+      }
+    },
+    {
+      "id": "D1",
+      "title": "字节摘要：恢复后通道当前指针下载字节 = 恢复点 VR",
+      "ok": true,
+      "detail": {
+        "sha256": "e097b785df6c8a5585c40ea28ee876e4c4825049ab6c93ae603221a7e5e642b6",
+        "bytes": 24576,
+        "etag_matches": true
+      }
+    },
+    {
+      "id": "D2",
+      "title": "字节摘要：封存下载与恢复点/接收库/部署库 image BLOB 四方一致",
+      "ok": true,
+      "detail": {
+        "download_sha256": "e097b785df6c8a5585c40ea28ee876e4c4825049ab6c93ae603221a7e5e642b6",
+        "triple_copy_identical": true,
+        "sources": [
+          "http_download",
+          "recovery_point_image_table",
+          "received_workstation_image_table",
+          "deploy_image_table"
+        ]
+      }
+    },
+    {
+      "id": "D3",
+      "title": "字节摘要：两条通道共用的来源镜像 D0 下载与两份副本一致",
+      "ok": true,
+      "detail": {
+        "sha256": "c88b89d21046838b92ef379b4d1dfb3d6b6362932ab47e700b67eb02fda0c710",
+        "bytes": 24576,
+        "R_C_copies_identical": true
+      }
+    },
+    {
+      "id": "D4",
+      "title": "字节摘要：保留通道 cast_day 的 VC1/VC2 交付字节与当前副本一致",
+      "ok": true,
+      "detail": {
+        "keep_current_VC2": "0623fdff4a3c4104c5e39b9e823b20f30eaac2082626abe877f39abc028f069e",
+        "keep_v1_VC1": "5e29ffadbadf9d6340730c7eca1e5c47fda9bd3e5f2fa000dce2987c440607a2",
+        "matches_current_copy": true
+      }
+    },
+    {
+      "id": "D5",
+      "title": "制品可读性：恢复候选 VR 与保留候选 VC2 均为可打开、完整性正常的 SQLite 库",
+      "ok": true,
+      "detail": {
+        "VR_candidate": "readable STRICT candidate with revoke_tag=NIGHT-REVOKE-R053, 4 rows",
+        "VC2_candidate": "readable with preserved mass_text ['1250','1500','990','100']"
+      }
+    },
+    {
+      "id": "E0",
+      "title": "保留通道链未受接收影响：cast_day 第3代指针=VC2，三条履历及前驱链接完整",
+      "ok": true,
+      "detail": {
+        "lane": {
+          "generation": 3,
+          "active": "0623fdff4a3c4104c5e39b9e823b20f30eaac2082626abe877f39abc028f069e",
+          "head": 3
+        },
+        "event_sequence": [
+          [
+            3,
+            "activate"
+          ],
+          [
+            2,
+            "rollback"
+          ],
+          [
+            1,
+            "activate"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "F1",
+      "title": "沿恢复链回退：cast_night 第1代→第2代恢复 D0，两条履历保留，重复/过期回退被拒",
+      "ok": true,
+      "detail": {
+        "rollback_response": {
+          "generation": 2,
+          "active": "c88b89d21046838b92ef379b4d1dfb3d6b6362932ab47e700b67eb02fda0c710",
+          "head": null
+        },
+        "history_actions_desc": [
+          "rollback",
+          "activate"
+        ],
+        "image_after_rollback_sha256": "c88b89d21046838b92ef379b4d1dfb3d6b6362932ab47e700b67eb02fda0c710",
+        "second_rollback": "no_predecessor",
+        "stale_rollback": "stale_generation"
+      }
+    },
+    {
+      "id": "F2",
+      "title": "另一通道回退能力保住：cast_day 回退成功并可沿链重新切换回当前交付 VC2",
+      "ok": true,
+      "detail": {
+        "rollback_to": "c88b89d21046838b92ef379b4d1dfb3d6b6362932ab47e700b67eb02fda0c710",
+        "rollback_generation": 4,
+        "reactivate_generation": 5,
+        "final_pointer": "0623fdff4a3c4104c5e39b9e823b20f30eaac2082626abe877f39abc028f069e"
+      }
+    },
+    {
+      "id": "G1",
+      "title": "控制库完整性与外键干净；回退后最终指针持久化正确",
+      "ok": true,
+      "detail": {
+        "databases": {
+          "received_workstation": {
+            "integrity_check": "ok",
+            "foreign_key_violations": 0
+          },
+          "independent_deployment": {
+            "integrity_check": "ok",
+            "foreign_key_violations": 0
+          }
+        },
+        "final_lanes": [
+          {
+            "name": "cast_day",
+            "generation": 5,
+            "active": "0623fdff4a3c4104c5e39b9e823b20f30eaac2082626abe877f39abc028f069e",
+            "head": 7
+          },
+          {
+            "name": "cast_night",
+            "generation": 2,
+            "active": "c88b89d21046838b92ef379b4d1dfb3d6b6362932ab47e700b67eb02fda0c710",
+            "head": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "G2",
+      "title": "独立部署服务日志无未处理异常",
+      "ok": true,
+      "detail": {
+        "server_log_bytes": 1962,
+        "tracebacks": 0,
+        "unhandled_500": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "schema": "tenontrace-control-copy-manifest/1",
+  "role": "branch-base-snapshot",
+  "note": "当前工位控制库在 2026-11-29 09:30(+08) 开出的更早快照；两条通道均在第 0 代指向共用镜像。",
+  "parent_snapshot": null,
+  "path": "copies/branch-base-20261129T0930.sqlite",
+  "declared_captured_at": "2026-11-29T09:30:00+08:00",
+  "timezone": "Asia/Shanghai (+08:00)",
+  "db_sha256": "8cf2069cb8f949182ec64fa2469a03a7ed4d6eedf3f00e8604f98febdd9eec98",
+  "file_bytes": 77824,
+  "inventory": {
+    "image": 1,
+    "cartridge": 1,
+    "blueprint": 0,
+    "rehearsal": 0,
+    "imprint": 0,
+    "lane": 2,
+    "lane_event": 0,
+    "lanes": [
+      {
+        "name": "cast_day",
+        "origin": "c88b89d21046838b92ef379b4d1dfb3d6b6362932ab47e700b67eb02fda0c710",
+        "active": "c88b89d21046838b92ef379b4d1dfb3d6b6362932ab47e700b67eb02fda0c710",
+        "generation": 0,
+        "head": null
+      },
+      {
+        "name": "cast_night",
+        "origin": "c88b89d21046838b92ef379b4d1dfb3d6b6362932ab47e700b67eb02fda0c710",
+        "active": "c88b89d21046838b92ef379b4d1dfb3d6b6362932ab47e700b67eb02fda0c710",
+        "generation": 0,
+        "head": null
+      }
+    ],
+    "imprints": [],
+    "events": [],
+    "blueprint_titles": {}
+  }
+}

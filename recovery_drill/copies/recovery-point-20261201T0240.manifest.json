@@ -1,0 +1,78 @@
+{
+  "schema": "tenontrace-control-copy-manifest/1",
+  "role": "recovery-point",
+  "note": "恢复点副本：夜班已将 cast_night 切到后来撤销的候选 R#1(VR)；cast_day 当时在 R#2(DR2)。",
+  "parent_snapshot": "branch-base-20261129T0930.sqlite",
+  "path": "copies/recovery-point-20261201T0240.sqlite",
+  "declared_captured_at": "2026-12-01T02:40:00+08:00",
+  "timezone": "Asia/Shanghai (+08:00)",
+  "db_sha256": "83d612b5273135d6a2025b81346e09dfae122991ba93b4e1c2e2c66cb0612a05",
+  "file_bytes": 135168,
+  "inventory": {
+    "image": 3,
+    "cartridge": 1,
+    "blueprint": 2,
+    "rehearsal": 2,
+    "imprint": 2,
+    "lane": 2,
+    "lane_event": 2,
+    "lanes": [
+      {
+        "name": "cast_day",
+        "origin": "c88b89d21046838b92ef379b4d1dfb3d6b6362932ab47e700b67eb02fda0c710",
+        "active": "9165cc3c5c39621ab82d012617db27b6daf100d2e00efb7a0d98b56f611d24c7",
+        "generation": 1,
+        "head": 2
+      },
+      {
+        "name": "cast_night",
+        "origin": "c88b89d21046838b92ef379b4d1dfb3d6b6362932ab47e700b67eb02fda0c710",
+        "active": "e097b785df6c8a5585c40ea28ee876e4c4825049ab6c93ae603221a7e5e642b6",
+        "generation": 1,
+        "head": 1
+      }
+    ],
+    "imprints": [
+      {
+        "id": 1,
+        "rehearsal": 1,
+        "checksum": "e097b785df6c8a5585c40ea28ee876e4c4825049ab6c93ae603221a7e5e642b6",
+        "created": "2026-11-30 18:15:00"
+      },
+      {
+        "id": 2,
+        "rehearsal": 2,
+        "checksum": "9165cc3c5c39621ab82d012617db27b6daf100d2e00efb7a0d98b56f611d24c7",
+        "created": "2026-11-30 18:33:00"
+      }
+    ],
+    "events": [
+      {
+        "id": 1,
+        "lane": "cast_night",
+        "generation": 1,
+        "action": "activate",
+        "before": "c88b89d21046838b92ef379b4d1dfb3d6b6362932ab47e700b67eb02fda0c710",
+        "after": "e097b785df6c8a5585c40ea28ee876e4c4825049ab6c93ae603221a7e5e642b6",
+        "imprint": 1,
+        "previous_head": null,
+        "created": "2026-11-30 18:25:00"
+      },
+      {
+        "id": 2,
+        "lane": "cast_day",
+        "generation": 1,
+        "action": "activate",
+        "before": "c88b89d21046838b92ef379b4d1dfb3d6b6362932ab47e700b67eb02fda0c710",
+        "after": "9165cc3c5c39621ab82d012617db27b6daf100d2e00efb7a0d98b56f611d24c7",
+        "imprint": 2,
+        "previous_head": null,
+        "created": "2026-11-30 18:36:00"
+      }
+    ],
+    "blueprint_titles": {
+      "1": "夜班铸样候选-撤销批次R053",
+      "2": "恢复点-白班通道候选"
+    }
+  }
+}
